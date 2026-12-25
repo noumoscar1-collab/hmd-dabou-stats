@@ -99,6 +99,7 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 # WhiteNoise : compression des fichiers statiques (sans manifest pour compatibilité
 # avec les fichiers vendor bootstrap/fontawesome locaux).
 STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
 }
 MEDIA_URL = 'media/'

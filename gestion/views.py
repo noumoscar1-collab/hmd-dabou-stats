@@ -92,6 +92,14 @@ def _log(user, action, obj=None, details=""):
     )
 
 
+def health(request):
+    """Endpoint de santé léger pour Render / moniteurs (200 OK, sans base de données)."""
+    from django.http import JsonResponse
+    if request.method != "GET":
+        return JsonResponse({"error": "method not allowed"}, status=405)
+    return JsonResponse({"status": "ok", "service": "HMD Dabou"})
+
+
 def _peut_voir_stats(user):
     return peut_voir_stats(user)
 
