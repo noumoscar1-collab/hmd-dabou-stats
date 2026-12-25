@@ -8,10 +8,27 @@ SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-hmd-a-remplacer-avant-mise-en-pro
 # DEBUG=True en local par défaut ; mettre DEBUG=False en production.
 DEBUG = os.environ.get('DEBUG', 'True').lower() in ('1', 'true', 'yes')
 # Hôtes autorisés (séparés par des virgules). Exemple : "monapp.onrender.com,localhost"
-ALLOWED_HOSTS = [h.strip() for h in os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',') if h.strip()]
+# On conserve la variable d'environnement ALLOWED_HOSTS si présente, tout en garantissant
+# les hôtes indispensables (local + domaine Render) pour éviter les DisallowedHost.
+_ALLOWED_HOSTS_ENV = [h.strip() for h in os.environ.get('ALLOWED_HOSTS', '').split(',') if h.strip()]
+ALLOWED_HOSTS = _ALLOWED_HOSTS_ENV or ['localhost', '127.0.0.1']
+for _host in ('localhost', '127.0.0.1', 'hmd-dabou-stats-1.onrender.com'):
+    if _host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_host)
+# Render expose automatiquement le hostname public du service.
+_render_host = os.environ.get('RENDER_EXTERNAL_HOSTNAME', '').strip()
+if _render_host and _render_host not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(_render_host)
+
 # Origines CSRF de confiance pour le HTTPS (séparées par des virgules).
-_csrf = [o.strip() for o in os.environ.get('CSRF_TRUSTED_ORIGINS', '').split(',') if o.strip()]
-CSRF_TRUSTED_ORIGINS = _csrf
+CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.environ.get('CSRF_TRUSTED_ORIGINS', '').split(',') if o.strip()]
+for _origin in ('https://hmd-dabou-stats-1.onrender.com',):
+    if _origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(_origin)
+if _render_host:
+    _render_origin = f'https://{_render_host}'
+    if _render_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(_render_origin)
 
 INSTALLED_APPS = [
     'django.contrib.admin',
