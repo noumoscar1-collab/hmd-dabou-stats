@@ -24,6 +24,8 @@ Puis ouvrir http://127.0.0.1:8000/
 - `DEBUG` : `False` en production
 - `ALLOWED_HOSTS` : domaines autorisés, séparés par des virgules (ex: `monapp.onrender.com`)
 - `CSRF_TRUSTED_ORIGINS` : origines HTTPS, séparées par des virgules (ex: `https://monapp.onrender.com`)
+- `DATABASE_URL` : URL PostgreSQL (ex: `postgresql://user:pass@host:5432/dbname`) ; SQLite local si absente
+- `DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_EMAIL`, `DJANGO_SUPERUSER_PASSWORD` : création du 1er superutilisateur via `python manage.py creer_superadmin_env` (à retirer après première connexion)
 
 ## Déploiement (pour partager un lien)
 GitHub ne fournit qu'un lien vers le code source. Pour partager un **lien utilisable** sur WhatsApp, déployez l'application (ex. Render) :
