@@ -1,0 +1,494 @@
+from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
+from django.test import TestCase
+from django.urls import reverse
+
+from .forms import PatientForm
+from .models import (
+    Consultation,
+    DemandeExamen,
+    Patient,
+    ProfilUtilisateur,
+    ResultatExamen,
+    Service,
+    TableauSIG,
+    generer_numero_dossier,
+)
+
+
+class GenerationCodeDossierTests(TestCase):
+    def setUp(self):
+        self.service = Service.objects.create(code="CLI", nom="Clinique", type_service=Service.TypeService.CONSULTATION)
+        self.user = get_user_model().objects.create_user(username="agent1", password="testpass123")
+
+    def test_format_code_dossier_par_defaut(self):
+        code = generer_numero_dossier(annee=2026)
+        self.assertEqual(code, "1-00001/26")
+
+    def test_prefixe_personnalisable(self):
+        code = generer_numero_dossier(prefixe="2", annee=2026)
+        self.assertEqual(code, "2-00001/26")
+
+    def test_increment_sequentiel_meme_annee(self):
+        c1 = generer_numero_dossier(annee=2026)
+        c2 = generer_numero_dossier(annee=2026)
+        c3 = generer_numero_dossier(annee=2026)
+        self.assertEqual(c1, "1-00001/26")
+        self.assertEqual(c2, "1-00002/26")
+        self.assertEqual(c3, "1-00003/26")
+
+    def test_reset_sequence_par_annee(self):
+        c2025 = generer_numero_dossier(annee=2025)
+        c2026 = generer_numero_dossier(annee=2026)
+        self.assertEqual(c2025, "1-00001/25")
+        self.assertEqual(c2026, "1-00001/26")
+
+    def test_unicite_creation_multiple_patients(self):
+        p1 = Patient.objects.create(nom="DIALLO", prenoms="Awa", service=self.service, cree_par=self.user)
+        p2 = Patient.objects.create(nom="KONE", prenoms="Moussa", service=self.service, cree_par=self.user)
+        p3 = Patient.objects.create(nom="YAO", prenoms="Koffi", service=self.service, cree_par=self.user)
+        codes = [p1.identifiant_interne, p2.identifiant_interne, p3.identifiant_interne]
+        self.assertEqual(codes, ["1-00001/26", "1-00002/26", "1-00003/26"])
+        self.assertEqual(len(codes), len(set(codes)))
+
+    def test_code_immuable_apres_creation(self):
+        p = Patient.objects.create(nom="TEST", prenoms="Patient", service=self.service)
+        code_initial = p.identifiant_interne
+        p.nom = "AUTRE"
+        p.identifiant_interne = "9-99999/99"  # tentative de modification
+        p.save()
+        p.refresh_from_db()
+        self.assertEqual(p.identifiant_interne, code_initial)
+        self.assertEqual(p.nom, "AUTRE")
+
+    def test_retrocompatibilite_ancien_numero(self):
+        ancien = Patient.objects.create(identifiant_interne="MED-GEN-2026-0001", nom="ANCIEN", prenoms="Dossier")
+        self.assertEqual(ancien.identifiant_interne, "MED-GEN-2026-0001")
+        nouveau = Patient.objects.create(nom="NOUVEAU", prenoms="Dossier")
+        self.assertEqual(nouveau.identifiant_interne, "1-00001/26")
+
+    def test_unicite_contrainte_base(self):
+        Patient.objects.create(identifiant_interne="1-00001/26", nom="A", prenoms="Un")
+        with self.assertRaises(Exception):
+            # La contrainte unique DB doit refuser le doublon.
+            Patient.objects.create(identifiant_interne="1-00001/26", nom="B", prenoms="Deux")
+
+    def test_nom_et_prenoms_obligatoires(self):
+        with self.assertRaises(ValidationError):
+            Patient.objects.create(nom="SANS_PRENOM", service=self.service)
+        with self.assertRaises(ValidationError):
+            Patient.objects.create(prenoms="SansNom", service=self.service)
+        form = PatientForm(data={"nom": "", "prenoms": "Jean", "service": self.service.pk}, user=self.user)
+        self.assertFalse(form.is_valid())
+        self.assertIn("nom", form.errors)
+
+    def test_formulaire_creation_code_non_saisissable(self):
+        form = PatientForm(data={"nom": "KOUASSI", "prenoms": "Jean", "service": self.service.pk}, user=self.user)
+        self.assertTrue(form.fields["identifiant_interne"].disabled)
+        self.assertTrue(form.is_valid(), form.errors)
+        patient = form.save(commit=False)
+        patient.cree_par = self.user
+        patient.save()
+        self.assertEqual(patient.identifiant_interne, "1-00001/26")
+
+    def test_formulaire_modification_code_lecture_seule(self):
+        patient = Patient.objects.create(nom="BAMBA", prenoms="Aïcha", service=self.service, cree_par=self.user)
+        code = patient.identifiant_interne
+        form = PatientForm(
+            data={"identifiant_interne": "HACK-2099-9999", "nom": "BAMBA", "prenoms": "Aïcha", "service": self.service.pk},
+            instance=patient,
+            user=self.user,
+        )
+        self.assertTrue(form.fields["identifiant_interne"].disabled)
+        self.assertTrue(form.is_valid(), form.errors)
+        updated = form.save()
+        self.assertEqual(updated.identifiant_interne, code)
+
+    def test_isolation_service_sur_edition(self):
+        autre_service = Service.objects.create(code="LAB", nom="Laboratoire", type_service=Service.TypeService.PLATEAU_TECHNIQUE)
+        ProfilUtilisateur.objects.create(user=self.user, role=ProfilUtilisateur.Role.MEDECIN, service=self.service)
+        p_ok = Patient.objects.create(nom="OK", prenoms="Patient", service=self.service)
+        p_autre = Patient.objects.create(nom="AUTRE", prenoms="Patient", service=autre_service)
+        self.client.force_login(self.user)
+        rep_ok = self.client.get(reverse("patient_update", args=[p_ok.pk]))
+        self.assertEqual(rep_ok.status_code, 200)
+        rep_refuse = self.client.get(reverse("patient_update", args=[p_autre.pk]))
+        self.assertEqual(rep_refuse.status_code, 404)
+        # Le formulaire n'autorise que le service de l'utilisateur.
+        form = PatientForm(user=self.user)
+        self.assertEqual(list(form.fields["service"].queryset), [self.service])
+
+    def test_prise_en_charge_enregistre_observations(self):
+        patient = Patient.objects.create(nom="TRAORE", prenoms="Mariam", service=self.service)
+        consultation = Consultation.objects.create(
+            patient=patient,
+            service=self.service,
+            agent=self.user,
+            motif="Contrôle",
+            informations_verifiees=True,
+            diagnostic="Paludisme simple",
+            prescription="ACT 20mg",
+            observations="Patient référé pour bilan biologique",
+        )
+        self.assertEqual(consultation.observations, "Patient référé pour bilan biologique")
+        self.assertTrue(consultation.informations_verifiees)
+
+
+class CircuitExamenEtSigTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(username="accueil", password="testpass123")
+        self.service_demandeur = Service.objects.create(code="MED-GEN", nom="Médecine Générale")
+        self.service_executant = Service.objects.create(
+            code="LABO", nom="Laboratoire", type_service=Service.TypeService.PLATEAU_TECHNIQUE
+        )
+        ProfilUtilisateur.objects.create(
+            user=self.user, role=ProfilUtilisateur.Role.AGENT_ACCUEIL, service=self.service_demandeur
+        )
+        self.patient = Patient.objects.create(nom="KOUADIO", prenoms="Awa", service=self.service_demandeur)
+        self.demande = DemandeExamen.objects.create(
+            patient=self.patient,
+            service_demandeur=self.service_demandeur,
+            service_executant=self.service_executant,
+            nature_examen="NFS",
+            demande_par=self.user,
+        )
+        self.resultat = ResultatExamen.objects.create(
+            demande=self.demande,
+            fichier_pdf=SimpleUploadedFile("nfs.pdf", b"%PDF-1.4\ncontenu test", content_type="application/pdf"),
+            transmis_par=self.user,
+        )
+
+    def test_tableaux_sig_charges_depuis_pdf(self):
+        call_command("charger_donnees_hmd", verbosity=0)
+        self.assertEqual(TableauSIG.objects.count(), 88)
+        self.assertEqual(TableauSIG.objects.get(code="1").section, "I")
+        self.assertEqual(TableauSIG.objects.get(code="80").section, "VIII")
+
+    def test_retrait_resultat_par_code_unique(self):
+        self.client.force_login(self.user)
+        url = reverse("resultat_retrait")
+        rep = self.client.get(url, {"code": self.demande.code_unique})
+        self.assertEqual(rep.status_code, 200)
+        self.assertContains(rep, self.demande.code_unique)
+        self.assertContains(rep, "Télécharger le PDF")
+
+        rep_pdf = self.client.get(reverse("resultat_pdf_download", args=[self.resultat.pk]))
+        self.assertEqual(rep_pdf.status_code, 200)
+        self.assertEqual(rep_pdf["Content-Type"], "application/pdf")
+
+        rep_post = self.client.post(url, {"code": self.demande.code_unique, "action": "cloturer"})
+        self.assertEqual(rep_post.status_code, 302)
+        self.demande.refresh_from_db()
+        self.assertEqual(self.demande.statut, DemandeExamen.Statut.CLOTUREE)
+
+    def test_acces_resultat_refuse_autre_service(self):
+        autre = get_user_model().objects.create_user(username="autre", password="testpass123")
+        service_autre = Service.objects.create(code="PED", nom="Pédiatrie")
+        ProfilUtilisateur.objects.create(user=autre, role=ProfilUtilisateur.Role.MEDECIN, service=service_autre)
+        self.client.force_login(autre)
+        rep = self.client.get(reverse("resultat_retrait"), {"code": self.demande.code_unique})
+        self.assertEqual(rep.status_code, 200)
+        self.assertContains(rep, "Aucune demande accessible")
+        rep_pdf = self.client.get(reverse("resultat_pdf_download", args=[self.resultat.pk]))
+        self.assertEqual(rep_pdf.status_code, 302)
+
+
+class GestionServicesEtComptesTests(TestCase):
+    def setUp(self):
+        self.admin = get_user_model().objects.create_user(username="admin_hmd", password="testpass123")
+        ProfilUtilisateur.objects.create(user=self.admin, role=ProfilUtilisateur.Role.ADMIN)
+        self.service = Service.objects.create(code="MED-GEN", nom="Médecine Générale")
+
+    def test_admin_cree_un_service_depuis_l_application(self):
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.get(reverse("service_list")).status_code, 200)
+        rep = self.client.post(reverse("service_create"), {
+            "code": " cardio ",
+            "nom": " Cardiologie ",
+            "type_service": Service.TypeService.CONSULTATION,
+            "actif": "on",
+        })
+        self.assertEqual(rep.status_code, 302)
+        s = Service.objects.get(code="CARDIO")
+        self.assertEqual(s.nom, "Cardiologie")
+        # Doublon refusé
+        rep2 = self.client.post(reverse("service_create"), {
+            "code": "CARDIO", "nom": "Autre", "type_service": Service.TypeService.CONSULTATION, "actif": "on",
+        })
+        self.assertEqual(rep2.status_code, 200)
+        self.assertEqual(Service.objects.filter(code="CARDIO").count(), 1)
+
+    def test_admin_active_desactive_un_service(self):
+        self.client.force_login(self.admin)
+        rep = self.client.post(reverse("service_toggle_actif", args=[self.service.pk]))
+        self.assertEqual(rep.status_code, 302)
+        self.service.refresh_from_db()
+        self.assertFalse(self.service.actif)
+
+    def test_admin_cree_un_compte_avec_role_et_service(self):
+        self.client.force_login(self.admin)
+        rep = self.client.post(reverse("utilisateur_create"), {
+            "username": "dr_diallo",
+            "first_name": "Awa",
+            "last_name": "Diallo",
+            "email": "awa@hmd.ci",
+            "password1": "motdepasse123",
+            "password2": "motdepasse123",
+            "role": ProfilUtilisateur.Role.MEDECIN,
+            "service": self.service.pk,
+            "telephone": "0700000000",
+        })
+        self.assertEqual(rep.status_code, 302)
+        u = get_user_model().objects.get(username="dr_diallo")
+        self.assertTrue(u.check_password("motdepasse123"))
+        self.assertEqual(u.profil.role, ProfilUtilisateur.Role.MEDECIN)
+        self.assertEqual(u.profil.service, self.service)
+
+    def test_non_admin_ne_peut_pas_gerer_services(self):
+        autre = get_user_model().objects.create_user(username="medecin", password="testpass123")
+        ProfilUtilisateur.objects.create(user=autre, role=ProfilUtilisateur.Role.MEDECIN, service=self.service)
+        self.client.force_login(autre)
+        self.assertEqual(self.client.get(reverse("service_list")).status_code, 302)
+        self.assertEqual(self.client.get(reverse("service_create")).status_code, 302)
+        self.assertEqual(self.client.get(reverse("utilisateur_list")).status_code, 302)
+
+    def test_selection_service_existant_ou_saisie_libre(self):
+        form_existant = PatientForm(
+            data={"nom": "KONE", "prenoms": "Awa", "service": "MED-GEN"}, user=self.admin
+        )
+        self.assertTrue(form_existant.is_valid(), form_existant.errors)
+        self.assertEqual(form_existant.cleaned_data["service"], self.service)
+        self.assertEqual(Service.objects.count(), 1)
+
+        form_nouveau = PatientForm(
+            data={"nom": "DIALLO", "prenoms": "Moussa", "service": "Nouvelle Cardiologie"}, user=self.admin
+        )
+        self.assertTrue(form_nouveau.is_valid(), form_nouveau.errors)
+        nouveau = form_nouveau.cleaned_data["service"]
+        self.assertEqual(nouveau.nom, "Nouvelle Cardiologie")
+        self.assertEqual(nouveau.code, "NOUVELLECARD")
+        patient = form_nouveau.save(commit=False)
+        patient.save()
+        self.assertEqual(patient.service, nouveau)
+        self.assertEqual(Service.objects.count(), 2)
+
+    def test_compte_cree_service_absent_a_la_volee(self):
+        self.client.force_login(self.admin)
+        rep = self.client.post(reverse("utilisateur_create"), {
+            "username": "tech_imagerie",
+            "password1": "motdepasse123",
+            "password2": "motdepasse123",
+            "role": ProfilUtilisateur.Role.TECHNICIEN_EXAMEN,
+            "service": "IRM & Scanner",
+        })
+        self.assertEqual(rep.status_code, 302)
+        u = get_user_model().objects.get(username="tech_imagerie")
+        self.assertEqual(u.profil.service.nom, "IRM & Scanner")
+
+    def test_patient_cree_avec_service_saisi_librement_via_http(self):
+        self.client.force_login(self.admin)
+        rep = self.client.post(reverse("patient_create"), {
+            "nom": "BAMBA",
+            "prenoms": "Fatou",
+            "sexe": Patient.Sexe.FEMININ,
+            "service": "Ophtalmologie",
+        })
+        self.assertEqual(rep.status_code, 302)
+        patient = Patient.objects.get(nom="BAMBA")
+        self.assertEqual(patient.service.nom, "Ophtalmologie")
+        self.assertTrue(patient.identifiant_interne.startswith("1-"))
+
+
+class PermissionsGranulairesTests(TestCase):
+    def setUp(self):
+        self.User = get_user_model()
+        self.service_a = Service.objects.create(code="MED-A", nom="Médecine A")
+        self.service_b = Service.objects.create(code="LAB-B", nom="Labo B", type_service=Service.TypeService.PLATEAU_TECHNIQUE)
+        self.patient_b = Patient.objects.create(nom="PATIENT", prenoms="Service B", service=self.service_b)
+        self.medecin = self.User.objects.create_user(username="med_a", password="testpass123")
+        self.profil = ProfilUtilisateur.objects.create(user=self.medecin, role=ProfilUtilisateur.Role.MEDECIN, service=self.service_a)
+
+    def test_medecin_sans_capacite_ne_peut_pas_ouvrir_dossier_autre_service(self):
+        self.client.force_login(self.medecin)
+        rep = self.client.get(reverse("patient_detail", args=[self.patient_b.pk]))
+        self.assertEqual(rep.status_code, 404)
+
+    def test_capacite_ouvrir_dossier_permet_lecture_mais_pas_modification(self):
+        from .models import Capacite
+        cap = Capacite.objects.get(code="ouvrir_dossier_patient")
+        self.profil.capacites.add(cap)
+        self.client.force_login(self.medecin)
+        rep = self.client.get(reverse("patient_detail", args=[self.patient_b.pk]))
+        self.assertEqual(rep.status_code, 200)
+        # la modification est refusée côté serveur (redirection)
+        rep_mod = self.client.post(reverse("patient_update", args=[self.patient_b.pk]), {
+            "nom": "PATIENT", "prenoms": "Modifie", "service": self.service_b.pk,
+        })
+        self.assertEqual(rep_mod.status_code, 302)
+        self.patient_b.refresh_from_db()
+        self.assertEqual(self.patient_b.prenoms, "Service B")
+
+    def test_capacite_modifier_dossier_autorise_modification(self):
+        from .models import Capacite
+        cap = Capacite.objects.get(code="modifier_dossier_patient")
+        self.profil.capacites.add(cap)
+        self.client.force_login(self.medecin)
+        rep = self.client.post(reverse("patient_update", args=[self.patient_b.pk]), {
+            "nom": "PATIENT", "prenoms": "Modifie", "service": self.service_b.pk,
+        })
+        self.assertEqual(rep.status_code, 302)
+        self.patient_b.refresh_from_db()
+        self.assertEqual(self.patient_b.prenoms, "Modifie")
+
+    def test_retrocompatibilite_compte_existant_sans_capacite(self):
+        # Le compte créé sans capacité garde exactement son comportement d'avant.
+        self.assertEqual(self.profil.capacites.count(), 0)
+        self.client.force_login(self.medecin)
+        self.assertEqual(self.client.get(reverse("service_list")).status_code, 302)
+        self.assertEqual(self.client.get(reverse("utilisateur_list")).status_code, 302)
+
+    def test_animation_service_et_defaut_global(self):
+        from .models import ConfigurationApparence
+        config = ConfigurationApparence.obtenir()
+        self.assertEqual(config.animation_defaut, "fondu_discret")
+        self.service_a.animation_connexion = "spinner_medical"
+        self.service_a.save()
+        self.assertEqual(self.service_a.animation_effective(), "spinner_medical")
+        self.service_a.animation_connexion = "heriter"
+        self.service_a.save()
+        self.assertEqual(self.service_a.animation_effective(), config.animation_defaut)
+
+
+class ApparenceImagesTests(TestCase):
+    def setUp(self):
+        self.User = get_user_model()
+        self.admin = self.User.objects.create_user(username="admin_img", password="testpass123")
+        ProfilUtilisateur.objects.create(user=self.admin, role=ProfilUtilisateur.Role.ADMIN)
+
+    def _image_upload(self, nom="test.png", content_type="image/png"):
+        from io import BytesIO
+        from PIL import Image
+        buf = BytesIO()
+        Image.new("RGB", (120, 80), color=(10, 77, 104)).save(buf, format="PNG")
+        buf.seek(0)
+        return SimpleUploadedFile(nom, buf.read(), content_type=content_type)
+
+    def test_admin_peut_televerser_et_reinitialiser_image(self):
+        self.client.force_login(self.admin)
+        rep = self.client.post(reverse("image_upload", args=["banniere_connexion"]), {
+            "fichier": self._image_upload(),
+        })
+        self.assertEqual(rep.status_code, 302)
+        from .models import ImageApplication
+        img = ImageApplication.objects.get(cle="banniere_connexion")
+        self.assertTrue(img.est_personnalisee)
+        rep2 = self.client.post(reverse("image_reset", args=["banniere_connexion"]))
+        self.assertEqual(rep2.status_code, 302)
+        img.refresh_from_db()
+        self.assertFalse(img.est_personnalisee)
+
+    def test_refus_format_non_autorise(self):
+        self.client.force_login(self.admin)
+        mauvais = SimpleUploadedFile("note.txt", b"pas une image", content_type="text/plain")
+        rep = self.client.post(reverse("image_upload", args=["logo_application"]), {"fichier": mauvais})
+        self.assertEqual(rep.status_code, 302)
+        from .models import ImageApplication
+        img = ImageApplication.objects.get(cle="logo_application")
+        self.assertFalse(img.est_personnalisee)
+
+    def test_non_admin_refuse(self):
+        autre = self.User.objects.create_user(username="simple", password="testpass123")
+        ProfilUtilisateur.objects.create(user=autre, role=ProfilUtilisateur.Role.MEDECIN, service=Service.objects.create(code="X", nom="X"))
+        self.client.force_login(autre)
+        rep = self.client.get(reverse("apparence_config"))
+        self.assertEqual(rep.status_code, 302)
+
+
+class DesignConnexionTests(TestCase):
+    def setUp(self):
+        self.User = get_user_model()
+        self.admin = self.User.objects.create_user(username="admin_design", password="testpass123")
+        ProfilUtilisateur.objects.create(user=self.admin, role=ProfilUtilisateur.Role.ADMIN)
+        self.medecin = self.User.objects.create_user(username="med_design", password="testpass123")
+        self.service = Service.objects.create(code="MED-D", nom="Médecine Design")
+        ProfilUtilisateur.objects.create(user=self.medecin, role=ProfilUtilisateur.Role.MEDECIN, service=self.service)
+
+    def test_non_admin_bloque_sur_gestion_designs(self):
+        self.client.force_login(self.medecin)
+        for url in [
+            reverse("design_connexion_list"),
+            reverse("design_connexion_create"),
+        ]:
+            rep = self.client.get(url)
+            self.assertEqual(rep.status_code, 403, url)
+
+    def test_anonyme_redirige_vers_connexion(self):
+        rep = self.client.get(reverse("design_connexion_list"))
+        self.assertEqual(rep.status_code, 302)
+        self.assertIn("/connexion/", rep.url)
+
+    def test_admin_peut_creer_et_activer_un_design(self):
+        self.client.force_login(self.admin)
+        rep = self.client.post(reverse("design_connexion_create"), {
+            "nom": "Thème bleu",
+            "mode_visuel": "couleur",
+            "type_fond_page": "couleur",
+            "couleur_fond_page": "#f0f9ff",
+            "couleur_teinte_fond": "#0f766e",
+            "opacite_teinte": "45",
+            "couleur_carte_formulaire": "#ffffff",
+            "opacite_carte_formulaire": "95",
+            "couleur_entete": "#0f766e",
+            "couleur_principale": "#0284c7",
+            "couleur_texte_formulaire": "#0f172a",
+            "actif": "on",
+        })
+        self.assertEqual(rep.status_code, 302)
+        from .models import DesignConnexion
+        d = DesignConnexion.objects.get(nom="Thème bleu")
+        self.assertTrue(d.actif)
+        # création d'un second actif => le premier est désactivé
+        self.client.post(reverse("design_connexion_create"), {
+            "nom": "Thème sombre",
+            "mode_visuel": "couleur",
+            "type_fond_page": "couleur",
+            "couleur_fond_page": "#0b1220",
+            "couleur_teinte_fond": "#0f766e",
+            "opacite_teinte": "35",
+            "couleur_carte_formulaire": "#111827",
+            "opacite_carte_formulaire": "96",
+            "couleur_entete": "#134e4a",
+            "couleur_principale": "#38bdf8",
+            "couleur_texte_formulaire": "#e5e7eb",
+            "actif": "on",
+        })
+        d.refresh_from_db()
+        d2 = DesignConnexion.objects.get(nom="Thème sombre")
+        self.assertFalse(d.actif)
+        self.assertTrue(d2.actif)
+
+    def test_page_connexion_affiche_design_actif_sans_svg_visage(self):
+        from .models import DesignConnexion
+        DesignConnexion.objects.create(
+            nom="Actif test",
+            actif=True,
+            mode_visuel="couleur",
+            type_fond_page="couleur",
+            couleur_fond_page="#eef7fb",
+            couleur_carte_formulaire="#fffaf0",
+            couleur_principale="#123456",
+            couleur_entete="#654321",
+            couleur_texte_formulaire="#111111",
+        )
+        rep = self.client.get(reverse("connexion"))
+        self.assertEqual(rep.status_code, 200)
+        contenu = rep.content.decode("utf-8")
+        self.assertIn("--c-primary: #123456", contenu)
+        self.assertIn("--bg-card: #fffaf0", contenu)
+        # L'ancien SVG visage/ECG ne doit plus être présent
+        self.assertNotIn("ecg-face", contenu)
+        self.assertNotIn("SURVEILLANCE ACTIVE", contenu)
+        self.assertNotIn("Les pupilles suivent", contenu)
+

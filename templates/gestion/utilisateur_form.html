@@ -1,0 +1,51 @@
+﻿{% extends "base.html" %}
+{% block title %}{{ titre }} - HMD{% endblock %}
+{% block content %}
+{% include "gestion/entete_hmd.html" %}
+<div class="section-kicker">Administration</div>
+<h2 class="page-title mb-4"><i class="bi bi-person-badge me-2 text-success"></i>{{ titre }}</h2>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card"><div class="card-header"><i class="bi bi-person-gear me-2"></i>Identité, rôle, service & capacités</div><div class="card-body">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+          {% if field.name == 'capacites' %}
+            <div class="mb-3">
+              <label class="form-label fw-semibold">{{ field.label }}</label>
+              <div class="alert alert-light border small mb-2">
+                <i class="bi bi-info-circle me-1"></i>{{ field.help_text }}<br>
+                <span class="text-muted">Exemple : un médecin de service peut recevoir « Ouvrir / rechercher tout dossier patient existant » pour consulter un dossier créé à l'accueil sans renvoyer le patient.</span>
+              </div>
+              <div class="row g-1">
+                {% for cb in field %}
+                  <div class="col-md-6"><div class="form-check">{{ cb.tag }} <label class="form-check-label" for="{{ cb.id_for_label }}">{{ cb.choice_label }}</label></div></div>
+                {% endfor %}
+              </div>
+              {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+          {% else %}
+            <p>
+              <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+              {% for err in field.errors %}<span class="text-danger small d-block">{{ err }}</span>{% endfor %}
+            </p>
+          {% endif %}
+        {% endfor %}
+        <button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle me-1"></i>Enregistrer</button>
+        <a class="btn btn-outline-secondary" href="{% url 'utilisateur_list' %}"><i class="bi bi-arrow-left me-1"></i>Annuler</a>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm"><div class="card-header bg-light"><i class="bi bi-shield-check me-2"></i>Rétrocompatibilité</div>
+      <div class="card-body small text-muted">
+        <p class="mb-2">Les <strong>5 rôles</strong> existants gardent exactement leurs droits actuels.</p>
+        <p class="mb-2">Les capacités sont <strong>additives</strong> : un compte ancien sans capacité continue de fonctionner comme avant.</p>
+        <p class="mb-0">Le contrôle est appliqué <strong>côté serveur</strong> (décorateurs/vues) et les boutons sont masqués dans l'interface.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

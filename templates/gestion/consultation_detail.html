@@ -1,0 +1,65 @@
+﻿{% extends "base.html" %}
+{% block title %}Consultation - HMD{% endblock %}
+{% block content %}
+<div class="section-kicker">Prise en charge</div>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h2 class="page-title mb-0"><i class="bi bi-clipboard2-pulse me-2 text-success"></i>Consultation #{{ consultation.pk }} — {{ consultation.patient.identifiant_interne }}</h2>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'consultation_list' %}"><i class="bi bi-arrow-left me-1"></i>Liste</a>
+    <a class="btn btn-primary" href="{% url 'demande_examen_create' %}?patient={{ consultation.patient.pk }}&consultation={{ consultation.pk }}"><i class="bi bi-send-plus me-1"></i>Demande d'examen</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="card"><div class="card-header">Détails de la prise en charge</div>
+      <div class="card-body">
+        <p><strong>Patient :</strong> <a href="{% url 'patient_detail' consultation.patient.pk %}">{{ consultation.patient.identifiant_interne }}</a>
+          {% if consultation.patient.nom_complet %}({{ consultation.patient.nom_complet }}){% elif consultation.patient.nom_affichage %}({{ consultation.patient.nom_affichage }}){% endif %}</p>
+        <p><strong>Service :</strong> {{ consultation.service.nom }}</p>
+        <p><strong>Date :</strong> {{ consultation.date_consultation|date:"d/m/Y H:i" }}</p>
+        <p><strong>Agent / médecin :</strong> {{ consultation.agent|default:"-" }}</p>
+        <p><strong>Motif :</strong> {{ consultation.motif|default:"-" }}</p>
+        <p><strong>Informations vérifiées :</strong>
+          {% if consultation.informations_verifiees %}<span class="badge text-bg-success">Oui</span>{% else %}<span class="badge text-bg-warning">Non</span>{% endif %}
+        </p>
+        <p><strong>Statut :</strong> <span class="badge text-bg-secondary">{{ consultation.get_statut_display }}</span></p>
+        <p class="mb-0 text-muted small">Enregistrée le {{ consultation.date_creation|date:"d/m/Y H:i" }} — dernière modification {{ consultation.date_modification|date:"d/m/Y H:i" }}{% if consultation.modifie_par %} par {{ consultation.modifie_par }}{% endif %}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="card mb-3"><div class="card-header">Diagnostic</div>
+      <div class="card-body">{{ consultation.diagnostic|linebreaksbr|default:"<span class='text-muted'>Non renseigné.</span>" }}</div>
+    </div>
+    <div class="card mb-3"><div class="card-header">Prescription / Ordonnance</div>
+      <div class="card-body">{{ consultation.prescription|linebreaksbr|default:"<span class='text-muted'>Non renseignée.</span>" }}</div>
+    </div>
+    <div class="card"><div class="card-header">Observations / notes de prise en charge</div>
+      <div class="card-body">{{ consultation.observations|linebreaksbr|default:"<span class='text-muted'>Aucune observation.</span>" }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="card mt-4">
+  <div class="card-header">Demandes d'examens liées</div>
+  <div class="table-responsive">
+    <table class="table table-sm mb-0">
+      <thead><tr><th>Code</th><th>Nature</th><th>Demandeur → Exécutant</th><th>Statut</th><th>Date</th></tr></thead>
+      <tbody>
+      {% for d in demandes %}
+        <tr>
+          <td><a href="{% url 'demande_examen_detail' d.pk %}">{{ d.code_unique }}</a></td>
+          <td>{{ d.nature_examen }}</td>
+          <td>{{ d.service_demandeur.code }} → {{ d.service_executant.code }}</td>
+          <td>{{ d.get_statut_display }}</td>
+          <td>{{ d.date_demande|date:"d/m/Y H:i" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="text-muted">Aucune demande d'examen pour cette consultation.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

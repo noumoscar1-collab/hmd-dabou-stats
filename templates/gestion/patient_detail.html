@@ -1,0 +1,82 @@
+﻿{% extends "base.html" %}
+{% block title %}Patient {{ patient.identifiant_interne }} - HMD{% endblock %}
+{% block content %}
+<div class="section-kicker">Dossier patient</div>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h2 class="page-title mb-0"><i class="bi bi-person-vcard me-2 text-success"></i>{{ patient.identifiant_interne }}</h2>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'patient_list' %}"><i class="bi bi-arrow-left me-1"></i>Liste</a>
+    {% if hmd_perms.modifier_tous_dossiers or hmd_perms.acces_multi_services or user.is_superuser or profil_utilisateur.role == 'admin' or profil_utilisateur.role == 'statisticien' or profil_utilisateur.service_id == patient.service_id or patient.cree_par_id == user.id %}
+    <a class="btn btn-outline-primary" href="{% url 'patient_update' patient.pk %}"><i class="bi bi-pencil me-1"></i>Modifier</a>
+    {% endif %}
+    <a class="btn btn-outline-primary" href="{% url 'demande_examen_create' %}?patient={{ patient.pk }}"><i class="bi bi-send me-1"></i>Demande d'examen</a>
+    <a class="btn btn-primary" href="{% url 'consultation_create' %}?patient={{ patient.pk }}"><i class="bi bi-clipboard2-plus me-1"></i>Consultation</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="card"><div class="card-header">Identité & état civil</div>
+      <div class="card-body">
+        <p><strong>Numéro de dossier :</strong> <span class="badge text-bg-dark">{{ patient.identifiant_interne }}</span></p>
+        <p><strong>Nom :</strong> {{ patient.nom|default:"-" }}</p>
+        <p><strong>Prénoms :</strong> {{ patient.prenoms|default:"-" }}</p>
+        <p><strong>Nom d'affichage (ancien) :</strong> {{ patient.nom_affichage|default:"-" }}</p>
+        <p><strong>Sexe :</strong> {{ patient.get_sexe_display }}</p>
+        <p><strong>Date de naissance :</strong> {{ patient.date_naissance|date:"d/m/Y"|default:"-" }}</p>
+        <p><strong>Âge :</strong> {{ patient.age|default:"-" }}</p>
+        <p><strong>Statut du dossier :</strong> {{ patient.get_statut_dossier_display }}</p>
+      </div>
+    </div>
+    <div class="card mt-3"><div class="card-header">Coordonnées & couverture</div>
+      <div class="card-body">
+        <p><strong>Téléphone :</strong> {{ patient.telephone|default:"-" }}</p>
+        <p><strong>Adresse / quartier / ville :</strong> {{ patient.adresse|default:"-" }}</p>
+        <p><strong>Contact d'urgence :</strong> {{ patient.contact_urgence_nom|default:"-" }} {% if patient.contact_urgence_telephone %}({{ patient.contact_urgence_telephone }}){% endif %}</p>
+        <p><strong>Couverture / assurance :</strong> {{ patient.type_couverture|default:"-" }}</p>
+        <p><strong>N° de pièce :</strong> {{ patient.numero_piece|default:"-" }}</p>
+      </div>
+    </div>
+    <div class="card mt-3"><div class="card-header">Traçabilité</div>
+      <div class="card-body">
+        <p><strong>Service d'affectation :</strong> {{ patient.service|default:"-" }}</p>
+        <p><strong>Créé par :</strong> {{ patient.cree_par|default:"-" }}</p>
+        <p><strong>Modifié par :</strong> {{ patient.modifie_par|default:"-" }}</p>
+        <p class="mb-0 text-muted small">Enregistré le {{ patient.date_creation|date:"d/m/Y H:i" }} — dernière modification {{ patient.date_modification|date:"d/m/Y H:i" }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="card mb-3"><div class="card-header">Consultations / prises en charge récentes</div>
+      <div class="table-responsive"><table class="table table-sm mb-0">
+        <thead><tr><th>Date</th><th>Service</th><th>Motif</th><th>Statut</th></tr></thead>
+        <tbody>
+        {% for c in consultations %}
+          <tr>
+            <td><a href="{% url 'consultation_detail' c.pk %}">{{ c.date_consultation|date:"d/m/Y H:i" }}</a></td>
+            <td>{{ c.service.nom }}</td>
+            <td>{{ c.motif|default:"-" }}</td>
+            <td>{{ c.get_statut_display }}</td>
+          </tr>
+        {% empty %}<tr><td colspan="4" class="text-muted">Aucune consultation.</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+    <div class="card"><div class="card-header">Demandes d'examens</div>
+      <div class="table-responsive"><table class="table table-sm mb-0">
+        <thead><tr><th>Code</th><th>Examen</th><th>Demandeur → Exécutant</th><th>Statut</th></tr></thead>
+        <tbody>
+        {% for d in demandes %}
+          <tr>
+            <td><a href="{% url 'demande_examen_detail' d.pk %}">{{ d.code_unique }}</a></td>
+            <td>{{ d.nature_examen }}</td>
+            <td>{{ d.service_demandeur.code }} → {{ d.service_executant.code }}</td>
+            <td>{{ d.get_statut_display }}</td>
+          </tr>
+        {% empty %}<tr><td colspan="4" class="text-muted">Aucune demande.</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

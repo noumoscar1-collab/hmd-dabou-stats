@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Supprimer le design - HMD{% endblock %}
+{% block content %}
+<div class="section-kicker">Administration</div>
+<h2 class="page-title mb-4"><i class="bi bi-trash me-2 text-danger"></i>Supprimer le design de connexion</h2>
+<div class="card shadow-sm border-danger" style="max-width:720px;">
+  <div class="card-body">
+    <p>Vous êtes sur le point de supprimer le design <strong>{{ design.nom }}</strong> (mode : {{ design.get_mode_visuel_display }}).</p>
+    {% if design.actif %}<div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-1"></i>Ce design est actuellement <strong>actif</strong>. Après suppression, la page de connexion utilisera le design par défaut HMD.</div>{% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <button class="btn btn-danger" type="submit"><i class="bi bi-trash me-1"></i>Confirmer la suppression</button>
+      <a class="btn btn-outline-secondary" href="{% url 'design_connexion_list' %}">Annuler</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

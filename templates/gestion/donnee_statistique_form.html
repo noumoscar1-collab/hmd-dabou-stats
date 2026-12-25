@@ -1,0 +1,15 @@
+﻿{% extends "base.html" %}
+{% block title %}{{ titre }} - HMD{% endblock %}
+{% block content %}
+<div class="section-kicker">Statistiques</div>
+<h2 class="page-title mb-4"><i class="bi bi-input-cursor-text me-2 text-success"></i>{{ titre }}</h2>
+<div class="card"><div class="card-header"><i class="bi bi-table me-2"></i>Valeur de l'indicateur</div><div class="card-body">
+  <p class="text-muted">Saisissez la valeur d'un indicateur pour un service et une période. Si une valeur existe déjà pour la même période, elle sera mise à jour.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle me-1"></i>Enregistrer</button>
+  <a class="btn btn-outline-secondary" href="{% url 'donnee_statistique_list' %}"><i class="bi bi-arrow-left me-1"></i>Annuler</a>
+</form>
+</div></div>
+{% endblock %}

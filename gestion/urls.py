@@ -1,0 +1,56 @@
+﻿from django.urls import path
+from django.contrib.auth import views as auth_views
+
+from . import views
+
+urlpatterns = [
+    path("connexion/", views.HMDLoginView.as_view(), name="connexion"),
+    path("deconnexion/", auth_views.LogoutView.as_view(), name="deconnexion"),
+
+    path("", views.tableau_de_bord, name="tableau_de_bord"),
+
+    path("services/", views.service_list, name="service_list"),
+    path("services/nouveau/", views.service_form, name="service_create"),
+    path("services/<int:pk>/modifier/", views.service_form, name="service_update"),
+    path("services/<int:pk>/actif/", views.service_toggle_actif, name="service_toggle_actif"),
+    path("utilisateurs/", views.utilisateur_list, name="utilisateur_list"),
+    path("utilisateurs/nouveau/", views.utilisateur_create, name="utilisateur_create"),
+    path("utilisateurs/<int:pk>/modifier/", views.utilisateur_update, name="utilisateur_update"),
+    path("apparence/", views.apparence_config, name="apparence_config"),
+    path("apparence/images/<str:cle>/televerser/", views.image_upload, name="image_upload"),
+    path("apparence/images/<str:cle>/reinitialiser/", views.image_reset, name="image_reset"),
+
+    # Designs de connexion (réservé administrateur / ADMIN_IT)
+    path("parametres/design-connexion/", views.design_connexion_list, name="design_connexion_list"),
+    path("parametres/design-connexion/nouveau/", views.design_connexion_create, name="design_connexion_create"),
+    path("parametres/design-connexion/<int:pk>/modifier/", views.design_connexion_update, name="design_connexion_update"),
+    path("parametres/design-connexion/<int:pk>/supprimer/", views.design_connexion_delete, name="design_connexion_delete"),
+    path("parametres/design-connexion/<int:pk>/activer/", views.design_connexion_activer, name="design_connexion_activer"),
+
+    path("patients/", views.patient_list, name="patient_list"),
+    path("patients/nouveau/", views.patient_create, name="patient_create"),
+    path("patients/<int:pk>/", views.patient_detail, name="patient_detail"),
+    path("patients/<int:pk>/modifier/", views.patient_update, name="patient_update"),
+
+    path("consultations/", views.consultation_list, name="consultation_list"),
+    path("consultations/nouvelle/", views.consultation_create, name="consultation_create"),
+    path("consultations/<int:pk>/", views.consultation_detail, name="consultation_detail"),
+
+    path("examens/", views.demande_examen_list, name="demande_examen_list"),
+    path("examens/retrait/", views.resultat_retrait, name="resultat_retrait"),
+    path("examens/resultat/<int:pk>/pdf/", views.resultat_pdf_download, name="resultat_pdf_download"),
+    path("examens/nouvelle/", views.demande_examen_create, name="demande_examen_create"),
+    path("examens/<int:pk>/", views.demande_examen_detail, name="demande_examen_detail"),
+    path("examens/<int:pk>/statut/", views.demande_examen_statut, name="demande_examen_statut"),
+    path("examens/<int:pk>/resultat/", views.resultat_examen_deposer, name="resultat_examen_deposer"),
+
+    path("statistiques/sig/", views.sig_tableaux, name="sig_tableaux"),
+    path("statistiques/indicateurs/", views.indicateur_list, name="indicateur_list"),
+    path("statistiques/indicateurs/nouveau/", views.indicateur_create, name="indicateur_create"),
+    path("statistiques/saisie/", views.donnee_statistique_create, name="donnee_statistique_create"),
+    path("statistiques/donnees/", views.donnee_statistique_list, name="donnee_statistique_list"),
+    path("statistiques/bilan/", views.bilan_statistique, name="bilan_statistique"),
+    path("statistiques/rapport/nouveau/", views.rapport_create, name="rapport_create"),
+    path("statistiques/rapports/", views.rapport_list, name="rapport_list"),
+    path("statistiques/export.csv", views.export_bilan_csv, name="export_bilan_csv"),
+]

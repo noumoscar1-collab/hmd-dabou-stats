@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} - HMD{% endblock %}
+{% block content %}
+<div class="section-kicker">Administration</div>
+<h2 class="page-title mb-4"><i class="bi bi-palette2 me-2 text-success"></i>{{ titre }}</h2>
+
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card shadow-sm mb-4">
+        <div class="card-header"><i class="bi bi-sliders me-2"></i>Identité & activation</div>
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold" for="{{ form.nom.id_for_label }}">{{ form.nom.label }}</label>
+            {{ form.nom }}
+            {% for err in form.nom.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="form-check mb-2">
+            {{ form.actif }}
+            <label class="form-check-label fw-semibold" for="{{ form.actif.id_for_label }}">{{ form.actif.label }}</label>
+            <div class="form-text">Un seul design peut être actif à la fois (l'activation désactive automatiquement les autres).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card shadow-sm mb-4">
+        <div class="card-header"><i class="bi bi-image me-2"></i>Colonne gauche (visuel principal)</div>
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold" for="{{ form.mode_visuel.id_for_label }}">{{ form.mode_visuel.label }}</label>
+            {{ form.mode_visuel }}
+            <div class="form-text">Vidéo = ambiance vidéo ; Image teintée = image + calque couleur ; Couleur = dégradé sobre.</div>
+            {% for err in form.mode_visuel.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold" for="{{ form.video_fond.id_for_label }}">{{ form.video_fond.label }}</label>
+            {{ form.video_fond }}
+            <div class="form-text">{{ form.video_fond.help_text }} Taille max : 15 Mo. Importez le fichier depuis votre ordinateur.</div>
+            {% for err in form.video_fond.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            {% if design and design.video_fond %}
+              <div class="small text-muted mt-1">Fichier actuel : <a href="{{ design.video_fond.url }}" target="_blank" rel="noopener">{{ design.video_fond.name }}</a></div>
+            {% endif %}
+          </div>
+          <div class="mb-0">
+            <label class="form-label fw-semibold" for="{{ form.image_gauche.id_for_label }}">{{ form.image_gauche.label }}</label>
+            {{ form.image_gauche }}
+            <div class="form-text">{{ form.image_gauche.help_text }}</div>
+            {% for err in form.image_gauche.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            {% if design and design.image_gauche %}
+              <div class="mt-2"><img src="{{ design.image_gauche.url }}" alt="Image gauche" style="max-height:120px;border-radius:10px;border:1px solid #dbe3ea;"></div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="card shadow-sm mb-4">
+        <div class="card-header"><i class="bi bi-brush me-2"></i>Fond de la page (y compris zones blanches)</div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="{{ form.type_fond_page.id_for_label }}">{{ form.type_fond_page.label }}</label>
+              {{ form.type_fond_page }}
+              {% for err in form.type_fond_page.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="{{ form.couleur_fond_page.id_for_label }}">{{ form.couleur_fond_page.label }}</label>
+              {{ form.couleur_fond_page }}
+              {% for err in form.couleur_fond_page.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold" for="{{ form.image_fond_page.id_for_label }}">{{ form.image_fond_page.label }}</label>
+              {{ form.image_fond_page }}
+              <div class="form-text">Optionnel. Affichée en plein écran quand le type de fond est « Image + teinte colorée ».</div>
+              {% for err in form.image_fond_page.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+              {% if design and design.image_fond_page %}
+                <div class="mt-2"><img src="{{ design.image_fond_page.url }}" alt="Fond page" style="max-height:120px;border-radius:10px;border:1px solid #dbe3ea;"></div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="{{ form.couleur_teinte_fond.id_for_label }}">{{ form.couleur_teinte_fond.label }}</label>
+              {{ form.couleur_teinte_fond }}
+              {% for err in form.couleur_teinte_fond.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="{{ form.opacite_teinte.id_for_label }}">{{ form.opacite_teinte.label }} : <span id="val-opacite-teinte">{{ form.opacite_teinte.value|default:45 }}</span>%</label>
+              {{ form.opacite_teinte }}
+              <div class="form-text">0 = transparent, 100 = opaque.</div>
+              {% for err in form.opacite_teinte.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card shadow-sm mb-4">
+        <div class="card-header"><i class="bi bi-palette me-2"></i>Carte formulaire, en-tête et texte</div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="{{ form.couleur_carte_formulaire.id_for_label }}">{{ form.couleur_carte_formulaire.label }}</label>
+              {{ form.couleur_carte_formulaire }}
+              <div class="form-text">Remplace le blanc de la carte de connexion.</div>
+              {% for err in form.couleur_carte_formulaire.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="{{ form.opacite_carte_formulaire.id_for_label }}">{{ form.opacite_carte_formulaire.label }} : <span id="val-opacite-carte">{{ form.opacite_carte_formulaire.value|default:95 }}</span>%</label>
+              {{ form.opacite_carte_formulaire }}
+              <div class="form-text">30-100 (effet translucide possible sur image de fond).</div>
+              {% for err in form.opacite_carte_formulaire.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold" for="{{ form.couleur_entete.id_for_label }}">{{ form.couleur_entete.label }}</label>
+              {{ form.couleur_entete }}
+              {% for err in form.couleur_entete.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold" for="{{ form.couleur_principale.id_for_label }}">{{ form.couleur_principale.label }}</label>
+              {{ form.couleur_principale }}
+              {% for err in form.couleur_principale.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold" for="{{ form.couleur_texte_formulaire.id_for_label }}">{{ form.couleur_texte_formulaire.label }}</label>
+              {{ form.couleur_texte_formulaire }}
+              {% for err in form.couleur_texte_formulaire.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 mb-4">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle me-1"></i>Enregistrer</button>
+        <a class="btn btn-outline-secondary" href="{% url 'design_connexion_list' %}">Annuler</a>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm sticky-top" style="top:1rem;">
+        <div class="card-header bg-light"><i class="bi bi-eye me-2"></i>Aperçu visuel en direct</div>
+        <div class="card-body">
+          <div id="preview-page" class="rounded-4 p-3 border" style="background:#f0f9ff; min-height: 340px; position:relative; overflow:hidden;">
+            <div id="preview-page-image" style="position:absolute;inset:0;background-size:cover;background-position:center;display:none;"></div>
+            <div id="preview-page-tint" style="position:absolute;inset:0;background:#0f766e;opacity:.45;display:none;"></div>
+            <div class="position-relative" style="z-index:2;">
+              <div id="preview-header" class="rounded-3 px-3 py-2 mb-3 text-white small fw-semibold" style="background:#0f766e;">HMD — en-tête</div>
+              <div class="row g-2">
+                <div class="col-6">
+                  <div id="preview-left" class="rounded-3 p-3 text-white h-100" style="background:linear-gradient(135deg,#0f766e,#0284c7); min-height:180px;">
+                    <div style="font-size:.72rem;opacity:.9;">Colonne gauche</div>
+                    <div class="fw-bold mt-4" style="font-size:.95rem;">Gestion HMD</div>
+                    <div style="font-size:.72rem;opacity:.9;">Visuel d'accueil</div>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div id="preview-card" class="rounded-3 p-3 h-100 shadow-sm" style="background:#ffffff; color:#0f172a; min-height:180px;">
+                    <div class="fw-bold mb-1" id="preview-title" style="color:#0284c7;">Connexion</div>
+                    <div style="font-size:.72rem;opacity:.75;" class="mb-2">Espace sécurisé</div>
+                    <div class="rounded-2 mb-2" style="height:10px;background:rgba(15,23,42,.10);"></div>
+                    <div class="rounded-2 mb-3" style="height:10px;background:rgba(15,23,42,.10);width:70%;"></div>
+                    <div id="preview-btn" class="btn btn-sm text-white w-100" style="background:#0284c7;">Se connecter</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="small text-muted mt-3 mb-0">
+            <i class="bi bi-info-circle me-1"></i>Cet aperçu simule les couleurs/fonds. La vidéo ou l'image téléchargée sera affichée sur la vraie page de connexion après enregistrement.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    function byId(id) { return document.getElementById(id); }
+    function val(id, fallback) { var el = byId(id); return (el && el.value) ? el.value : fallback; }
+    function apply() {
+      var fondPage = val('id_couleur_fond_page', '#f0f9ff');
+      var teinte = val('id_couleur_teinte_fond', '#0f766e');
+      var opTeinte = parseInt(val('id_opacite_teinte', '45'), 10) || 0;
+      var carte = val('id_couleur_carte_formulaire', '#ffffff');
+      var opCarte = parseInt(val('id_opacite_carte_formulaire', '95'), 10) || 95;
+      var entete = val('id_couleur_entete', '#0f766e');
+      var primaire = val('id_couleur_principale', '#0284c7');
+      var texte = val('id_couleur_texte_formulaire', '#0f172a');
+      var typeFond = val('id_type_fond_page', 'couleur');
+
+      var page = byId('preview-page');
+      var tint = byId('preview-page-tint');
+      var header = byId('preview-header');
+      var left = byId('preview-left');
+      var card = byId('preview-card');
+      var title = byId('preview-title');
+      var btn = byId('preview-btn');
+      var vTeinte = byId('val-opacite-teinte');
+      var vCarte = byId('val-opacite-carte');
+
+      if (vTeinte) vTeinte.textContent = opTeinte;
+      if (vCarte) vCarte.textContent = opCarte;
+      if (page) page.style.background = fondPage;
+      if (tint) {
+        tint.style.background = teinte;
+        tint.style.opacity = (opTeinte / 100).toFixed(2);
+        tint.style.display = (typeFond === 'image_teintee') ? 'block' : 'none';
+      }
+      if (header) header.style.background = entete;
+      if (left) left.style.background = 'linear-gradient(135deg,' + entete + ',' + primaire + ')';
+      if (card) {
+        // Simule l'opacité de carte
+        card.style.background = carte;
+        card.style.opacity = (opCarte / 100).toFixed(2);
+        card.style.color = texte;
+      }
+      if (title) title.style.color = primaire;
+      if (btn) btn.style.background = primaire;
+    }
+
+    ['id_couleur_fond_page','id_couleur_teinte_fond','id_opacite_teinte','id_couleur_carte_formulaire','id_opacite_carte_formulaire','id_couleur_entete','id_couleur_principale','id_couleur_texte_formulaire','id_type_fond_page','id_mode_visuel']
+      .forEach(function (id) { var el = byId(id); if (el) { el.addEventListener('input', apply); el.addEventListener('change', apply); } });
+    apply();
+  })();
+</script>
+{% endblock %}

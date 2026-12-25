@@ -1,0 +1,130 @@
+﻿{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}HMD - Gestion{% endblock %}</title>
+  <link href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}?v=20261224" rel="stylesheet">
+  <link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}?v=20261224" rel="stylesheet">
+  <!-- Tailwind + daisyUI (CDN) pour les nouveaux écrans d'administration ; preflight désactivé pour ne pas casser Bootstrap. -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { corePlugins: { preflight: false } }</script>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet" type="text/css" />
+  <link href="{% static 'css/style.css' %}?v=20261225a" rel="stylesheet">
+</head>
+<body>
+<datalist id="services-hmd">
+  {% for s in services_actifs %}<option value="{{ s.nom }}" label="{{ s.code }}"></option>{% endfor %}
+</datalist>
+
+<nav class="navbar navbar-expand-lg navbar-dark mb-4 sticky-top">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-bold" href="{% url 'tableau_de_bord' %}"><i class="bi bi-hospital me-2"></i>HMD Dabou</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navHmd">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navHmd">
+      {% if user.is_authenticated %}
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="{% url 'tableau_de_bord' %}"><i class="bi bi-speedometer2 me-1"></i>Tableau de bord</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'patient_list' %}"><i class="bi bi-people me-1"></i>Patients</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'consultation_list' %}"><i class="bi bi-clipboard2-pulse me-1"></i>Consultations</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'demande_examen_list' %}"><i class="bi bi-file-earmark-medical me-1"></i>Examens</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'resultat_retrait' %}"><i class="bi bi-qr-code-scan me-1"></i>Retrait résultat</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown"><i class="bi bi-bar-chart-line me-1"></i>Statistiques</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{% url 'sig_tableaux' %}"><i class="bi bi-grid-3x3-gap me-2"></i>Plan SIG-DIIS</a></li>
+            <li><a class="dropdown-item" href="{% url 'bilan_statistique' %}"><i class="bi bi-graph-up me-2"></i>Bilan / TV</a></li>
+            <li><a class="dropdown-item" href="{% url 'donnee_statistique_list' %}"><i class="bi bi-table me-2"></i>Données saisies</a></li>
+            <li><a class="dropdown-item" href="{% url 'donnee_statistique_create' %}"><i class="bi bi-plus-square me-2"></i>Saisir une donnée</a></li>
+            <li><a class="dropdown-item" href="{% url 'indicateur_list' %}"><i class="bi bi-sliders me-2"></i>Indicateurs</a></li>
+            <li><a class="dropdown-item" href="{% url 'rapport_list' %}"><i class="bi bi-file-earmark-bar-graph me-2"></i>Rapports</a></li>
+          </ul>
+        </li>
+        {% if hmd_perms.gerer_services or hmd_perms.gerer_comptes or hmd_perms.gerer_apparence %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown"><i class="bi bi-gear me-1"></i>Administration</a>
+          <ul class="dropdown-menu">
+            {% if hmd_perms.gerer_services %}<li><a class="dropdown-item" href="{% url 'service_list' %}"><i class="bi bi-building me-2"></i>Services de l'hôpital</a></li>{% endif %}
+            {% if hmd_perms.gerer_comptes %}<li><a class="dropdown-item" href="{% url 'utilisateur_list' %}"><i class="bi bi-person-badge me-2"></i>Comptes & rôles</a></li>{% endif %}
+            {% if hmd_perms.gerer_apparence %}<li><a class="dropdown-item" href="{% url 'apparence_config' %}"><i class="bi bi-palette me-2"></i>Apparence & animations</a></li>{% endif %}
+            {% if peut_gerer_design_connexion %}<li><a class="dropdown-item" href="{% url 'design_connexion_list' %}"><i class="bi bi-display me-2"></i>Design connexion</a></li>{% endif %}
+            {% if user.is_superuser or profil_utilisateur.role == "admin" %}<li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="/admin/"><i class="bi bi-tools me-2"></i>Interface Django admin</a></li>{% endif %}
+          </ul>
+        </li>
+        {% endif %}
+      </ul>
+      <span class="navbar-text text-white me-3 small">
+        <i class="bi bi-person-circle me-1"></i>{{ user.username }}
+        {% if profil_utilisateur %} — {{ profil_utilisateur.get_role_display }}{% if profil_utilisateur.service %} ({{ profil_utilisateur.service.code }}){% endif %}{% endif %}
+      </span>
+      <form method="post" action="{% url 'deconnexion' %}">
+        {% csrf_token %}
+        <button class="btn btn-outline-light btn-sm" type="submit"><i class="bi bi-box-arrow-right me-1"></i>Déconnexion</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+{# Animation d'entrée (une seule fois, juste après une connexion réussie) #}
+{% if animation_entree and animation_entree != 'aucune' %}
+<div class="hmd-page-loader hmd-entry-loader hmd-anim-{{ animation_entree }}" id="hmd-entry-loader" data-max-ms="{{ delai_overlay_ms|default:350 }}" aria-hidden="true">
+  <div class="hmd-loader-panel">
+    {% if animation_entree == 'spinner_medical' %}
+      <div class="hmd-medical-cross" aria-hidden="true"><span></span><span></span></div>
+      <div class="hmd-loader-text">Ouverture de votre espace…</div>
+    {% elif animation_entree == 'barre_progression' %}
+      <div class="hmd-loader-text mb-2">Chargement de votre espace…</div>
+      <div class="hmd-progress"><div class="hmd-progress-bar"></div></div>
+    {% elif animation_entree == 'pulse_logo' %}
+      <div class="hmd-pulse-logo"><img src="{{ images_hmd.logo_application }}" alt="HMD"></div>
+      <div class="hmd-loader-text">Bienvenue à l'Hôpital Méthodiste de Dabou</div>
+    {% else %}
+      <span class="hmd-spinner hmd-spinner-lg"></span>
+      <div class="hmd-loader-text">Bienvenue…</div>
+    {% endif %}
+  </div>
+</div>
+<script>
+  (function(){var o=document.getElementById('hmd-entry-loader'); if(!o) return; var max=parseInt(o.getAttribute('data-max-ms')||'350',10);
+  var hide=function(){o.classList.add('is-hidden'); setTimeout(function(){if(o) o.remove();},320);};
+  if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',hide,{once:true});} else {hide();}
+  window.addEventListener('load',hide,{once:true}); setTimeout(hide,max);
+  })();
+</script>
+{% endif %}
+
+<div class="container-fluid px-4">
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+        <i class="bi bi-info-circle me-2"></i>{{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</div>
+
+<footer class="text-center text-muted small py-4 mt-4 border-top">
+  <i class="bi bi-hospital me-1"></i>Hôpital Méthodiste de Dabou — Gestion des données et analyse statistique
+</footer>
+<script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}?v=20261224"></script>
+<script>
+  // Indique visuellement que les champs de service acceptent aussi une saisie libre.
+  document.querySelectorAll('input[list="services-hmd"]').forEach(function (el) {
+    var hint = document.createElement('span');
+    hint.className = 'service-hint';
+    hint.textContent = 'Choisir ou saisir un nouveau nom';
+    el.insertAdjacentElement('afterend', hint);
+  });
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

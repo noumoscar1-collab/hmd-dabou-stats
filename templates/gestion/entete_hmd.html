@@ -1,0 +1,9 @@
+{% load static %}
+<section class="hmd-hero mb-4" style="background-image: url('{{ images_hmd.accueil_comptes_services|default:'' }}{% if not images_hmd.accueil_comptes_services %}{% static 'images/hopital_dabou.jpeg' %}{% endif %}?v=20261225');">
+  <div class="hmd-hero-veil"></div>
+  <div class="hmd-hero-content">
+    <div class="hmd-hero-badge"><i class="bi bi-hospital me-1"></i>Hôpital Méthodiste de Dabou</div>
+    <h1>Hôpital Méthodiste de Dabou</h1>
+    <p>Saisie des informations de compte de services</p>
+  </div>
+</section>

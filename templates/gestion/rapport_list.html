@@ -1,0 +1,27 @@
+﻿{% extends "base.html" %}
+{% block title %}Rapports statistiques - HMD{% endblock %}
+{% block content %}
+<div class="section-kicker">Archives</div>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="page-title mb-0"><i class="bi bi-file-earmark-bar-graph me-2 text-success"></i>Rapports statistiques</h2>
+  <a class="btn btn-primary" href="{% url 'rapport_create' %}"><i class="bi bi-file-earmark-plus me-1"></i>Nouveau rapport</a>
+</div>
+<div class="table-responsive">
+<table class="table table-striped table-hover">
+  <thead><tr><th>Date</th><th>Titre</th><th>Type</th><th>Période</th><th>Service</th><th>Généré par</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rapports %}
+    <tr>
+      <td>{{ r.date_generation|date:"d/m/Y H:i" }}</td>
+      <td>{{ r.titre }}</td>
+      <td>{{ r.get_type_rapport_display }}</td>
+      <td>{% if r.mois %}{{ r.get_mois_display }} {% endif %}{{ r.annee }}</td>
+      <td>{{ r.service.nom|default:"Global (tous services)" }}</td>
+      <td>{{ r.genere_par|default:"-" }}</td>
+      <td><a class="btn btn-sm btn-outline-primary" href="{% url 'bilan_statistique' %}?annee={{ r.annee }}{% if r.mois %}&mois={{ r.mois }}{% endif %}{% if r.service_id %}&service={{ r.service_id }}{% endif %}">Voir le bilan</a></td>
+    </tr>
+  {% empty %}<tr><td colspan="7" class="text-muted">Aucun rapport enregistré.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

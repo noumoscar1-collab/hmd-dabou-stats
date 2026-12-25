@@ -1,0 +1,676 @@
+﻿from pathlib import Path
+
+from django import forms
+from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
+from django.db.models import Q
+from django.utils import timezone
+
+from .models import (
+    Capacite,
+    ConfigurationApparence,
+    Consultation,
+    ImageApplication,
+    generer_code_service,
+    DemandeExamen,
+    DonneeStatistique,
+    IndicateurStatistique,
+    Patient,
+    ProfilUtilisateur,
+    RapportStatistique,
+    ResultatExamen,
+    Service,
+)
+from .permissions import (
+    ROLES_SANS_SERVICE_OBLIGATOIRE,
+    AnimationConnexion,
+    CapaciteCode,
+    a_capacite,
+    peut_acces_multi_services,
+    peut_ouvrir_tous_dossiers,
+    peut_saisir_stats_multi_services,
+    role_utilisateur,
+)
+
+User = get_user_model()
+
+
+class ServiceSelectionField(forms.CharField):
+    """Choix d'un service existant (datalist des services actifs) ou saisie d'un nouveau nom.
+
+    Si la saisie ne correspond à aucun code ni nom existant, un nouveau Service est créé
+    automatiquement avec un code unique dérivé du nom.
+    """
+
+    widget = forms.TextInput(attrs={
+        "list": "services-hmd",
+        "autocomplete": "off",
+        "class": "form-control service-lookup",
+        "placeholder": "Choisir un service ou saisir un nouveau nom",
+    })
+
+    def __init__(self, *args, type_service=Service.TypeService.CONSULTATION, **kwargs):
+        self.type_service = type_service
+        kwargs.setdefault(
+            "help_text",
+            "Sélectionnez un service existant ou tapez un nouveau nom : il sera ajouté automatiquement.",
+        )
+        super().__init__(*args, **kwargs)
+
+    def prepare_value(self, value):
+        if isinstance(value, Service):
+            return value.nom
+        if isinstance(value, int) or (isinstance(value, str) and value.strip().isdigit()):
+            service = Service.objects.filter(pk=int(value)).first()
+            if service:
+                return service.nom
+        return super().prepare_value(value)
+
+    def clean(self, value):
+        # Valeur déjà résolue (instance ou identifiant numérique transmis par un test/POST).
+        if isinstance(value, Service):
+            return value
+        if isinstance(value, int) or (isinstance(value, str) and value.strip().isdigit()):
+            service = Service.objects.filter(pk=int(value)).first()
+            if service:
+                return service
+        texte = super().clean(value)
+        if not texte:
+            return None
+        texte = " ".join(texte.split())
+        existant = Service.objects.filter(Q(code__iexact=texte) | Q(nom__iexact=texte)).first()
+        if existant:
+            return existant
+        return Service.objects.create(
+            code=generer_code_service(texte),
+            nom=texte,
+            type_service=self.type_service,
+        )
+
+
+def _activer_selection_dynamique(form, champs, user=None):
+    """Active la sélection hybride pour admin, statisticien et capacité multi-services.
+
+    Les autres rôles conservent le cloisonnement strict sur leur propre service.
+    """
+    if not user or not (
+        role_utilisateur(user) in {"admin", "statisticien"}
+        or a_capacite(user, CapaciteCode.ACCES_MULTI_SERVICES)
+        or a_capacite(user, CapaciteCode.MODIFIER_DOSSIER_PATIENT)
+    ):
+        return
+    for nom_champ in champs:
+        champ = form.fields.get(nom_champ)
+        if champ is None:
+            continue
+        type_defaut = (
+            Service.TypeService.PLATEAU_TECHNIQUE
+            if nom_champ == "service_executant"
+            else Service.TypeService.CONSULTATION
+        )
+        form.fields[nom_champ] = ServiceSelectionField(
+            required=champ.required,
+            label=champ.label,
+            type_service=getattr(champ, "type_service_defaut", type_defaut),
+        )
+
+
+class PatientForm(forms.ModelForm):
+    """Formulaire de saisie / modification d'un dossier patient.
+
+    - Le numéro de dossier est généré automatiquement à la création.
+    - En modification, le numéro de dossier est affiché en lecture seule (immuable).
+    - L'isolation par rôle/service est appliquée via l'argument `user`.
+    """
+
+    class Meta:
+        model = Patient
+        fields = [
+            "identifiant_interne",
+            "nom",
+            "prenoms",
+            "sexe",
+            "date_naissance",
+            "age_approx",
+            "telephone",
+            "adresse",
+            "contact_urgence_nom",
+            "contact_urgence_telephone",
+            "type_couverture",
+            "numero_piece",
+            "statut_dossier",
+            "service",
+        ]
+        widgets = {
+            "date_naissance": forms.DateInput(attrs={"type": "date"}),
+            "adresse": forms.TextInput(),
+        }
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+
+        # Champs ayant une valeur par défaut au modèle : optionnels en saisie.
+        self.fields["sexe"].required = False
+        self.fields["statut_dossier"].required = False
+        if not self.fields["sexe"].initial:
+            self.fields["sexe"].initial = Patient.Sexe.NON_PRECISE
+        if not self.fields["statut_dossier"].initial:
+            self.fields["statut_dossier"].initial = Patient.StatutDossier.ACTIF
+
+        # Numéro de dossier : généré automatiquement, jamais modifiable manuellement.
+        self.fields["identifiant_interne"].required = False
+        self.fields["identifiant_interne"].widget.attrs["placeholder"] = "Généré automatiquement (ex. 1-00001/26)"
+        if self.instance and self.instance.pk:
+            # Édition : code immuable, affiché en lecture seule.
+            self.fields["identifiant_interne"].disabled = True
+            self.fields["identifiant_interne"].help_text = "Numéro de dossier immuable (non modifiable)."
+        else:
+            # Création : on laisse le champ vide et non éditable pour éviter une saisie incohérente.
+            self.fields["identifiant_interne"].disabled = True
+            self.fields["identifiant_interne"].help_text = "Sera généré automatiquement à l'enregistrement."
+
+        # Isolation par rôle/service : un utilisateur non-admin ne voit que son service,
+        # sauf capacité explicite « modifier_dossier_patient ».
+        self.fields["service"].queryset = Service.objects.filter(actif=True).order_by("nom")
+        if user and not (
+            role_utilisateur(user) == "admin"
+            or a_capacite(user, CapaciteCode.MODIFIER_DOSSIER_PATIENT)
+        ):
+            profil = getattr(user, "profil", None)
+            if profil and profil.service_id:
+                self.fields["service"].queryset = Service.objects.filter(pk=profil.service_id)
+                self.fields["service"].initial = profil.service
+                # Service imposé pour garantir le cloisonnement.
+                self.fields["service"].disabled = True
+        _activer_selection_dynamique(self, ["service"], user)
+
+    def clean_identifiant_interne(self):
+        # Garantit l'immuabilité côté serveur (même si le POST est trafiqué).
+        if self.instance and self.instance.pk:
+            return self.instance.identifiant_interne
+        return self.cleaned_data.get("identifiant_interne") or ""
+
+    def clean_date_naissance(self):
+        date_naissance = self.cleaned_data.get("date_naissance")
+        if date_naissance and date_naissance > timezone.localdate():
+            raise forms.ValidationError("La date de naissance ne peut pas être dans le futur.")
+        return date_naissance
+
+    def clean(self):
+        cleaned = super().clean()
+        # Valeurs par défaut si omises dans le POST.
+        if not cleaned.get("sexe"):
+            cleaned["sexe"] = Patient.Sexe.NON_PRECISE
+        if not cleaned.get("statut_dossier"):
+            cleaned["statut_dossier"] = Patient.StatutDossier.ACTIF
+        # Normalisation légère (le modèle renormalise aussi).
+        nom = (cleaned.get("nom") or "").strip()
+        prenoms = (cleaned.get("prenoms") or "").strip()
+        if nom:
+            cleaned["nom"] = nom.upper()
+        if prenoms:
+            cleaned["prenoms"] = prenoms.title()
+        # Nom et prénoms obligatoires (confirmé pour l'HMD).
+        if not nom:
+            self.add_error("nom", "Le nom du patient est obligatoire.")
+        if not prenoms:
+            self.add_error("prenoms", "Les prénoms du patient sont obligatoires.")
+        return cleaned
+
+
+def _patients_autorises(user, service_id):
+    """Patients sélectionnables : ceux du service du compte, ou tous si capacité de lecture globale."""
+    if peut_ouvrir_tous_dossiers(user):
+        return Patient.objects.order_by("-date_creation")
+    return Patient.objects.filter(
+        Q(service_id=service_id) | Q(consultations__service_id=service_id) | Q(cree_par=user)
+    ).distinct().order_by("-date_creation")
+
+
+class ConsultationForm(forms.ModelForm):
+    class Meta:
+        model = Consultation
+        fields = [
+            "patient",
+            "service",
+            "date_consultation",
+            "motif",
+            "informations_verifiees",
+            "diagnostic",
+            "prescription",
+            "observations",
+            "statut",
+        ]
+        widgets = {
+            "date_consultation": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+            "motif": forms.TextInput(),
+            "diagnostic": forms.Textarea(attrs={"rows": 3}),
+            "prescription": forms.Textarea(attrs={"rows": 3}),
+            "observations": forms.Textarea(attrs={"rows": 3}),
+        }
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+        self.fields["date_consultation"].input_formats = ["%Y-%m-%dT%H:%M", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M"]
+        self.fields["service"].queryset = Service.objects.filter(actif=True).order_by("nom")
+
+        # Isolation par rôle/service, assouplie par les capacités granulaires.
+        if user and not (role_utilisateur(user) == "admin" or peut_acces_multi_services(user)):
+            profil = getattr(user, "profil", None)
+            if profil and profil.service_id:
+                self.fields["service"].queryset = Service.objects.filter(pk=profil.service_id)
+                self.fields["service"].initial = profil.service
+                # Cloisonnement : patients du service, ou déjà pris en charge par lui, ou créés par l'agent,
+                # ou tous si le compte dispose de « ouvrir_dossier_patient ».
+                self.fields["patient"].queryset = _patients_autorises(user, profil.service_id)
+            elif peut_ouvrir_tous_dossiers(user):
+                self.fields["patient"].queryset = Patient.objects.order_by("-date_creation")
+            else:
+                self.fields["patient"].queryset = Patient.objects.none()
+        else:
+            self.fields["service"].queryset = Service.objects.filter(actif=True).order_by("nom")
+            self.fields["patient"].queryset = Patient.objects.order_by("-date_creation")
+        _activer_selection_dynamique(self, ["service"], user)
+
+
+class DemandeExamenForm(forms.ModelForm):
+    class Meta:
+        model = DemandeExamen
+        fields = ["patient", "consultation", "service_demandeur", "service_executant", "nature_examen", "renseignements_cliniques"]
+        widgets = {
+            "nature_examen": forms.TextInput(),
+            "renseignements_cliniques": forms.Textarea(attrs={"rows": 3}),
+        }
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        actifs = Service.objects.filter(actif=True).order_by("nom")
+        self.fields["patient"].queryset = Patient.objects.order_by("-date_creation")
+        self.fields["consultation"].queryset = Consultation.objects.select_related("patient", "service").order_by("-date_consultation")[:200]
+        self.fields["consultation"].required = False
+        self.fields["service_demandeur"].queryset = actifs
+        self.fields["service_executant"].queryset = actifs
+        if user and not (role_utilisateur(user) in {"admin", "statisticien"} or peut_acces_multi_services(user)):
+            profil = getattr(user, "profil", None)
+            if profil and profil.service_id:
+                self.fields["service_demandeur"].initial = profil.service
+                self.fields["service_demandeur"].queryset = Service.objects.filter(pk=profil.service_id)
+                self.fields["service_executant"].queryset = actifs.exclude(pk=profil.service_id)
+                self.fields["patient"].queryset = _patients_autorises(user, profil.service_id)
+                if peut_ouvrir_tous_dossiers(user):
+                    self.fields["consultation"].queryset = Consultation.objects.select_related(
+                        "patient", "service"
+                    ).order_by("-date_consultation")[:200]
+                else:
+                    self.fields["consultation"].queryset = Consultation.objects.filter(
+                        Q(service_id=profil.service_id) | Q(patient__service_id=profil.service_id)
+                    ).select_related("patient", "service").order_by("-date_consultation")[:200]
+            elif peut_ouvrir_tous_dossiers(user):
+                self.fields["patient"].queryset = Patient.objects.order_by("-date_creation")
+            else:
+                self.fields["patient"].queryset = Patient.objects.none()
+                self.fields["consultation"].queryset = Consultation.objects.none()
+        _activer_selection_dynamique(self, ["service_demandeur", "service_executant"], user)
+
+    def clean(self):
+        cleaned = super().clean()
+        demandeur = cleaned.get("service_demandeur")
+        executant = cleaned.get("service_executant")
+        if demandeur and executant and demandeur == executant:
+            self.add_error("service_executant", "Le service exécutant doit être différent du service demandeur.")
+        consultation = cleaned.get("consultation")
+        patient = cleaned.get("patient")
+        if consultation and patient and consultation.patient_id != patient.id:
+            self.add_error("consultation", "La consultation sélectionnée ne correspond pas à ce patient.")
+        return cleaned
+
+
+class ResultatExamenForm(forms.ModelForm):
+    class Meta:
+        model = ResultatExamen
+        fields = ["fichier_pdf", "commentaire"]
+        widgets = {
+            "commentaire": forms.TextInput(),
+        }
+
+    def clean_fichier_pdf(self):
+        fichier = self.cleaned_data.get("fichier_pdf")
+        if fichier:
+            name = (fichier.name or "").lower()
+            if not name.endswith(".pdf"):
+                raise forms.ValidationError("Le fichier doit être au format PDF.")
+        return fichier
+
+
+class IndicateurStatistiqueForm(forms.ModelForm):
+    class Meta:
+        model = IndicateurStatistique
+        fields = ["service", "code", "libelle", "unite", "type_calcul", "tableau_sig", "axe", "description", "actif"]
+        widgets = {"description": forms.Textarea(attrs={"rows": 2})}
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["service"].queryset = Service.objects.filter(actif=True).order_by("nom")
+        _activer_selection_dynamique(self, ["service"], user)
+
+
+class DonneeStatistiqueForm(forms.ModelForm):
+    class Meta:
+        model = DonneeStatistique
+        fields = ["service", "indicateur", "annee", "mois", "valeur", "commentaire"]
+        widgets = {
+            "annee": forms.NumberInput(attrs={"min": 2000, "max": 2100}),
+            "commentaire": forms.TextInput(),
+        }
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["service"].queryset = Service.objects.filter(actif=True).order_by("nom")
+        self.fields["indicateur"].queryset = IndicateurStatistique.objects.filter(actif=True).select_related("service").order_by("service__nom", "libelle")
+        self.fields["mois"].required = False
+        if user and not (role_utilisateur(user) == "admin" or peut_saisir_stats_multi_services(user)):
+            profil = getattr(user, "profil", None)
+            if profil and profil.role == "statisticien":
+                pass
+            elif profil and profil.service_id:
+                self.fields["service"].queryset = Service.objects.filter(pk=profil.service_id)
+                self.fields["service"].initial = profil.service
+                self.fields["indicateur"].queryset = IndicateurStatistique.objects.filter(actif=True, service_id=profil.service_id).order_by("libelle")
+        _activer_selection_dynamique(self, ["service"], user)
+
+    def clean(self):
+        cleaned = super().clean()
+        service = cleaned.get("service")
+        indicateur = cleaned.get("indicateur")
+        if service and indicateur and indicateur.service_id != service.id:
+            self.add_error("indicateur", "Cet indicateur n'appartient pas au service sélectionné.")
+        return cleaned
+
+
+class ServiceForm(forms.ModelForm):
+    """Création / modification d'un service, y compris son animation de connexion."""
+
+    class Meta:
+        model = Service
+        fields = ["code", "nom", "type_service", "actif", "animation_connexion"]
+        widgets = {
+            "code": forms.TextInput(attrs={"placeholder": "Ex. CARDIO, LABO, HOSP-PED"}),
+            "nom": forms.TextInput(attrs={"placeholder": "Ex. Cardiologie"}),
+            "animation_connexion": forms.Select(),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Par défaut : héritage de l'animation globale (valeur sûre en création rapide).
+        self.fields["animation_connexion"].required = False
+        self.fields["animation_connexion"].initial = self.initial.get("animation_connexion") or getattr(self.instance, "animation_connexion", None) or "heriter"
+
+    def clean_code(self):
+        import re
+
+        code = (self.cleaned_data.get("code") or "").strip().upper()
+        if not re.fullmatch(r"[A-Z0-9_-]{2,20}", code):
+            raise forms.ValidationError(
+                "Le code doit contenir 2 à 20 caractères (lettres majuscules, chiffres, - ou _)."
+            )
+        if Service.objects.filter(code=code).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError("Ce code de service existe déjà.")
+        return code
+
+    def clean_nom(self):
+        return (self.cleaned_data.get("nom") or "").strip()
+
+
+def _champ_capacites():
+    """Cases à cocher des capacités additionnelles combinables avec le rôle."""
+    return forms.ModelMultipleChoiceField(
+        queryset=Capacite.objects.all().order_by("code"),
+        required=False,
+        widget=forms.CheckboxSelectMultiple(attrs={"class": "hmd-capacites"}),
+        label="Capacités supplémentaires",
+        help_text="Permissions additionnelles : le rôle principal conserve ses droits habituels.",
+    )
+
+
+class CompteUtilisateurForm(forms.Form):
+    """Création d'un compte avec rôle, service et capacités supplémentaires."""
+
+    username = forms.CharField(label="Identifiant de connexion", max_length=150)
+    first_name = forms.CharField(label="Prénom", max_length=150, required=False)
+    last_name = forms.CharField(label="Nom", max_length=150, required=False)
+    email = forms.EmailField(label="Adresse e-mail", required=False)
+    password1 = forms.CharField(label="Mot de passe", widget=forms.PasswordInput, min_length=8)
+    password2 = forms.CharField(label="Confirmer le mot de passe", widget=forms.PasswordInput)
+    role = forms.ChoiceField(label="Rôle", choices=ProfilUtilisateur.Role.choices)
+    service = ServiceSelectionField(
+        label="Service rattaché",
+        required=False,
+        help_text="Choisissez un service existant ou saisissez un nouveau nom. Obligatoire pour les rôles non admin/statisticien.",
+    )
+    telephone = forms.CharField(label="Téléphone", max_length=30, required=False)
+    capacites = _champ_capacites()
+
+    def clean_username(self):
+        username = (self.cleaned_data.get("username") or "").strip()
+        if User.objects.filter(username=username).exists():
+            raise forms.ValidationError("Cet identifiant de connexion existe déjà.")
+        return username
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("password1") != cleaned.get("password2"):
+            self.add_error("password2", "Les mots de passe ne correspondent pas.")
+        role = cleaned.get("role")
+        if role and role not in ROLES_SANS_SERVICE_OBLIGATOIRE and not cleaned.get("service"):
+            self.add_error("service", "Un service est requis pour ce rôle (isolation des données).")
+        return cleaned
+
+
+class ProfilUtilisateurForm(forms.ModelForm):
+    """Modification du rôle, du service, des capacités et de l'activation d'un compte."""
+
+    is_active = forms.BooleanField(label="Compte actif", required=False)
+    capacites = _champ_capacites()
+
+    class Meta:
+        model = ProfilUtilisateur
+        fields = ["role", "service", "telephone", "capacites"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.user_id:
+            self.fields["is_active"].initial = self.instance.user.is_active
+        self.fields["service"] = ServiceSelectionField(
+            required=False,
+            initial=self.instance.service if self.instance else None,
+        )
+
+    def clean(self):
+        cleaned = super().clean()
+        role = cleaned.get("role")
+        if role and role not in ROLES_SANS_SERVICE_OBLIGATOIRE and not cleaned.get("service"):
+            self.add_error("service", "Un service est requis pour ce rôle.")
+        return cleaned
+
+
+class RapportStatistiqueForm(forms.ModelForm):
+    class Meta:
+        model = RapportStatistique
+        fields = ["titre", "type_rapport", "annee", "mois", "service", "commentaire"]
+        widgets = {
+            "annee": forms.NumberInput(attrs={"min": 2000, "max": 2100}),
+            "commentaire": forms.Textarea(attrs={"rows": 3}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["service"] = ServiceSelectionField(required=False)
+        self.fields["mois"].required = False
+
+
+class ConfigurationApparenceForm(forms.ModelForm):
+    """Réglage global de l'animation de connexion et du délai d'overlay."""
+
+    class Meta:
+        model = ConfigurationApparence
+        fields = ["animation_defaut", "delai_overlay_ms"]
+        widgets = {
+            "animation_defaut": forms.Select(choices=AnimationConnexion.choix_globaux()),
+            "delai_overlay_ms": forms.NumberInput(attrs={"min": 100, "max": 2000, "step": 50}),
+        }
+
+
+class ImageApplicationForm(forms.ModelForm):
+    """Téléversement d'une image clé avec validation stricte de format/taille/dimensions."""
+
+    EXTENSIONS_AUTORISEES = {".jpg", ".jpeg", ".png", ".webp"}
+    TAILLE_MAX_OCTETS = 5 * 1024 * 1024  # 5 Mo
+    DIMENSION_MIN = 64
+    DIMENSION_MAX = 6000
+
+    class Meta:
+        model = ImageApplication
+        fields = ["fichier"]
+        widgets = {"fichier": forms.ClearableFileInput(attrs={"accept": "image/jpeg,image/png,image/webp"})}
+
+    def clean_fichier(self):
+        fichier = self.cleaned_data.get("fichier")
+        if not fichier:
+            raise ValidationError("Veuillez sélectionner une image à téléverser.")
+
+        ext = Path(fichier.name or "").suffix.lower()
+        if ext not in self.EXTENSIONS_AUTORISEES:
+            raise ValidationError("Format non autorisé : utilisez JPG, PNG ou WEBP.")
+        if fichier.size > self.TAILLE_MAX_OCTETS:
+            raise ValidationError("L'image dépasse la taille maximale de 5 Mo.")
+
+        # Vérification réelle du contenu (et pas seulement de l'extension) via Pillow.
+        from PIL import Image
+
+        try:
+            fichier.seek(0)
+            with Image.open(fichier) as img:
+                img.verify()
+            fichier.seek(0)
+            with Image.open(fichier) as img:
+                largeur, hauteur = img.size
+        except Exception:
+            raise ValidationError("Le fichier n'est pas une image valide ou est corrompu.")
+
+        if not (self.DIMENSION_MIN <= largeur <= self.DIMENSION_MAX and self.DIMENSION_MIN <= hauteur <= self.DIMENSION_MAX):
+            raise ValidationError(
+                f"Dimensions acceptées : entre {self.DIMENSION_MIN} et {self.DIMENSION_MAX} px en largeur et en hauteur."
+            )
+        fichier.seek(0)
+        return fichier
+
+
+from .models import DesignConnexion
+
+class DesignConnexionForm(forms.ModelForm):
+    """Création / modification d'un design de connexion (admin uniquement).
+
+    Important : le template doit utiliser enctype="multipart/form-data" pour
+    permettre l'upload de la vidéo et des images depuis l'ordinateur.
+    """
+
+    TAILLE_MAX_MEDIA_OCTETS = 15 * 1024 * 1024  # 15 Mo (vidéo / images)
+    EXTENSIONS_IMAGE = {".jpg", ".jpeg", ".png", ".webp"}
+
+    class Meta:
+        model = DesignConnexion
+        fields = [
+            "nom",
+            "actif",
+            "mode_visuel",
+            "video_fond",
+            "image_gauche",
+            "type_fond_page",
+            "couleur_fond_page",
+            "image_fond_page",
+            "couleur_teinte_fond",
+            "opacite_teinte",
+            "couleur_carte_formulaire",
+            "opacite_carte_formulaire",
+            "couleur_entete",
+            "couleur_principale",
+            "couleur_texte_formulaire",
+        ]
+        widgets = {
+            "nom": forms.TextInput(attrs={"placeholder": "Ex. Thème bleu/émeraude HMD"}),
+            "mode_visuel": forms.Select(attrs={"class": "form-select"}),
+            "video_fond": forms.ClearableFileInput(attrs={"accept": "video/mp4,video/webm", "class": "form-control"}),
+            "image_gauche": forms.ClearableFileInput(attrs={"accept": "image/jpeg,image/png,image/webp", "class": "form-control"}),
+            "type_fond_page": forms.Select(attrs={"class": "form-select"}),
+            "couleur_fond_page": forms.TextInput(attrs={"type": "color", "class": "form-control form-control-color"}),
+            "image_fond_page": forms.ClearableFileInput(attrs={"accept": "image/jpeg,image/png,image/webp", "class": "form-control"}),
+            "couleur_teinte_fond": forms.TextInput(attrs={"type": "color", "class": "form-control form-control-color"}),
+            "opacite_teinte": forms.NumberInput(attrs={"type": "range", "min": 0, "max": 100, "step": 1, "class": "form-range"}),
+            "couleur_carte_formulaire": forms.TextInput(attrs={"type": "color", "class": "form-control form-control-color"}),
+            "opacite_carte_formulaire": forms.NumberInput(attrs={"type": "range", "min": 30, "max": 100, "step": 1, "class": "form-range"}),
+            "couleur_entete": forms.TextInput(attrs={"type": "color", "class": "form-control form-control-color"}),
+            "couleur_principale": forms.TextInput(attrs={"type": "color", "class": "form-control form-control-color"}),
+            "couleur_texte_formulaire": forms.TextInput(attrs={"type": "color", "class": "form-control form-control-color"}),
+        }
+
+    def _clean_image_upload(self, champ):
+        fichier = self.cleaned_data.get(champ)
+        if not fichier or not getattr(fichier, "name", ""):
+            return fichier
+        # Ne pas revalider un fichier déjà stocké (instance existante).
+        if not hasattr(fichier, "content_type"):
+            return fichier
+        ext = Path(getattr(fichier, "name", "") or "").suffix.lower()
+        if ext not in self.EXTENSIONS_IMAGE:
+            raise ValidationError("Format image non autorisé : utilisez JPG, PNG ou WEBP.")
+        if getattr(fichier, "size", 0) > self.TAILLE_MAX_MEDIA_OCTETS:
+            raise ValidationError("L'image dépasse la taille maximale de 15 Mo.")
+        from PIL import Image
+        try:
+            fichier.seek(0)
+            with Image.open(fichier) as img:
+                img.verify()
+            fichier.seek(0)
+        except Exception:
+            raise ValidationError("Le fichier n'est pas une image valide ou est corrompu.")
+        return fichier
+
+    def clean_video_fond(self):
+        fichier = self.cleaned_data.get("video_fond")
+        if not fichier or not getattr(fichier, "name", ""):
+            return fichier
+        ext = Path(getattr(fichier, "name", "") or "").suffix.lower()
+        if ext not in {".mp4", ".webm"}:
+            raise ValidationError("Format vidéo non autorisé : utilisez .mp4 ou .webm.")
+        if getattr(fichier, "size", 0) > self.TAILLE_MAX_MEDIA_OCTETS:
+            raise ValidationError("La vidéo dépasse la taille maximale de 15 Mo.")
+        return fichier
+
+    def clean_image_gauche(self):
+        return self._clean_image_upload("image_gauche")
+
+    def clean_image_fond_page(self):
+        return self._clean_image_upload("image_fond_page")
+
+    def clean_opacite_teinte(self):
+        val = int(self.cleaned_data.get("opacite_teinte") or 0)
+        if val < 0 or val > 100:
+            raise ValidationError("L'opacité de teinte doit être comprise entre 0 et 100.")
+        return val
+
+    def clean_opacite_carte_formulaire(self):
+        val = int(self.cleaned_data.get("opacite_carte_formulaire") or 95)
+        if val < 30 or val > 100:
+            raise ValidationError("L'opacité de la carte doit être comprise entre 30 et 100.")
+        return val
+
+    def clean(self):
+        cleaned = super().clean()
+        mode = cleaned.get("mode_visuel")
+        video = cleaned.get("video_fond")
+        # En mode vidéo, il faut une vidéo (nouvelle ou déjà enregistrée).
+        if mode == "video" and not video and not (self.instance and getattr(self.instance, "video_fond", None)):
+            self.add_error("video_fond", "Ajoutez une vidéo (.mp4/.webm) pour le mode vidéo.")
+        return cleaned

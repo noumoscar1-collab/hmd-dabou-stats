@@ -1,0 +1,988 @@
+﻿import uuid
+from pathlib import Path
+
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, models, transaction
+from django.templatetags.static import static
+from django.utils import timezone
+
+from .permissions import AnimationConnexion, CapaciteCode
+
+
+# Images de repli (fallback) servies depuis STATIC quand l'administrateur n'a rien téléversé.
+IMAGES_PAR_DEFAUT = {
+    "banniere_connexion": "images/hopital_dabou.jpeg",
+    "accueil_comptes_services": "images/hopital_dabou.jpeg",
+    "logo_application": "images/hopital_dabou.jpeg",
+}
+
+
+def upload_image_hmd(instance, filename):
+    """Nom de fichier sûr et prédictible : hmd_images/<cle>/<uuid>.<ext>.
+
+    Le nom d'origine n'est jamais utilisé (protection contre les traversées de
+    répertoires et les collisions) ; l'extension est validée par le formulaire.
+    """
+    ext = Path(filename or "").suffix.lower()
+    if ext not in {".jpg", ".jpeg", ".png", ".webp"}:
+        ext = ".png"
+    return f"hmd_images/{instance.cle}/{uuid.uuid4().hex}{ext}"
+
+
+def generer_code_service(nom):
+    """Dérive un code service unique et lisible à partir du nom saisi librement."""
+    import re
+
+    base = re.sub(r"[^A-Z0-9]", "", (nom or "").upper())[:12] or "SRV"
+    code = base
+    suffixe = 2
+    while Service.objects.filter(code=code).exists():
+        code = f"{base[:10]}_{suffixe}"
+        suffixe += 1
+    return code
+
+
+def generer_code_examen():
+    """Génère un code unique lisible pour une demande d'examen (unicité garantie en base)."""
+    annee = timezone.now().year
+    suffixe = uuid.uuid4().hex[:8].upper()
+    return f"EXM-{annee}-{suffixe}"
+
+
+class Service(models.Model):
+    """Référentiel des services / unités de l'hôpital."""
+
+    class TypeService(models.TextChoices):
+        CONSULTATION = "consultation", "Consultation"
+        HOSPITALISATION = "hospitalisation", "Hospitalisation"
+        PLATEAU_TECHNIQUE = "plateau_technique", "Plateau technique"
+        ADMINISTRATION = "administration", "Administration"
+        AUTRE = "autre", "Autre"
+
+    code = models.CharField("Code", max_length=20, unique=True)
+    nom = models.CharField("Nom du service", max_length=150)
+    type_service = models.CharField(
+        "Type de service",
+        max_length=30,
+        choices=TypeService.choices,
+        default=TypeService.CONSULTATION,
+    )
+    actif = models.BooleanField("Actif", default=True)
+    animation_connexion = models.CharField(
+        "Animation de connexion",
+        max_length=30,
+        choices=AnimationConnexion.choix_services(),
+        default=AnimationConnexion.HERITER,
+        help_text="« Hériter » utilise l'animation globale définie dans Apparence & animations.",
+    )
+
+    class Meta:
+        verbose_name = "Service"
+        verbose_name_plural = "Services"
+        ordering = ["nom"]
+
+    def __str__(self):
+        return f"{self.code} - {self.nom}"
+
+    def animation_effective(self):
+        """Animation appliquée à ce service (héritage du défaut global si demandé)."""
+        if self.animation_connexion != AnimationConnexion.HERITER:
+            return self.animation_connexion
+        return ConfigurationApparence.obtenir().animation_defaut
+
+
+class Capacite(models.Model):
+    """Capacité additionnelle combinable avec un rôle principal.
+
+    Les rôles historiques restent les droits de base ; une capacité n'ajoute
+    que des droits supplémentaires (jamais de retrait), ce qui garantit la
+    rétrocompatibilité des comptes existants.
+    """
+
+    code = models.CharField("Code", max_length=50, choices=CapaciteCode.choices, unique=True)
+    libelle = models.CharField("Libellé", max_length=150, blank=True)
+    description = models.TextField("Description", blank=True)
+
+    class Meta:
+        verbose_name = "Capacité / permission granulaire"
+        verbose_name_plural = "Capacités / permissions granulaires"
+        ordering = ["code"]
+
+    def __str__(self):
+        return self.get_code_display() or self.code
+
+    def save(self, *args, **kwargs):
+        if not self.libelle:
+            self.libelle = dict(CapaciteCode.choices).get(self.code, self.code)
+        super().save(*args, **kwargs)
+
+
+class ProfilUtilisateur(models.Model):
+    """Rattache un compte utilisateur Django à un rôle et (optionnellement) un service."""
+
+    class Role(models.TextChoices):
+        AGENT_ACCUEIL = "agent_accueil", "Agent d'accueil / saisie"
+        MEDECIN = "medecin", "Médecin / consultant"
+        TECHNICIEN_EXAMEN = "technicien_examen", "Technicien / service d'examen"
+        STATISTICIEN = "statisticien", "Statisticien"
+        ADMIN = "admin", "Administrateur"
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="profil",
+        verbose_name="Compte utilisateur",
+    )
+    role = models.CharField("Rôle", max_length=30, choices=Role.choices)
+    service = models.ForeignKey(
+        Service,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="utilisateurs",
+        verbose_name="Service rattaché",
+    )
+    telephone = models.CharField("Téléphone", max_length=30, blank=True)
+    capacites = models.ManyToManyField(
+        Capacite,
+        blank=True,
+        related_name="profils",
+        verbose_name="Capacités supplémentaires",
+        help_text="Permissions additionnelles combinées au rôle principal (ex. ouvrir un dossier patient existant).",
+    )
+
+    class Meta:
+        verbose_name = "Profil utilisateur"
+        verbose_name_plural = "Profils utilisateurs"
+        ordering = ["user__username"]
+
+    def __str__(self):
+        service = self.service.code if self.service else "sans service"
+        return f"{self.user.username} ({self.get_role_display()} - {service})"
+
+
+class SequenceDossier(models.Model):
+    """Compteur séquentiel pour la génération des numéros de dossier.
+
+    Le compteur est isolé par (prefixe, annee) pour permettre :
+    - une remise à zéro naturelle chaque année,
+    - un préfixe de série paramétrable (« 1 » par défaut pour l'HMD).
+    """
+
+    prefixe = models.CharField("Préfixe", max_length=20)
+    annee = models.PositiveIntegerField("Année")
+    dernier_numero = models.PositiveIntegerField("Dernier numéro attribué", default=0)
+
+    class Meta:
+        verbose_name = "Séquence de dossier"
+        verbose_name_plural = "Séquences de dossiers"
+        constraints = [
+            models.UniqueConstraint(fields=["prefixe", "annee"], name="unique_sequence_dossier_prefixe_annee"),
+        ]
+
+    def __str__(self):
+        return f"{self.prefixe}-{self.annee}: {self.dernier_numero}"
+
+
+def generer_numero_dossier(service=None, annee=None, prefixe=None):
+    """Génère un numéro de dossier unique, sûr en cas d'accès simultanés.
+
+    Format retenu par l'HMD : 1-00001/26
+    - « 1 » : préfixe fixe (série du registre patient, paramétrable via `prefixe`).
+    - 00001 : compteur séquentiel sur 5 chiffres, par (prefixe, annee), remis à zéro chaque année.
+    - /26 : année sur 2 chiffres.
+    - atomicité : transaction + select_for_update() pour sérialiser les créations concurrentes.
+    - unicité : contrainte unique en base + nouvelle tentative bornée en cas d'IntegrityError.
+    - rétrocompatibilité : les anciens numéros (ex. MED-GEN-2026-0001) ne sont jamais réécrits.
+    """
+    annee = annee or timezone.now().year
+    prefixe_norm = (prefixe.strip() if prefixe else "1") or "1"
+
+    dernier_code = None
+    for _ in range(5):
+        try:
+            with transaction.atomic():
+                # Verrouillage de la ligne de séquence pour sérialiser les créations concurrentes.
+                sequence, _created = SequenceDossier.objects.select_for_update().get_or_create(
+                    prefixe=prefixe_norm,
+                    annee=annee,
+                    defaults={"dernier_numero": 0},
+                )
+                sequence.dernier_numero += 1
+                sequence.save(update_fields=["dernier_numero"])
+                candidat = f"{prefixe_norm}-{sequence.dernier_numero:05d}/{annee % 100:02d}"
+
+                # Sécurité supplémentaire : ne jamais réutiliser un code déjà présent
+                # (rétrocompatibilité avec d'anciens dossiers importés/manuels).
+                if Patient.objects.filter(identifiant_interne=candidat).exists():
+                    dernier_code = candidat
+                    continue
+
+                dernier_code = candidat
+                return dernier_code
+        except IntegrityError:
+            # Collision rare (conflit de contrainte) : on retente avec la séquence suivante.
+            continue
+
+    # Dernier recours : suffixe UUID pour garantir une issue sans doublon.
+    return f"{prefixe_norm}-{uuid.uuid4().hex[:5].upper()}/{annee % 100:02d}"
+
+
+class Patient(models.Model):
+    """Dossier patient (identité minimale + traçabilité, compatible pseudonymisation)."""
+
+    class Sexe(models.TextChoices):
+        MASCULIN = "M", "Masculin"
+        FEMININ = "F", "Féminin"
+        AUTRE = "A", "Autre"
+        NON_PRECISE = "X", "Non précisé"
+
+    class StatutDossier(models.TextChoices):
+        ACTIF = "actif", "Actif"
+        CLOTURE = "cloture", "Clôturé"
+        ARCHIVE = "archive", "Archivé"
+
+    # --- Identifiant / code dossier (généré automatiquement, immuable) ---
+    identifiant_interne = models.CharField(
+        "Numéro de dossier",
+        max_length=40,
+        unique=True,
+        blank=True,  # autorisé vide en saisie : il sera généré automatiquement au save()
+        editable=True,
+        help_text="Généré automatiquement (ex. 1-00001/26). Ne pas modifier après création.",
+    )
+
+    # --- Identité & état civil (nom et prénoms obligatoires) ---
+    nom = models.CharField("Nom", max_length=100, blank=False)
+    prenoms = models.CharField("Prénoms", max_length=150, blank=False)
+    # Champ conservé pour rétrocompatibilité avec les données déjà saisies.
+    nom_affichage = models.CharField(
+        "Nom d'affichage (ancien champ, optionnel)",
+        max_length=120,
+        blank=True,
+        help_text="Conservé pour compatibilité. Préférer Nom + Prénoms.",
+    )
+    sexe = models.CharField("Sexe", max_length=1, choices=Sexe.choices, default=Sexe.NON_PRECISE)
+    date_naissance = models.DateField("Date de naissance", null=True, blank=True)
+    age_approx = models.PositiveIntegerField("Âge approximatif (ans)", null=True, blank=True)
+
+    # --- Coordonnées ---
+    telephone = models.CharField("Téléphone", max_length=30, blank=True)
+    adresse = models.CharField("Adresse / quartier / ville", max_length=255, blank=True)
+    contact_urgence_nom = models.CharField("Personne à contacter (urgence)", max_length=150, blank=True)
+    contact_urgence_telephone = models.CharField("Téléphone contact d'urgence", max_length=30, blank=True)
+
+    # --- Couverture / administratif ---
+    type_couverture = models.CharField("Type de couverture / assurance", max_length=100, blank=True)
+    numero_piece = models.CharField("Numéro de pièce (optionnel)", max_length=80, blank=True)
+    statut_dossier = models.CharField(
+        "Statut du dossier",
+        max_length=20,
+        choices=StatutDossier.choices,
+        default=StatutDossier.ACTIF,
+    )
+
+    # --- Traçabilité & cloisonnement ---
+    service = models.ForeignKey(
+        Service,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="patients",
+        verbose_name="Service d'affectation",
+    )
+    cree_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="patients_crees",
+        verbose_name="Créé par",
+    )
+    modifie_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="patients_modifies",
+        verbose_name="Modifié par",
+    )
+    date_creation = models.DateTimeField("Date d'enregistrement", auto_now_add=True)
+    date_modification = models.DateTimeField("Dernière modification", auto_now=True)
+
+    class Meta:
+        verbose_name = "Patient"
+        verbose_name_plural = "Patients"
+        ordering = ["-date_creation"]
+
+    def __str__(self):
+        nom = self.nom_complet or self.nom_affichage or "Sans nom"
+        return f"{self.identifiant_interne} - {nom}"
+
+    @property
+    def nom_complet(self):
+        return " ".join(part for part in [self.nom, self.prenoms] if part).strip()
+
+    @property
+    def age(self):
+        """Âge calculé à partir de la date de naissance, sinon âge approximatif."""
+        if self.date_naissance:
+            today = timezone.localdate()
+            annees = today.year - self.date_naissance.year - (
+                (today.month, today.day) < (self.date_naissance.month, self.date_naissance.day)
+            )
+            return max(annees, 0)
+        return self.age_approx
+
+    def clean(self):
+        super().clean()
+        # Normalisation simple des champs texte.
+        if self.nom:
+            self.nom = self.nom.strip().upper()
+        if self.prenoms:
+            self.prenoms = self.prenoms.strip().title()
+        if self.telephone:
+            self.telephone = self.telephone.strip()
+        if self.contact_urgence_telephone:
+            self.contact_urgence_telephone = self.contact_urgence_telephone.strip()
+
+        # Contrôle de cohérence : date de naissance non future.
+        if self.date_naissance and self.date_naissance > timezone.localdate():
+            raise ValidationError({"date_naissance": "La date de naissance ne peut pas être dans le futur."})
+
+        # Au moins un repère d'âge si la date de naissance est absente (souplesse terrain).
+        # (on ne bloque pas strictement pour ne pas empêcher les dossiers urgents)
+
+    def save(self, *args, **kwargs):
+        # Immutabilité du code dossier : une fois attribué, il ne peut plus être modifié.
+        if self.pk:
+            ancien = Patient.objects.filter(pk=self.pk).values_list("identifiant_interne", flat=True).first()
+            if ancien:
+                self.identifiant_interne = ancien
+
+        # Génération automatique si nouveau dossier sans code.
+        if not self.identifiant_interne:
+            self.identifiant_interne = generer_numero_dossier(service=self.service)
+
+        # Alimente nom_affichage pour compatibilité d'affichage existante.
+        if not self.nom_affichage and self.nom_complet:
+            self.nom_affichage = self.nom_complet
+
+        self.full_clean(exclude=None)
+        super().save(*args, **kwargs)
+
+
+class Consultation(models.Model):
+    """Passage d'un patient dans un service : vérification, diagnostic, prescription."""
+
+    class Statut(models.TextChoices):
+        EN_ATTENTE = "en_attente", "En attente"
+        EN_COURS = "en_cours", "En cours"
+        TERMINEE = "terminee", "Terminée"
+        ANNULEE = "annulee", "Annulée"
+
+    patient = models.ForeignKey(
+        Patient,
+        on_delete=models.PROTECT,
+        related_name="consultations",
+        verbose_name="Patient",
+    )
+    service = models.ForeignKey(
+        Service,
+        on_delete=models.PROTECT,
+        related_name="consultations",
+        verbose_name="Service de consultation",
+    )
+    date_consultation = models.DateTimeField("Date de consultation / prise en charge", default=timezone.now)
+    agent = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="consultations_enregistrees",
+        verbose_name="Agent / médecin",
+    )
+    modifie_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="consultations_modifiees",
+        verbose_name="Modifié par",
+    )
+    motif = models.CharField("Motif", max_length=255, blank=True)
+    informations_verifiees = models.BooleanField(
+        "Informations du patient vérifiées",
+        default=False,
+        help_text="Cocher après vérification des informations du patient.",
+    )
+    diagnostic = models.TextField("Diagnostic", blank=True)
+    prescription = models.TextField("Prescription / ordonnance", blank=True)
+    observations = models.TextField("Observations / notes de prise en charge", blank=True)
+    statut = models.CharField(
+        "Statut",
+        max_length=20,
+        choices=Statut.choices,
+        default=Statut.EN_ATTENTE,
+    )
+    date_creation = models.DateTimeField("Date d'enregistrement", auto_now_add=True)
+    date_modification = models.DateTimeField("Dernière modification", auto_now=True)
+
+    class Meta:
+        verbose_name = "Consultation / prise en charge"
+        verbose_name_plural = "Consultations / prises en charge"
+        ordering = ["-date_consultation"]
+
+    def __str__(self):
+        return f"{self.patient.identifiant_interne} - {self.service.code} - {self.date_consultation:%Y-%m-%d %H:%M}"
+
+
+class DemandeExamen(models.Model):
+    """Demande d'examen envoyée par un service demandeur vers un service exécutant."""
+
+    class Statut(models.TextChoices):
+        EN_ATTENTE = "en_attente", "En attente"
+        EN_COURS = "en_cours", "En cours"
+        RESULTAT_DISPONIBLE = "resultat_disponible", "Résultat disponible"
+        CLOTUREE = "cloturee", "Clôturée"
+        ANNULEE = "annulee", "Annulée"
+
+    code_unique = models.CharField(
+        "Code unique",
+        max_length=30,
+        unique=True,
+        default=generer_code_examen,
+        editable=False,
+    )
+    patient = models.ForeignKey(
+        Patient,
+        on_delete=models.PROTECT,
+        related_name="demandes_examens",
+        verbose_name="Patient",
+    )
+    consultation = models.ForeignKey(
+        Consultation,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="demandes_examens",
+        verbose_name="Consultation d'origine",
+    )
+    service_demandeur = models.ForeignKey(
+        Service,
+        on_delete=models.PROTECT,
+        related_name="demandes_emises",
+        verbose_name="Service demandeur",
+    )
+    service_executant = models.ForeignKey(
+        Service,
+        on_delete=models.PROTECT,
+        related_name="demandes_recues",
+        verbose_name="Service exécutant (destinataire)",
+    )
+    nature_examen = models.CharField("Nature de l'examen demandé", max_length=255)
+    renseignements_cliniques = models.TextField("Renseignements / notes", blank=True)
+    statut = models.CharField(
+        "Statut",
+        max_length=30,
+        choices=Statut.choices,
+        default=Statut.EN_ATTENTE,
+    )
+    demande_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="demandes_creees",
+        verbose_name="Demandé par",
+    )
+    date_demande = models.DateTimeField("Date de la demande", default=timezone.now)
+
+    class Meta:
+        verbose_name = "Demande d'examen"
+        verbose_name_plural = "Demandes d'examens"
+        ordering = ["-date_demande"]
+
+    def __str__(self):
+        return f"{self.code_unique} - {self.patient.identifiant_interne} ({self.nature_examen})"
+
+    @property
+    def est_utilise(self):
+        return self.resultats.exists()
+
+
+class ResultatExamen(models.Model):
+    """Résultat PDF déposé par le service exécutant, consultable par le service demandeur."""
+
+    demande = models.ForeignKey(
+        DemandeExamen,
+        on_delete=models.CASCADE,
+        related_name="resultats",
+        verbose_name="Demande d'examen",
+    )
+    fichier_pdf = models.FileField("Fichier PDF du résultat", upload_to="resultats/%Y/%m/")
+    commentaire = models.CharField("Commentaire", max_length=255, blank=True)
+    transmis_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="resultats_transmis",
+        verbose_name="Transmis par",
+    )
+    date_transmission = models.DateTimeField("Date de transmission", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Résultat d'examen"
+        verbose_name_plural = "Résultats d'examens"
+        ordering = ["-date_transmission"]
+
+    def __str__(self):
+        return f"Résultat {self.demande.code_unique} ({self.date_transmission:%Y-%m-%d %H:%M})"
+
+
+class TableauSIG(models.Model):
+    """Tableau du Rapport Mensuel de l'Hôpital Général (SIG - DIIS, 82 tableaux).
+
+    Sert de référentiel structuré : chaque service/indicateur peut s'y rattacher
+    pour que la compilation du statisticien respecte le plan officiel du ministère.
+    """
+
+    class Section(models.TextChoices):
+        ACTIVITES = "I", "I. Activités"
+        MORBIDITE = "II", "II. Morbidité diagnostiquée en consultations"
+        DIABETE = "III", "III. Prise en charge des maladies diabétiques"
+        HOSPITALISATIONS = "IV", "IV. Hospitalisations"
+        MORTALITE = "V", "V. Mortalité"
+        TESTS_RAPIDES = "VI", "VI. Tests rapides de dépistage au niveau poste"
+        EQUIPEMENTS = "VII", "VII. Équipements techniques"
+        GESTION = "VIII", "VIII. Gestion"
+
+    code = models.CharField("Code du tableau", max_length=10, unique=True, help_text="Ex. 1, 10a, 30c, 82")
+    ordre = models.PositiveSmallIntegerField("Ordre", default=0)
+    section = models.CharField("Section", max_length=5, choices=Section.choices)
+    sous_section = models.CharField("Sous-section", max_length=120, blank=True)
+    titre = models.CharField("Titre du tableau", max_length=255)
+    description = models.TextField("Description / colonnes", blank=True)
+    service_cible = models.ForeignKey(
+        Service,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="tableaux_sig",
+        verbose_name="Service référent",
+    )
+    actif = models.BooleanField("Actif", default=True)
+
+    class Meta:
+        verbose_name = "Tableau SIG-DIIS"
+        verbose_name_plural = "Tableaux SIG-DIIS"
+        ordering = ["ordre", "code"]
+
+    def __str__(self):
+        return f"Tableau {self.code} — {self.titre}"
+
+
+class IndicateurStatistique(models.Model):
+    """Indicateur paramétrable par service (rubrique de saisie personnalisée)."""
+
+    class TypeCalcul(models.TextChoices):
+        NOMBRE = "nombre", "Nombre (comptage)"
+        SOMME = "somme", "Somme"
+        TAUX = "taux", "Taux (%)"
+        MOYENNE = "moyenne", "Moyenne"
+        AUTRE = "autre", "Autre"
+
+    service = models.ForeignKey(
+        Service,
+        on_delete=models.CASCADE,
+        related_name="indicateurs",
+        verbose_name="Service",
+    )
+    code = models.CharField("Code indicateur", max_length=40)
+    libelle = models.CharField("Libellé", max_length=200)
+    unite = models.CharField("Unité", max_length=50, blank=True, help_text="Ex: patients, examens, %, jours")
+    type_calcul = models.CharField(
+        "Type de calcul",
+        max_length=20,
+        choices=TypeCalcul.choices,
+        default=TypeCalcul.NOMBRE,
+    )
+    tableau_sig = models.ForeignKey(
+        TableauSIG,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="indicateurs",
+        verbose_name="Tableau SIG-DIIS de référence",
+    )
+    axe = models.CharField(
+        "Tranche / axe (optionnel)",
+        max_length=80,
+        blank=True,
+        help_text="Ex. 0-4 ans, Masculin, Total, C/H… pour préciser la colonne du tableau SIG.",
+    )
+    description = models.TextField("Description", blank=True)
+    actif = models.BooleanField("Actif", default=True)
+
+    class Meta:
+        verbose_name = "Indicateur statistique"
+        verbose_name_plural = "Indicateurs statistiques"
+        ordering = ["service__nom", "code"]
+        unique_together = ("service", "code")
+
+    def __str__(self):
+        return f"{self.service.code} - {self.libelle}"
+
+
+class DonneeStatistique(models.Model):
+    """Valeur saisie pour un indicateur, un service et une période donnée."""
+
+    class Mois(models.IntegerChoices):
+        JANVIER = 1, "Janvier"
+        FEVRIER = 2, "Février"
+        MARS = 3, "Mars"
+        AVRIL = 4, "Avril"
+        MAI = 5, "Mai"
+        JUIN = 6, "Juin"
+        JUILLET = 7, "Juillet"
+        AOUT = 8, "Août"
+        SEPTEMBRE = 9, "Septembre"
+        OCTOBRE = 10, "Octobre"
+        NOVEMBRE = 11, "Novembre"
+        DECEMBRE = 12, "Décembre"
+
+    class Source(models.TextChoices):
+        MANUELLE = "manuelle", "Saisie manuelle"
+        AUTOMATIQUE = "automatique", "Calcul automatique"
+
+    indicateur = models.ForeignKey(
+        IndicateurStatistique,
+        on_delete=models.PROTECT,
+        related_name="donnees",
+        verbose_name="Indicateur",
+    )
+    service = models.ForeignKey(
+        Service,
+        on_delete=models.PROTECT,
+        related_name="donnees_statistiques",
+        verbose_name="Service",
+    )
+    annee = models.PositiveIntegerField("Année")
+    mois = models.PositiveSmallIntegerField(
+        "Mois",
+        choices=Mois.choices,
+        null=True,
+        blank=True,
+        help_text="Laisser vide pour une donnée annuelle.",
+    )
+    valeur = models.DecimalField("Valeur", max_digits=14, decimal_places=2)
+    source = models.CharField("Source", max_length=20, choices=Source.choices, default=Source.MANUELLE)
+    commentaire = models.CharField("Commentaire", max_length=255, blank=True)
+    saisi_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="donnees_saisies",
+        verbose_name="Saisi par",
+    )
+    date_saisie = models.DateTimeField("Date de saisie", auto_now=True)
+
+    class Meta:
+        verbose_name = "Donnée statistique"
+        verbose_name_plural = "Données statistiques"
+        ordering = ["-annee", "-mois", "service__nom", "indicateur__libelle"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["indicateur", "service", "annee", "mois"],
+                name="unique_donnee_statistique_periode",
+            )
+        ]
+
+    def __str__(self):
+        periode = f"{self.get_mois_display()} {self.annee}" if self.mois else str(self.annee)
+        return f"{self.service.code} / {self.indicateur.libelle} / {periode} = {self.valeur}"
+
+    @property
+    def periode_label(self):
+        return f"{self.get_mois_display()} {self.annee}" if self.mois else f"Année {self.annee}"
+
+
+class RapportStatistique(models.Model):
+    """Rapport/bilan généré (mensuel, annuel ou global)."""
+
+    class TypeRapport(models.TextChoices):
+        MENSUEL = "mensuel", "Mensuel"
+        ANNUEL = "annuel", "Annuel"
+        GLOBAL = "global", "Global (tous services)"
+
+    titre = models.CharField("Titre", max_length=200)
+    type_rapport = models.CharField("Type", max_length=20, choices=TypeRapport.choices)
+    annee = models.PositiveIntegerField("Année")
+    mois = models.PositiveSmallIntegerField("Mois", choices=DonneeStatistique.Mois.choices, null=True, blank=True)
+    service = models.ForeignKey(
+        Service,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="rapports",
+        verbose_name="Service (vide = global)",
+    )
+    genere_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="rapports_generes",
+        verbose_name="Généré par",
+    )
+    date_generation = models.DateTimeField("Date de génération", auto_now_add=True)
+    commentaire = models.TextField("Commentaire / synthèse", blank=True)
+
+    class Meta:
+        verbose_name = "Rapport statistique"
+        verbose_name_plural = "Rapports statistiques"
+        ordering = ["-date_generation"]
+
+    def __str__(self):
+        return f"{self.titre} ({self.annee})"
+
+
+class HistoriqueOperation(models.Model):
+    """Traçabilité des actions importantes."""
+
+    acteur = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="operations",
+        verbose_name="Acteur",
+    )
+    action = models.CharField("Action", max_length=100)
+    objet_type = models.CharField("Type d'objet", max_length=80, blank=True)
+    objet_id = models.CharField("ID objet", max_length=80, blank=True)
+    details = models.TextField("Détails", blank=True)
+    date_action = models.DateTimeField("Date", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Historique des opérations"
+        verbose_name_plural = "Historique des opérations"
+        ordering = ["-date_action"]
+
+    def __str__(self):
+        acteur = self.acteur.username if self.acteur else "système"
+        return f"[{self.date_action:%Y-%m-%d %H:%M}] {acteur} - {self.action}"
+
+
+class ImageApplication(models.Model):
+    """Images clés de l'application téléversées par l'administrateur.
+
+    Si `fichier` est vide (jamais téléversé ou réinitialisé), l'application
+    retombe proprement sur l'image statique définie dans IMAGES_PAR_DEFAUT.
+    """
+
+    class Cle(models.TextChoices):
+        BANNIERE_CONNEXION = "banniere_connexion", "Bannière / fond de connexion"
+        ACCUEIL_COMPTES_SERVICES = "accueil_comptes_services", "Accueil de saisie des comptes de services"
+        LOGO_APPLICATION = "logo_application", "Logo / en-tête d'application"
+
+    cle = models.CharField("Emplacement", max_length=40, choices=Cle.choices, unique=True)
+    fichier = models.ImageField("Image", upload_to=upload_image_hmd, blank=True, null=True)
+    modifie_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="images_modifiees",
+        verbose_name="Modifié par",
+    )
+    date_modification = models.DateTimeField("Dernière modification", auto_now=True)
+
+    class Meta:
+        verbose_name = "Image de l'application"
+        verbose_name_plural = "Images de l'application"
+        ordering = ["cle"]
+
+    def __str__(self):
+        return self.get_cle_display() or self.cle
+
+    @property
+    def url_affichage(self):
+        """URL effective : image téléversée ou fallback statique si absente."""
+        if self.fichier and self.fichier.name:
+            return self.fichier.url
+        return static(IMAGES_PAR_DEFAUT.get(self.cle, "images/hopital_dabou.jpeg"))
+
+    @property
+    def est_personnalisee(self):
+        return bool(self.fichier and self.fichier.name)
+
+
+class ConfigurationApparence(models.Model):
+    """Réglages globaux d'apparence (singleton, pk=1)."""
+
+    animation_defaut = models.CharField(
+        "Animation de connexion par défaut",
+        max_length=30,
+        choices=AnimationConnexion.choix_globaux(),
+        default=AnimationConnexion.FONDU_DISCRET,
+    )
+    delai_overlay_ms = models.PositiveSmallIntegerField(
+        "Durée de l'overlay de chargement (ms)",
+        default=350,
+        help_text="L'overlay disparaît dès DOMContentLoaded / window.load, au plus tard après ce délai.",
+    )
+
+    class Meta:
+        verbose_name = "Configuration de l'apparence"
+        verbose_name_plural = "Configuration de l'apparence"
+
+    def __str__(self):
+        return f"Animation par défaut : {self.get_animation_defaut_display()}"
+
+    @classmethod
+    def obtenir(cls):
+        """Retourne l'unique ligne de configuration, en la créant au besoin."""
+        objet, _ = cls.objects.get_or_create(pk=1)
+        return objet
+
+
+def valider_video_fond(fichier):
+    """Valide le format du fond vidéo de connexion (mp4 ou webm uniquement)."""
+    ext = Path((getattr(fichier, "name", "") or "")).suffix.lower()
+    if ext not in {".mp4", ".webm"}:
+        raise ValidationError("Format vidéo non autorisé : utilisez un fichier .mp4 ou .webm.")
+
+
+class DesignConnexion(models.Model):
+    """Design configurable de la page de connexion (géré par l'administrateur).
+
+    L'administrateur contrôle le visuel gauche ET l'ensemble des couleurs/fonds
+    de la page (y compris les zones qui seraient normalement blanches).
+    Un seul design peut être actif à la fois (garanti dans save()).
+    """
+
+    class ModeVisuel(models.TextChoices):
+        VIDEO = "video", "Vidéo d'ambiance (.mp4/.webm)"
+        IMAGE_TEINTEE = "image_teintee", "Image + teinte colorée"
+        COULEUR = "couleur", "Dégradé / couleur unie"
+
+    class TypeFondPage(models.TextChoices):
+        COULEUR = "couleur", "Couleur unie"
+        IMAGE_TEINTEE = "image_teintee", "Image + teinte colorée"
+
+    nom = models.CharField("Nom du design", max_length=100, unique=True)
+    actif = models.BooleanField("Design actif", default=False)
+
+    # --- Média de la colonne gauche (visuel principal) ---
+    mode_visuel = models.CharField(
+        "Mode visuel (colonne gauche)",
+        max_length=20,
+        choices=ModeVisuel.choices,
+        default=ModeVisuel.COULEUR,
+    )
+    video_fond = models.FileField(
+        "Vidéo de la colonne gauche",
+        upload_to="connexion/videos/",
+        blank=True,
+        null=True,
+        validators=[valider_video_fond],
+        help_text="Formats acceptés : .mp4 ou .webm (max 15 Mo). Utilisée en mode vidéo.",
+    )
+    image_gauche = models.ImageField(
+        "Image de la colonne gauche",
+        upload_to="connexion/images/",
+        blank=True,
+        null=True,
+        help_text="Image optionnelle (JPG/PNG/WEBP, max 15 Mo). Utilisée en mode image teintée.",
+    )
+
+    # --- Personnalisation de toute la page (y compris zones blanches) ---
+    type_fond_page = models.CharField(
+        "Type de fond de la page",
+        max_length=20,
+        choices=TypeFondPage.choices,
+        default=TypeFondPage.COULEUR,
+    )
+    couleur_fond_page = models.CharField("Couleur de fond de page", max_length=7, default="#f0f9ff")
+    image_fond_page = models.ImageField(
+        "Image de fond de la page",
+        upload_to="connexion/images/",
+        blank=True,
+        null=True,
+        help_text="Image d'arrière-plan plein écran (optionnelle).",
+    )
+    couleur_teinte_fond = models.CharField("Couleur de teinte (fond/image)", max_length=7, default="#0f766e")
+    opacite_teinte = models.PositiveSmallIntegerField(
+        "Opacité de la teinte (%)",
+        default=45,
+        help_text="0 = transparent, 100 = opaque.",
+    )
+
+    couleur_carte_formulaire = models.CharField(
+        "Couleur de la carte de connexion",
+        max_length=7,
+        default="#ffffff",
+        help_text="Remplace le blanc de la carte.",
+    )
+    opacite_carte_formulaire = models.PositiveSmallIntegerField(
+        "Opacité de la carte (%)",
+        default=95,
+        help_text="30-100. Permet un effet translucide si une image de fond est active.",
+    )
+    couleur_entete = models.CharField("Couleur de l'en-tête / barre", max_length=7, default="#0f766e")
+    couleur_principale = models.CharField("Couleur principale (bouton, accents)", max_length=7, default="#0284c7")
+    couleur_texte_formulaire = models.CharField("Couleur du texte du formulaire", max_length=7, default="#0f172a")
+
+    # Champs historiques conservés pour compatibilité (non affichés en priorité).
+    couleur_accent = models.CharField("Couleur d'accent (héritage)", max_length=7, default="#0b7a75", blank=True)
+    couleur_panneau = models.CharField("Couleur panneau (héritage)", max_length=7, default="#ffffff", blank=True)
+
+    date_creation = models.DateTimeField("Date de création", auto_now_add=True)
+    date_modification = models.DateTimeField("Dernière modification", auto_now=True)
+
+    class Meta:
+        verbose_name = "Design de connexion"
+        verbose_name_plural = "Designs de connexion"
+        ordering = ["-actif", "nom"]
+
+    def __str__(self):
+        statut = "actif" if self.actif else "inactif"
+        return f"{self.nom} ({statut})"
+
+    def save(self, *args, **kwargs):
+        """Garantit qu'un seul design est actif à la fois."""
+        # Bornage défensif des opacités.
+        self.opacite_teinte = max(0, min(100, int(self.opacite_teinte or 0)))
+        self.opacite_carte_formulaire = max(30, min(100, int(self.opacite_carte_formulaire or 95)))
+        with transaction.atomic():
+            super().save(*args, **kwargs)
+            if self.actif:
+                DesignConnexion.objects.exclude(pk=self.pk).filter(actif=True).update(actif=False)
+
+    @classmethod
+    def actif_ou_defaut(cls):
+        """Retourne le design actif, ou un objet de repli (non enregistré) par défaut.
+
+        Repli volontairement sobre (dégradé bleu/émeraude), sans aucun SVG visage/ECG.
+        """
+        design = cls.objects.filter(actif=True).first()
+        if design:
+            return design
+        return cls(
+            nom="Défaut HMD",
+            actif=False,
+            mode_visuel=cls.ModeVisuel.COULEUR,
+            type_fond_page=cls.TypeFondPage.COULEUR,
+            couleur_fond_page="#eef7fb",
+            couleur_teinte_fond="#0f766e",
+            opacite_teinte=35,
+            couleur_carte_formulaire="#ffffff",
+            opacite_carte_formulaire=96,
+            couleur_entete="#0f766e",
+            couleur_principale="#0284c7",
+            couleur_texte_formulaire="#0f172a",
+        )

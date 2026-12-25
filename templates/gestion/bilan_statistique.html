@@ -1,0 +1,76 @@
+﻿{% extends "base.html" %}
+{% block title %}Bilan statistique - HMD{% endblock %}
+{% block content %}
+<div class="section-kicker">Synthèse & taux de variation</div>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="page-title mb-0"><i class="bi bi-graph-up-arrow me-2 text-success"></i>Bilan statistique</h2>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-success" href="{% url 'export_bilan_csv' %}?annee={{ annee }}{% if mois %}&mois={{ mois }}{% endif %}{% if service_id %}&service={{ service_id }}{% endif %}"><i class="bi bi-download me-1"></i>Exporter CSV (Excel)</a>
+    {% if peut_generer_rapport %}<a class="btn btn-primary" href="{% url 'rapport_create' %}"><i class="bi bi-file-earmark-plus me-1"></i>Enregistrer un rapport</a>{% endif %}
+  </div>
+</div>
+
+<p class="text-muted">Comparaison automatique avec l'année de référence : <strong>{{ annee_ref }}</strong>. Taux de variation = ((V{{ annee }} - V{{ annee_ref }}) / V{{ annee_ref }}) × 100.</p>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-2"><input class="form-control" type="number" name="annee" value="{{ annee }}" placeholder="Année"></div>
+  <div class="col-md-2">
+    <select class="form-select" name="mois">
+      <option value="">Annuel (tous mois)</option>
+      {% for val,label in mois_choices %}<option value="{{ val }}" {% if mois == val|stringformat:"s" %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-4">
+    <select class="form-select" name="service">
+      <option value="">Tous les services (bilan global)</option>
+      {% for s in services %}<option value="{{ s.id }}" {% if service_id == s.id|stringformat:"s" %}selected{% endif %}>{{ s.nom }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-auto"><button class="btn btn-outline-secondary">Afficher</button></div>
+</form>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="card"><div class="card-body"><div class="text-muted small">Total {{ annee_ref }}</div><div class="fs-4 fw-bold">{{ total_ref }}</div></div></div></div>
+  <div class="col-md-4"><div class="card"><div class="card-body"><div class="text-muted small">Total {{ annee }}</div><div class="fs-4 fw-bold">{{ total_courant }}</div></div></div></div>
+  <div class="col-md-4"><div class="card"><div class="card-body"><div class="text-muted small">Taux de variation global</div>
+    <div class="fs-4 fw-bold">
+      {% if total_tv is not None %}
+        {% if total_tv > 0 %}<span class="text-success">+{{ total_tv|floatformat:2 }} %</span>
+        {% elif total_tv < 0 %}<span class="text-danger">{{ total_tv|floatformat:2 }} %</span>
+        {% else %}<span>0 %</span>{% endif %}
+      {% else %}<span class="text-muted">-</span>{% endif %}
+    </div>
+  </div></div></div>
+</div>
+
+{% for groupe in groupes %}
+<div class="card mb-3">
+  <div class="card-header fw-semibold">{{ groupe.service.nom }} ({{ groupe.service.code }})</div>
+  <div class="table-responsive">
+    <table class="table table-sm table-striped mb-0">
+      <thead><tr><th>Indicateur</th><th>Unité</th><th class="text-end">{{ annee_ref }}</th><th class="text-end">{{ annee }}</th><th class="text-end">TV (%)</th><th>Commentaire</th></tr></thead>
+      <tbody>
+      {% for l in groupe.lignes %}
+        <tr>
+          <td>{{ l.indicateur.libelle }}</td>
+          <td>{{ l.indicateur.unite|default:"-" }}</td>
+          <td class="text-end">{% if l.valeur_ref is not None %}{{ l.valeur_ref }}{% else %}-{% endif %}</td>
+          <td class="text-end fw-semibold">{{ l.valeur }}</td>
+          <td class="text-end">
+            {% if l.tv is not None %}
+              {% if l.tv > 0 %}<span class="text-success">+{{ l.tv|floatformat:2 }}</span>
+              {% elif l.tv < 0 %}<span class="text-danger">{{ l.tv|floatformat:2 }}</span>
+              {% else %}0,00{% endif %}
+            {% else %}-{% endif %}
+          </td>
+          <td>{{ l.commentaire|default:"" }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% empty %}
+<div class="alert alert-info">Aucune donnée pour cette période. Commencez par créer des indicateurs puis saisir les valeurs.</div>
+{% endfor %}
+{% endblock %}

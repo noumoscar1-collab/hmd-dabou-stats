@@ -1,0 +1,101 @@
+﻿{% extends "base.html" %}
+{% block title %}Tableau de bord - HMD{% endblock %}
+{% block content %}
+{% include "gestion/entete_hmd.html" %}
+<div class="section-kicker">Hôpital Méthodiste de Dabou</div>
+<h2 class="page-title mb-4"><i class="bi bi-speedometer2 me-2 text-success"></i>Tableau de bord</h2>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-2"><div class="card stat-card stat-blue"><div class="card-body p-3 d-flex justify-content-between align-items-center">
+    <div><div class="stat-label">Patients</div><div class="stat-value">{{ nb_patients }}</div></div><i class="bi bi-people"></i>
+  </div></div></div>
+  <div class="col-6 col-lg-2"><div class="card stat-card stat-teal"><div class="card-body p-3 d-flex justify-content-between align-items-center">
+    <div><div class="stat-label">Consultations</div><div class="stat-value">{{ nb_consultations }}</div></div><i class="bi bi-clipboard2-pulse"></i>
+  </div></div></div>
+  <div class="col-6 col-lg-2"><div class="card stat-card stat-amber"><div class="card-body p-3 d-flex justify-content-between align-items-center">
+    <div><div class="stat-label">Consult. en attente</div><div class="stat-value">{{ nb_consultations_attente }}</div></div><i class="bi bi-hourglass-split"></i>
+  </div></div></div>
+  <div class="col-6 col-lg-2"><div class="card stat-card stat-purple"><div class="card-body p-3 d-flex justify-content-between align-items-center">
+    <div><div class="stat-label">Demandes examens</div><div class="stat-value">{{ nb_demandes }}</div></div><i class="bi bi-file-earmark-medical"></i>
+  </div></div></div>
+  <div class="col-6 col-lg-2"><div class="card stat-card stat-rose"><div class="card-body p-3 d-flex justify-content-between align-items-center">
+    <div><div class="stat-label">Examens en attente</div><div class="stat-value">{{ nb_demandes_attente }}</div></div><i class="bi bi-clock-history"></i>
+  </div></div></div>
+  <div class="col-6 col-lg-2"><div class="card stat-card stat-slate"><div class="card-body p-3 d-flex justify-content-between align-items-center">
+    <div><div class="stat-label">Services actifs</div><div class="stat-value">{{ nb_services }}</div></div><i class="bi bi-building"></i>
+  </div></div></div>
+</div>
+
+<div class="card mb-4"><div class="card-header"><i class="bi bi-lightning-charge me-2"></i>Actions rapides</div>
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-6 col-md-4 col-xl-2"><a class="btn-action" href="{% url 'patient_create' %}"><i class="bi bi-person-plus"></i><span>Nouveau patient</span><small>Code dossier auto</small></a></div>
+      <div class="col-6 col-md-4 col-xl-2"><a class="btn-action" href="{% url 'consultation_create' %}"><i class="bi bi-clipboard2-plus"></i><span>Consultation</span><small>Diagnostic & ordonnance</small></a></div>
+      <div class="col-6 col-md-4 col-xl-2"><a class="btn-action" href="{% url 'demande_examen_create' %}"><i class="bi bi-send-plus"></i><span>Demande d'examen</span><small>Code unique patient</small></a></div>
+      <div class="col-6 col-md-4 col-xl-2"><a class="btn-action" href="{% url 'resultat_retrait' %}"><i class="bi bi-qr-code-scan"></i><span>Retrait résultat</span><small>Accueil par code</small></a></div>
+      <div class="col-6 col-md-4 col-xl-2"><a class="btn-action" href="{% url 'donnee_statistique_create' %}"><i class="bi bi-input-cursor-text"></i><span>Saisie statistique</span><small>Rubriques par service</small></a></div>
+      <div class="col-6 col-md-4 col-xl-2"><a class="btn-action" href="{% url 'bilan_statistique' %}"><i class="bi bi-graph-up-arrow"></i><span>Bilan & TV</span><small>N vs N-1 + export</small></a></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-clock me-2"></i>Dernières consultations</span>
+        <a class="btn btn-sm btn-primary" href="{% url 'consultation_create' %}"><i class="bi bi-plus me-1"></i>Nouvelle</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm table-striped mb-0">
+          <thead><tr><th>Date</th><th>Patient</th><th>Service</th><th>Statut</th></tr></thead>
+          <tbody>
+          {% for c in dernieres_consultations %}
+            <tr>
+              <td><a href="{% url 'consultation_detail' c.pk %}">{{ c.date_consultation|date:"d/m/Y H:i" }}</a></td>
+              <td>{{ c.patient.identifiant_interne }}</td>
+              <td><span class="badge text-bg-light border">{{ c.service.code }}</span></td>
+              <td><span class="badge text-bg-secondary">{{ c.get_statut_display }}</span></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-muted">Aucune consultation.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-file-earmark-medical me-2"></i>Dernières demandes d'examens</span>
+        <a class="btn btn-sm btn-primary" href="{% url 'demande_examen_create' %}"><i class="bi bi-plus me-1"></i>Nouvelle</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm table-striped mb-0">
+          <thead><tr><th>Code</th><th>Patient</th><th>Demandeur → Exécutant</th><th>Statut</th></tr></thead>
+          <tbody>
+          {% for d in dernieres_demandes %}
+            <tr>
+              <td><a href="{% url 'demande_examen_detail' d.pk %}">{{ d.code_unique }}</a></td>
+              <td>{{ d.patient.identifiant_interne }}</td>
+              <td>{{ d.service_demandeur.code }} → {{ d.service_executant.code }}</td>
+              <td><span class="badge text-bg-secondary">{{ d.get_statut_display }}</span></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-muted">Aucune demande.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% now "Y" as annee_courante %}
+<div class="mt-4 d-flex flex-wrap gap-2">
+  <a class="btn btn-outline-primary" href="{% url 'sig_tableaux' %}"><i class="bi bi-grid-3x3-gap me-1"></i>Plan SIG-DIIS</a>
+  <a class="btn btn-outline-secondary" href="{% url 'export_bilan_csv' %}?annee={{ annee_courante }}"><i class="bi bi-download me-1"></i>Exporter le bilan annuel (CSV)</a>
+</div>
+{% endblock %}

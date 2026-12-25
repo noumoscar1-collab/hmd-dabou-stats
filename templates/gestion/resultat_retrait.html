@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Retrait de résultat - HMD{% endblock %}
+{% block content %}
+<div class="section-kicker">Coin accueil</div>
+<h2 class="page-title mb-3"><i class="bi bi-qr-code-scan me-2 text-success"></i>Retrait du résultat d'examen</h2>
+<p class="text-muted">Le patient présente le code unique remis lors de la demande. Saisissez-le pour consulter et remettre le résultat PDF.</p>
+
+<div class="card mb-4"><div class="card-body">
+<form class="row g-2 align-items-center" method="get">
+  <div class="col-md-6">
+    <input class="form-control" name="code" value="{{ code }}" placeholder="Ex. EXM-2026-A1B2C3D4" required autofocus>
+  </div>
+  <div class="col-auto"><button class="btn btn-primary" type="submit"><i class="bi bi-search me-1"></i>Rechercher</button></div>
+  <div class="col-auto"><a class="btn btn-outline-secondary" href="{% url 'demande_examen_list' %}"><i class="bi bi-list-ul me-1"></i>Liste des demandes</a></div>
+</form>
+</div></div>
+
+{% if code and not demande %}
+  <div class="alert alert-warning">Aucune demande accessible pour le code <strong>{{ code }}</strong>.</div>
+{% endif %}
+
+{% if demande %}
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="card"><div class="card-header">Demande</div>
+      <div class="card-body">
+        <p><strong>Code unique :</strong> <span class="badge text-bg-dark p-2">{{ demande.code_unique }}</span></p>
+        <p><strong>Patient :</strong> <a href="{% url 'patient_detail' demande.patient.pk %}">{{ demande.patient.identifiant_interne }}</a> {{ demande.patient.nom_complet }}</p>
+        <p><strong>Examen :</strong> {{ demande.nature_examen }}</p>
+        <p><strong>Service demandeur :</strong> {{ demande.service_demandeur.nom }}</p>
+        <p><strong>Service exécutant :</strong> {{ demande.service_executant.nom }}</p>
+        <p><strong>Statut :</strong> <span class="badge text-bg-secondary">{{ demande.get_statut_display }}</span></p>
+        <a class="btn btn-outline-primary btn-sm" href="{% url 'demande_examen_detail' demande.pk %}">Voir la demande</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="card"><div class="card-header">Résultat PDF à remettre</div>
+      <div class="card-body">
+        {% if resultats %}
+          <ul class="list-group mb-3">
+          {% for r in resultats %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <span>{{ r.date_transmission|date:"d/m/Y H:i" }} — {{ r.transmis_par|default:"service exécutant" }}{% if r.commentaire %} ({{ r.commentaire }}){% endif %}</span>
+              <a class="btn btn-success btn-sm" href="{% url 'resultat_pdf_download' r.pk %}"><i class="bi bi-filetype-pdf me-1"></i>Télécharger le PDF</a>
+            </li>
+          {% endfor %}
+          </ul>
+          {% if demande.statut != "cloturee" %}
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="code" value="{{ demande.code_unique }}">
+            <input type="hidden" name="action" value="cloturer">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-check-circle me-1"></i>Confirmer la remise au patient / clôturer</button>
+          </form>
+          {% else %}
+          <div class="alert alert-success mb-0">Résultat déjà remis au patient (demande clôturée).</div>
+          {% endif %}
+        {% else %}
+          <div class="alert alert-info mb-0">Le résultat n'est pas encore disponible. Le service exécutant doit déposer le PDF.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

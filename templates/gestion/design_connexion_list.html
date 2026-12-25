@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Designs de connexion - HMD{% endblock %}
+{% block content %}
+<div class="section-kicker">Administration</div>
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <div>
+    <h2 class="page-title mb-1"><i class="bi bi-palette2 me-2 text-success"></i>Designs de la page de connexion</h2>
+    <p class="text-muted mb-0">Un seul design peut être actif à la fois. L'activation désactive automatiquement les autres.</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'design_connexion_create' %}"><i class="bi bi-plus-circle me-1"></i>Nouveau design</a>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Nom</th><th>Mode visuel</th><th>Aperçu couleurs</th><th>Vidéo</th><th>Statut</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+      {% for d in designs %}
+        <tr class="{% if d.actif %}table-success{% endif %}">
+          <td class="fw-semibold">{{ d.nom }}</td>
+          <td><span class="badge text-bg-light border">{{ d.get_mode_visuel_display }}</span></td>
+          <td>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <span title="Fond page" style="width:22px;height:22px;border-radius:6px;background:{{ d.couleur_fond_page }};border:1px solid #ccd;"></span>
+              <span title="Carte" style="width:22px;height:22px;border-radius:6px;background:{{ d.couleur_carte_formulaire }};border:1px solid #ccd;"></span>
+              <span title="Entête" style="width:22px;height:22px;border-radius:6px;background:{{ d.couleur_entete }};border:1px solid #ccd;"></span>
+              <span title="Principale" style="width:22px;height:22px;border-radius:6px;background:{{ d.couleur_principale }};border:1px solid #ccd;"></span>
+              <small class="text-muted">{{ d.couleur_principale }}</small>
+            </div>
+          </td>
+          <td>
+            {% if d.video_fond %}<span class="text-success small d-block"><i class="bi bi-camera-video me-1"></i>Vidéo</span>{% endif %}
+            {% if d.image_gauche %}<span class="text-primary small d-block"><i class="bi bi-image me-1"></i>Image gauche</span>{% endif %}
+            {% if d.image_fond_page %}<span class="text-info small d-block"><i class="bi bi-card-image me-1"></i>Fond page</span>{% endif %}
+            {% if not d.video_fond and not d.image_gauche and not d.image_fond_page %}<span class="text-muted small">—</span>{% endif %}
+          </td>
+          <td>{% if d.actif %}<span class="badge text-bg-success">Actif</span>{% else %}<span class="badge text-bg-secondary">Inactif</span>{% endif %}</td>
+          <td class="text-end text-nowrap">
+            {% if not d.actif %}
+            <form method="post" action="{% url 'design_connexion_activer' d.pk %}" class="d-inline">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-success" type="submit"><i class="bi bi-check2-circle me-1"></i>Activer</button>
+            </form>
+            {% endif %}
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'design_connexion_update' d.pk %}"><i class="bi bi-pencil"></i> Modifier</a>
+            <a class="btn btn-sm btn-outline-danger" href="{% url 'design_connexion_delete' d.pk %}"><i class="bi bi-trash"></i></a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="text-muted p-4">Aucun design configuré. <a href="{% url 'design_connexion_create' %}">Créer le premier design</a> (sinon le design par défaut HMD est utilisé).</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="alert alert-light border mt-3 small">
+  <i class="bi bi-info-circle me-1"></i><strong>Repli par défaut :</strong> si aucun design n'est actif, la page de connexion utilise le thème HMD (moniteur ECG, couleurs #0a4d68 / #0b7a75 / #ffffff).
+</div>
+{% endblock %}

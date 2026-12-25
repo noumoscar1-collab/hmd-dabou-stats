@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Apparence & animations - HMD{% endblock %}
+{% block content %}
+<div class="section-kicker">Administration</div>
+<div class="flex items-center justify-between mb-4 gap-3 flex-wrap">
+  <div>
+    <h2 class="page-title mb-1"><i class="bi bi-palette me-2 text-success"></i>Apparence & animations</h2>
+    <p class="text-muted mb-0">Téléversez les images clés, choisissez l'animation de connexion globale et ajustez l'animation par service.</p>
+  </div>
+  <span class="badge text-bg-light border px-3 py-2"><i class="bi bi-shield-lock me-1"></i>Réservé aux administrateurs autorisés</span>
+</div>
+
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+  <div class="xl:col-span-1">
+    <div class="card shadow-sm"><div class="card-header"><i class="bi bi-magic me-2"></i>Animation par défaut (globale)</div>
+      <div class="card-body">
+        <form method="post" class="space-y-3">
+          {% csrf_token %}
+          <div>
+            <label class="form-label fw-semibold" for="{{ form.animation_defaut.id_for_label }}">{{ form.animation_defaut.label }}</label>
+            {{ form.animation_defaut }}
+            <div class="form-text">Utilisée quand un service est sur « Hériter du défaut global ».</div>
+          </div>
+          <div>
+            <label class="form-label fw-semibold" for="{{ form.delai_overlay_ms.id_for_label }}">{{ form.delai_overlay_ms.label }}</label>
+            {{ form.delai_overlay_ms }}
+            <div class="form-text">{{ form.delai_overlay_ms.help_text }}</div>
+          </div>
+          <button class="btn btn-primary w-100" type="submit"><i class="bi bi-check2-circle me-1"></i>Enregistrer l'animation globale</button>
+        </form>
+        <hr>
+        <div class="small text-muted">
+          <div class="fw-semibold mb-1">Animations disponibles</div>
+          <ul class="mb-0 ps-3">
+            <li><strong>Aucune</strong> : entrée immédiate.</li>
+            <li><strong>Fondu discret</strong> : overlay léger qui disparaît.</li>
+            <li><strong>Spinner médical</strong> : croix/anneau médical.</li>
+            <li><strong>Barre de progression</strong> : chargement visuel.</li>
+            <li><strong>Pulse logo</strong> : pulsation du logo HMD.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mt-4"><div class="card-header"><i class="bi bi-building me-2"></i>Animation par service</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead><tr><th>Service</th><th>Animation</th><th></th></tr></thead>
+            <tbody>
+              {% for s in services %}
+              <tr>
+                <td><span class="fw-semibold">{{ s.code }}</span><div class="small text-muted">{{ s.nom }}</div></td>
+                <td class="small">{{ s.get_animation_connexion_display }}</td>
+                <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'service_update' s.pk %}">Changer</a></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="xl:col-span-2">
+    <div class="card shadow-sm"><div class="card-header"><i class="bi bi-images me-2"></i>Images clés de l'application</div>
+      <div class="card-body">
+        <p class="small text-muted">Formats acceptés : JPG/PNG/WEBP. Taille max : 5 Mo. Dimensions : 64 à 6000 px. Si aucune image n'est téléversée, le fallback par défaut est affiché automatiquement.</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {% for cle, obj in images.items %}
+          <div class="border rounded-xl p-3 bg-white shadow-sm">
+            <div class="fw-semibold mb-2">{{ obj.get_cle_display }}</div>
+            <div class="mb-3 rounded-lg overflow-hidden border bg-slate-50" style="min-height:140px;">
+              <img src="{{ obj.url_affichage }}" alt="{{ obj.get_cle_display }}" style="width:100%;height:160px;object-fit:cover;display:block;">
+            </div>
+            <div class="mb-2">
+              {% if obj.est_personnalisee %}
+                <span class="badge text-bg-success">Image personnalisée</span>
+              {% else %}
+                <span class="badge text-bg-secondary">Image par défaut</span>
+              {% endif %}
+            </div>
+            <form method="post" action="{% url 'image_upload' cle %}" enctype="multipart/form-data" class="space-y-2">
+              {% csrf_token %}
+              <input class="form-control form-control-sm" type="file" name="fichier" accept="image/jpeg,image/png,image/webp" required>
+              <div class="flex gap-2">
+                <button class="btn btn-sm btn-primary" type="submit"><i class="bi bi-upload me-1"></i>Téléverser</button>
+              </div>
+            </form>
+            <form method="post" action="{% url 'image_reset' cle %}" class="mt-2" onsubmit="return confirm('Réinitialiser cette image vers la valeur par défaut ?');">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-outline-secondary w-100" type="submit"><i class="bi bi-arrow-counterclockwise me-1"></i>Réinitialiser</button>
+            </form>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mt-4"><div class="card-header"><i class="bi bi-key me-2"></i>Capacités granulaires (référence)</div>
+      <div class="card-body">
+        <p class="small text-muted mb-2">Ces capacités sont combinables avec un rôle principal depuis la page <a href="{% url 'utilisateur_list' %}">Comptes & rôles</a>.</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+          {% for c in capacites %}
+            <div class="border rounded-lg p-2 bg-white"><div class="fw-semibold small">{{ c.get_code_display }}</div><div class="text-muted" style="font-size:.8rem;">{{ c.description }}</div></div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

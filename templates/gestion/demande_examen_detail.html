@@ -1,0 +1,91 @@
+﻿{% extends "base.html" %}
+{% block title %}Demande {{ demande.code_unique }} - HMD{% endblock %}
+{% block content %}
+<div class="section-kicker">Circuit examens</div>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h2 class="page-title mb-0"><i class="bi bi-file-earmark-medical me-2 text-success"></i>Demande d'examen</h2>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'demande_examen_list' %}"><i class="bi bi-arrow-left me-1"></i>Liste</a>
+    <a class="btn btn-outline-primary" href="{% url 'resultat_retrait' %}?code={{ demande.code_unique }}"><i class="bi bi-qr-code-scan me-1"></i>Retrait résultat</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="card mb-3">
+      <div class="card-header">Informations de la demande</div>
+      <div class="card-body">
+        <p><strong>Code unique (à remettre au patient) :</strong><br><span class="code-unique badge text-bg-dark p-2">{{ demande.code_unique }}</span></p>
+        <p><strong>Patient :</strong> <a href="{% url 'patient_detail' demande.patient.pk %}">{{ demande.patient.identifiant_interne }}</a> {% if demande.patient.nom_complet %}({{ demande.patient.nom_complet }}){% elif demande.patient.nom_affichage %}({{ demande.patient.nom_affichage }}){% endif %}</p>
+        <p><strong>Consultation d'origine :</strong>
+          {% if demande.consultation %}<a href="{% url 'consultation_detail' demande.consultation.pk %}">#{{ demande.consultation.pk }}</a>{% else %}-{% endif %}
+        </p>
+        <p><strong>Service demandeur :</strong> {{ demande.service_demandeur.nom }}</p>
+        <p><strong>Service exécutant :</strong> {{ demande.service_executant.nom }}</p>
+        <p><strong>Nature de l'examen :</strong> {{ demande.nature_examen }}</p>
+        <p><strong>Renseignements :</strong> {{ demande.renseignements_cliniques|linebreaksbr|default:"-" }}</p>
+        <p><strong>Demandé par :</strong> {{ demande.demande_par|default:"-" }}</p>
+        <p><strong>Date :</strong> {{ demande.date_demande|date:"d/m/Y H:i" }}</p>
+        <p><strong>Statut :</strong>
+          {% if demande.statut == "resultat_disponible" %}<span class="badge text-bg-success">{{ demande.get_statut_display }}</span>
+          {% elif demande.statut == "en_attente" %}<span class="badge text-bg-warning">{{ demande.get_statut_display }}</span>
+          {% elif demande.statut == "annulee" %}<span class="badge text-bg-danger">{{ demande.get_statut_display }}</span>
+          {% else %}<span class="badge text-bg-secondary">{{ demande.get_statut_display }}</span>{% endif %}
+        </p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">Changer le statut</div>
+      <div class="card-body">
+        <form method="post" action="{% url 'demande_examen_statut' demande.pk %}" class="row g-2">
+          {% csrf_token %}
+          <div class="col-8">
+            <select name="statut" class="form-select">
+              {% for val,label in statuts %}
+                <option value="{{ val }}" {% if demande.statut == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-4"><button class="btn btn-outline-primary w-100" type="submit"><i class="bi bi-arrow-repeat me-1"></i>Mettre à jour</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-7">
+    <div class="card mb-3">
+      <div class="card-header">Déposer le résultat (PDF)</div>
+      <div class="card-body">
+        <p class="text-muted small">Le service exécutant dépose ici le résultat PDF (généré depuis son application usuelle). Le service demandeur pourra le consulter et le télécharger.</p>
+        <form method="post" action="{% url 'resultat_examen_deposer' demande.pk %}" enctype="multipart/form-data">
+          {% csrf_token %}
+          {{ resultat_form.as_p }}
+          <button class="btn btn-success" type="submit"><i class="bi bi-cloud-upload me-1"></i>Transmettre le résultat PDF</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">Résultats transmis</div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>Date</th><th>Fichier</th><th>Transmis par</th><th>Commentaire</th></tr></thead>
+          <tbody>
+          {% for r in resultats %}
+            <tr>
+              <td>{{ r.date_transmission|date:"d/m/Y H:i" }}</td>
+              <td><a class="btn btn-sm btn-outline-success" href="{% url 'resultat_pdf_download' r.pk %}"><i class="bi bi-filetype-pdf me-1"></i>Télécharger</a></td>
+              <td>{{ r.transmis_par|default:"-" }}</td>
+              <td>{{ r.commentaire|default:"-" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-muted">Aucun résultat déposé pour le moment.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+﻿{% extends "base.html" %}
+{% block title %}{{ titre }} - HMD{% endblock %}
+{% block content %}
+{% include "gestion/entete_hmd.html" %}
+<div class="section-kicker">Administration</div>
+<h2 class="page-title mb-4"><i class="bi bi-building-add me-2 text-success"></i>{{ titre }}</h2>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card"><div class="card-header"><i class="bi bi-building me-2"></i>Coordonnées du service</div><div class="card-body">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {{ form.as_p }}
+        <p class="small text-muted"><i class="bi bi-magic me-1"></i>L'animation choisie sera jouée lors de la connexion/transition d'entrée pour ce service (ou la valeur globale si « Hériter »).</p>
+        <button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle me-1"></i>Enregistrer</button>
+        <a class="btn btn-outline-secondary" href="{% url 'service_list' %}"><i class="bi bi-arrow-left me-1"></i>Annuler</a>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm"><div class="card-header bg-light"><i class="bi bi-info-circle me-2"></i>Aide</div>
+      <div class="card-body small text-muted">
+        <p class="mb-2"><strong>Code</strong> : identifiant court (ex. <code>CARDIO</code>, <code>LABO</code>). Il sert de repère dans les dossiers et le cloisonnement.</p>
+        <p class="mb-2"><strong>Animation</strong> : effet discret affiché sur la page de connexion et lors de l'entrée dans l'application.</p>
+        <p class="mb-0">Les 23 services du SIG-DIIS sont déjà préchargés ; vous pouvez en ajouter d'autres sans casser l'existant.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

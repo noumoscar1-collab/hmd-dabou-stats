@@ -1,0 +1,15 @@
+﻿{% extends "base.html" %}
+{% block title %}{{ titre }} - HMD{% endblock %}
+{% block content %}
+<div class="section-kicker">Circuit examens</div>
+<h2 class="page-title mb-4"><i class="bi bi-send-plus me-2 text-success"></i>{{ titre }}</h2>
+<div class="card"><div class="card-header"><i class="bi bi-file-earmark-medical me-2"></i>Demande & services</div><div class="card-body">
+  <p class="text-muted">Le code unique sera généré automatiquement après enregistrement. Remettez-le au patient pour le service exécutant.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn btn-primary" type="submit"><i class="bi bi-send me-1"></i>Créer la demande</button>
+  <a class="btn btn-outline-secondary" href="{% url 'demande_examen_list' %}"><i class="bi bi-arrow-left me-1"></i>Annuler</a>
+</form>
+</div></div>
+{% endblock %}
