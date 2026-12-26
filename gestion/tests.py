@@ -624,10 +624,11 @@ class SecuriteAdminTests(TestCase):
         self.assertEqual(rep.status_code, 302)
         self.assertEqual(rep.url, reverse("admin_secret_recap"))
         recap = self.client.get(reverse("admin_secret_recap"))
+        import html
         import re
         contenu = recap.content.decode("utf-8")
-        mdp = re.search(r'id="secret-mdp"[^>]*>([^<]+)<', contenu).group(1).strip()
-        code = re.search(r'id="secret-recup"[^>]*>([^<]+)<', contenu).group(1).strip()
+        mdp = html.unescape(re.search(r'id="secret-mdp"[^>]*>([^<]+)<', contenu).group(1).strip())
+        code = html.unescape(re.search(r'id="secret-recup"[^>]*>([^<]+)<', contenu).group(1).strip())
         cible.refresh_from_db()
         self.assertTrue(cible.check_password(mdp))
         sec = SecuriteAdmin.objects.get(user=cible)

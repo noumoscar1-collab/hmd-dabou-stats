@@ -7,14 +7,18 @@
 
 <div class="row justify-content-center">
   <div class="col-lg-8 col-xl-7">
-    <div class="card shadow-sm border-0">
-      <div class="card-header bg-success text-white py-3">
-        <h2 class="h5 mb-0"><i class="bi bi-shield-plus me-2"></i>Première installation — compte administrateur HMD</h2>
+    <div class="card shadow-sm border-0 overflow-hidden">
+      <div class="bg-amber-600 text-white px-6 py-4 rounded-t-2xl flex items-center gap-3">
+        <i class="bi bi-shield-plus text-white fs-4" aria-hidden="true"></i>
+        <h2 class="font-bold text-lg sm:text-xl tracking-wide mb-0">Première installation — compte administrateur HMD</h2>
       </div>
       <div class="card-body p-4">
-        <div class="alert alert-info small">
-          <i class="bi bi-info-circle me-1"></i>Cette page n'est accessible que s'il n'existe <strong>aucun administrateur</strong>.
-          Elle se verrouille automatiquement dès la création du premier compte. Aucun mot de passe n'est stocké dans les variables d'environnement.
+        <div role="alert" class="alert alert-warning shadow-sm mt-4 flex items-start gap-3">
+          <i class="bi bi-info-circle-fill text-amber-700 mt-0.5" aria-hidden="true"></i>
+          <div class="text-sm leading-relaxed">
+            Cette page n'est accessible que s'il n'existe <strong>aucun administrateur</strong>.
+            Elle se verrouille automatiquement dès la création du premier compte. Aucun mot de passe n'est stocké dans les variables d'environnement.
+          </div>
         </div>
 
         <form method="post" novalidate>
@@ -63,10 +67,13 @@
             </div>
           </div>
 
-          <div class="alert alert-warning small mt-3 mb-3">
-            <i class="bi bi-exclamation-triangle me-1"></i><strong>Important :</strong> votre question et votre réponse/code de récupération
-            ne seront affichés en clair <strong>qu'une seule fois</strong> à l'écran suivant. Conservez-les hors de l'application
-            (papier ou gestionnaire de mots de passe sécurisé) : seule une empreinte hachée est enregistrée en base.
+          <div role="alert" class="alert alert-warning shadow-sm mt-3 mb-3 flex items-start gap-3">
+            <i class="bi bi-exclamation-triangle-fill text-amber-700 mt-0.5" aria-hidden="true"></i>
+            <div class="text-sm leading-relaxed">
+              <strong>Important :</strong> votre question et votre réponse/code de récupération
+              ne seront affichés en clair <strong>qu'une seule fois</strong> à l'écran suivant. Conservez-les hors de l'application
+              (papier ou gestionnaire de mots de passe sécurisé) : seule une empreinte hachée est enregistrée en base.
+            </div>
           </div>
 
           <button class="btn btn-success px-4" type="submit"><i class="bi bi-check2-circle me-1"></i>Créer le premier administrateur</button>
