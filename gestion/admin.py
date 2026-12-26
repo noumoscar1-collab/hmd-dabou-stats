@@ -2,6 +2,7 @@
 from django.contrib import admin
 
 from .models import (
+    CarteKPI,
     Consultation,
     DemandeExamen,
     DesignConnexion,
@@ -40,6 +41,13 @@ class SecuriteAdminAdmin(admin.ModelAdmin):
     list_display = ("user", "question_secrete", "date_creation", "date_mise_a_jour", "derniere_utilisation")
     search_fields = ("user__username", "question_secrete")
     readonly_fields = ("reponse_hash", "code_secours_hash", "date_creation", "date_mise_a_jour", "derniere_utilisation")
+
+
+@admin.register(CarteKPI)
+class CarteKPIAdmin(admin.ModelAdmin):
+    list_display = ("service", "cle", "mode_affichage", "couleur_fond", "opacite_voile", "date_modification")
+    list_filter = ("service", "cle", "mode_affichage")
+    search_fields = ("service__code", "service__nom")
 
 
 @admin.register(Patient)

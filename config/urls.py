@@ -12,5 +12,6 @@ urlpatterns = [
     path("", include("gestion.urls")),
 ]
 
-if settings.DEBUG:
+# En R2/S3, MEDIA_URL est une URL absolue : ne pas monter de route locale.
+if settings.DEBUG and not getattr(settings, "STOCKAGE_R2_ACTIF", False):
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

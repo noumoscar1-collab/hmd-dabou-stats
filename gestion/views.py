@@ -7,13 +7,15 @@ from django.contrib.auth.hashers import make_password
 from django.core.exceptions import PermissionDenied
 from django.db import models, transaction
 from django.db.models import Q
-from django.http import FileResponse, HttpResponse
+from django.http import FileResponse, HttpResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from .forms import (
+    CarteKPIForm,
     CompteUtilisateurForm,
     ConfigurationApparenceForm,
+    CopieCarteKPIForm,
     ConsultationForm,
     DemandeExamenForm,
     DesignConnexionForm,
@@ -30,8 +32,10 @@ from .forms import (
     ResultatExamenForm,
     ServiceForm,
 )
+from .media_utils import dupliquer_fichier_image, supprimer_fichier_stocke
 from .models import (
     Capacite,
+    CarteKPI,
     ConfigurationApparence,
     Consultation,
     DemandeExamen,
@@ -219,16 +223,59 @@ def tableau_de_bord(request):
         else:
             demandes = demandes.none()
 
+    # Design des 6 blocs KPI : strictement isolé par service.
+    # Un compte mono-service ne peut consulter que le design de son propre service ;
+    # l'administrateur / multi-services peut choisir un service via ?service=<id>.
+    service_courant = _service_user(user)
+    multi = peut_acces_multi_services(user) or est_admin_like(user)
+    kpi_services = list(Service.objects.all().order_by("code")) if multi else ([service_courant] if service_courant else [])
+    service_kpi = service_courant
+    service_id = (request.GET.get("service") or "").strip()
+    if service_id.isdigit():
+        candidat = next((s for s in kpi_services if s.pk == int(service_id)), None)
+        if candidat:
+            service_kpi = candidat
+    elif service_kpi is None and kpi_services:
+        service_kpi = kpi_services[0]
+
+    cartes = {}
+    if service_kpi:
+        cartes = {c.cle: c for c in CarteKPI.objects.filter(service=service_kpi)}
+
+    nb_patients = _patients_visibles(user).count()
+    nb_consultations = consultations.count()
+    nb_consultations_attente = consultations.filter(statut=Consultation.Statut.EN_ATTENTE).count()
+    nb_demandes = demandes.count()
+    nb_demandes_attente = demandes.filter(statut=DemandeExamen.Statut.EN_ATTENTE).count()
+    nb_services = Service.objects.filter(actif=True).count()
+    blocs_kpi = [
+        {"cle": CarteKPI.Cle.PATIENTS, "libelle": "Patients", "valeur": nb_patients, "icone": "bi-people", "defaut": "stat-blue"},
+        {"cle": CarteKPI.Cle.CONSULTATIONS, "libelle": "Consultations", "valeur": nb_consultations, "icone": "bi-clipboard2-pulse", "defaut": "stat-teal"},
+        {"cle": CarteKPI.Cle.CONSULT_ATTENTE, "libelle": "Consult. en attente", "valeur": nb_consultations_attente, "icone": "bi-hourglass-split", "defaut": "stat-amber"},
+        {"cle": CarteKPI.Cle.DEMANDES_EXAMENS, "libelle": "Demandes examens", "valeur": nb_demandes, "icone": "bi-file-earmark-medical", "defaut": "stat-purple"},
+        {"cle": CarteKPI.Cle.EXAMENS_ATTENTE, "libelle": "Examens en attente", "valeur": nb_demandes_attente, "icone": "bi-clock-history", "defaut": "stat-rose"},
+        {"cle": CarteKPI.Cle.SERVICES_ACTIFS, "libelle": "Services actifs", "valeur": nb_services, "icone": "bi-building", "defaut": "stat-slate"},
+    ]
+    for bloc in blocs_kpi:
+        carte = cartes.get(bloc["cle"])
+        bloc["carte"] = carte
+        bloc["style"] = carte.style_inline if carte else ""
+        bloc["personnalise"] = bool(carte)
+
     ctx = {
-        "nb_patients": _patients_visibles(user).count(),
-        "nb_consultations": consultations.count(),
-        "nb_consultations_attente": consultations.filter(statut=Consultation.Statut.EN_ATTENTE).count(),
-        "nb_demandes": demandes.count(),
-        "nb_demandes_attente": demandes.filter(statut=DemandeExamen.Statut.EN_ATTENTE).count(),
+        "nb_patients": nb_patients,
+        "nb_consultations": nb_consultations,
+        "nb_consultations_attente": nb_consultations_attente,
+        "nb_demandes": nb_demandes,
+        "nb_demandes_attente": nb_demandes_attente,
         "nb_resultats": ResultatExamen.objects.count(),
-        "nb_services": Service.objects.filter(actif=True).count(),
+        "nb_services": nb_services,
         "dernieres_consultations": consultations.select_related("patient", "service", "agent")[:8],
         "dernieres_demandes": demandes.select_related("patient", "service_demandeur", "service_executant")[:8],
+        "blocs_kpi": blocs_kpi,
+        "service_kpi": service_kpi,
+        "kpi_services": kpi_services,
+        "peut_gerer_kpi": a_capacite(user, CapaciteCode.GERER_APPARENCE),
     }
     return render(request, "gestion/dashboard.html", ctx)
 
@@ -698,6 +745,221 @@ def image_reset(request, cle):
     else:
         messages.info(request, "Cet emplacement utilise déjà l'image par défaut.")
     return redirect("apparence_config")
+
+# -------------------- Designs des cartes KPI par service (administrateur) --------------------
+
+COULEURS_DEFAUT_KPI = {
+    CarteKPI.Cle.PATIENTS: "#2563eb",
+    CarteKPI.Cle.CONSULTATIONS: "#0b7a75",
+    CarteKPI.Cle.CONSULT_ATTENTE: "#d97706",
+    CarteKPI.Cle.DEMANDES_EXAMENS: "#6d28d9",
+    CarteKPI.Cle.EXAMENS_ATTENTE: "#be123c",
+    CarteKPI.Cle.SERVICES_ACTIFS: "#334155",
+}
+
+
+def _verifier_cle_kpi(cle):
+    """Refuse toute clé de bloc KPI inconnue (404)."""
+    if cle not in CarteKPI.Cle.values:
+        raise Http404("Bloc KPI inconnu.")
+    return cle
+
+
+@exiger_capacite(CapaciteCode.GERER_APPARENCE, message="Seul l'administrateur peut personnaliser les cartes KPI.")
+def carte_kpi_liste(request, service_id):
+    """Écran de personnalisation des 6 blocs KPI pour UN service ciblé."""
+    service = get_object_or_404(Service, pk=service_id)
+    cartes = {c.cle: c for c in CarteKPI.objects.filter(service=service)}
+    blocs = []
+    for cle, libelle in CarteKPI.Cle.choices:
+        carte = cartes.get(cle)
+        form = (
+            CarteKPIForm(instance=carte)
+            if carte
+            else CarteKPIForm(initial={
+                "mode_affichage": CarteKPI.ModeAffichage.COULEUR,
+                "couleur_fond": COULEURS_DEFAUT_KPI.get(cle, "#2563eb"),
+                "opacite_voile": 45,
+            })
+        )
+        blocs.append({
+            "cle": cle,
+            "libelle": libelle,
+            "carte": carte,
+            "form": form,
+            "style": carte.style_inline if carte else "",
+            "defaut": f"background: {COULEURS_DEFAUT_KPI.get(cle, '#2563eb')}; color: #fff;",
+        })
+    form_copie = CopieCarteKPIForm(initial={
+        "source_service": service,
+        "destination_service": service,
+    })
+    return render(request, "gestion/carte_kpi_liste.html", {
+        "service": service,
+        "services": Service.objects.all().order_by("code"),
+        "blocs": blocs,
+        "nb_personnalises": len(cartes),
+        "form_copie": form_copie,
+        "tous_les_blocs": CopieCarteKPIForm.TOUS_LES_BLOCS,
+    })
+
+
+@exiger_capacite(CapaciteCode.GERER_APPARENCE, message="Seul l'administrateur peut personnaliser les cartes KPI.")
+def carte_kpi_editer(request, service_id, cle):
+    """Crée/met à jour le design d'un bloc pour le service imposé par l'URL."""
+    if request.method != "POST":
+        return redirect("carte_kpi_liste", service_id=service_id)
+    _verifier_cle_kpi(cle)
+    service = get_object_or_404(Service, pk=service_id)
+    # Ne jamais créer de ligne en base si la soumission est invalide : on part
+    # d'une instance non enregistrée préremplie avec le style par défaut du bloc.
+    carte = CarteKPI.objects.filter(service=service, cle=cle).first()
+    instance = carte or CarteKPI(
+        service=service,
+        cle=cle,
+        mode_affichage=CarteKPI.ModeAffichage.COULEUR,
+        couleur_fond=COULEURS_DEFAUT_KPI.get(cle, "#2563eb"),
+        opacite_voile=45,
+    )
+    ancien_fichier = carte.image_fond.name if carte and carte.image_fond else ""
+
+    form = CarteKPIForm(request.POST, request.FILES, instance=instance)
+    if form.is_valid():
+        chosen = form.save(commit=False)
+        chosen.service = service  # service imposé côté serveur : jamais issu du POST
+        chosen.cle = cle
+        chosen.modifie_par = request.user
+        if form.cleaned_data.get("supprimer_image") and not request.FILES.get("image_fond"):
+            chosen.image_fond = None
+        chosen.save()
+        if ancien_fichier and ancien_fichier != chosen.image_fond.name:
+            supprimer_fichier_stocke(ancien_fichier)
+        _log(
+            request.user,
+            "maj_carte_kpi",
+            chosen,
+            f"{service.code} / {cle} : mode={chosen.mode_affichage}, fond={chosen.couleur_fond}, voile={chosen.opacite_voile}%",
+        )
+        messages.success(request, f"Bloc « {chosen.get_cle_display()} » mis à jour pour le service {service.code} — {service.nom}.")
+    else:
+        for erreurs in form.errors.values():
+            messages.error(request, " ".join(erreurs))
+    return redirect("carte_kpi_liste", service_id=service.pk)
+
+
+@exiger_capacite(CapaciteCode.GERER_APPARENCE, message="Seul l'administrateur peut réinitialiser les cartes KPI.")
+def carte_kpi_reinitialiser_bloc(request, service_id, cle):
+    """Réinitialise un bloc KPI d'un service (suppression du fichier et de la config)."""
+    if request.method != "POST":
+        return redirect("carte_kpi_liste", service_id=service_id)
+    _verifier_cle_kpi(cle)
+    service = get_object_or_404(Service, pk=service_id)
+    carte = CarteKPI.objects.filter(service=service, cle=cle).first()
+    if carte:
+        fichier = carte.image_fond.name if carte.image_fond else ""
+        carte.delete()
+        supprimer_fichier_stocke(fichier)
+        _log(request.user, "reset_carte_kpi", None, f"{service.code} / {cle} : retour au style par défaut")
+        messages.success(request, f"Bloc « {carte.get_cle_display()} » réinitialisé pour {service.code}.")
+    else:
+        messages.info(request, "Ce bloc utilise déjà le style par défaut.")
+    return redirect("carte_kpi_liste", service_id=service.pk)
+
+
+@exiger_capacite(CapaciteCode.GERER_APPARENCE, message="Seul l'administrateur peut réinitialiser les cartes KPI.")
+def carte_kpi_reinitialiser_service(request, service_id):
+    """Réinitialise d'un seul coup les 6 blocs KPI d'un service."""
+    if request.method != "POST":
+        return redirect("carte_kpi_liste", service_id=service_id)
+    service = get_object_or_404(Service, pk=service_id)
+    cartes = list(CarteKPI.objects.filter(service=service))
+    fichiers = [c.image_fond.name for c in cartes if c.image_fond and c.image_fond.name]
+    nb = len(cartes)
+    for carte in cartes:
+        carte.delete()
+    for fichier in fichiers:
+        supprimer_fichier_stocke(fichier)
+    if nb:
+        _log(request.user, "reset_cartes_kpi_service", None, f"{service.code} : {nb} bloc(s) réinitialisé(s)")
+        messages.success(request, f"Tous les blocs KPI de « {service.code} — {service.nom} » ont été réinitialisés.")
+    else:
+        messages.info(request, f"Le service {service.code} utilise déjà les styles par défaut.")
+    return redirect("carte_kpi_liste", service_id=service.pk)
+
+
+@exiger_capacite(CapaciteCode.GERER_APPARENCE, message="Seul l'administrateur peut copier les cartes KPI.")
+def carte_kpi_copier(request):
+    """Copie un bloc vers un autre bloc/service, ou duplique tout un service.
+
+    Chaque image copiée est lue via default_storage puis réécrite sous un chemin
+    UUID distinct : aucune liaison ni suppression croisée n'est possible.
+    """
+    if request.method != "POST":
+        return redirect("apparence_config")
+    form = CopieCarteKPIForm(request.POST)
+    if not form.is_valid():
+        for erreurs in form.errors.values():
+            messages.error(request, " ".join(erreurs))
+        src = form.cleaned_data.get("source_service") if hasattr(form, "cleaned_data") else None
+        return redirect("carte_kpi_liste", service_id=src.pk) if src else redirect("apparence_config")
+
+    src = form.cleaned_data["source_service"]
+    dst = form.cleaned_data["destination_service"]
+    src_cle = form.cleaned_data["source_cle"]
+    dst_cle = form.cleaned_data["destination_cle"]
+    paires = (
+        [(cle, cle) for cle in CarteKPI.Cle.values]
+        if dst_cle == CopieCarteKPIForm.TOUS_LES_BLOCS
+        else [(src_cle, dst_cle)]
+    )
+
+    copies = 0
+    for cle_source, cle_dest in paires:
+        source = CarteKPI.objects.filter(service=src, cle=cle_source).first()
+        if not source:
+            # Duplication complète d'un service : un bloc non personnalisé dans la
+            # source ramène le bloc destination au style par défaut (retour propre).
+            if dst_cle == CopieCarteKPIForm.TOUS_LES_BLOCS:
+                existant = CarteKPI.objects.filter(service=dst, cle=cle_dest).first()
+                if existant:
+                    ancien = existant.image_fond.name if existant.image_fond else ""
+                    existant.delete()
+                    supprimer_fichier_stocke(ancien)
+                copies += 1
+            else:
+                messages.warning(request, f"Aucune personnalisation à copier pour {src.code} / {cle_source}.")
+            continue
+        destination = CarteKPI.objects.filter(service=dst, cle=cle_dest).first()
+        ancien_fichier = destination.image_fond.name if destination and destination.image_fond else ""
+        nouveau_fichier = ""
+        if source.image_fond and source.image_fond.name:
+            nouveau_fichier = dupliquer_fichier_image(source.image_fond)
+            if not nouveau_fichier:
+                messages.error(request, f"Image source introuvable pour {src.code} / {cle_source} : copie annulée.")
+                continue
+        if destination is None:
+            destination = CarteKPI(service=dst, cle=cle_dest)
+        destination.mode_affichage = source.mode_affichage
+        destination.couleur_fond = source.couleur_fond
+        destination.couleur_texte = source.couleur_texte
+        destination.opacite_voile = source.opacite_voile
+        destination.image_fond = nouveau_fichier or None
+        destination.modifie_par = request.user
+        destination.save()
+        if ancien_fichier and ancien_fichier != destination.image_fond.name:
+            supprimer_fichier_stocke(ancien_fichier)
+        _log(
+            request.user,
+            "copie_carte_kpi",
+            destination,
+            f"{src.code}/{cle_source} -> {dst.code}/{cle_dest} (image dupliquée : {bool(nouveau_fichier)})",
+        )
+        copies += 1
+
+    if copies:
+        messages.success(request, f"{copies} bloc(s) traité(s) de {src.code} vers {dst.code} (images indépendantes).")
+    return redirect("carte_kpi_liste", service_id=dst.pk)
+
 
 # -------------------- Designs de connexion (administrateur / ADMIN_IT) --------------------
 

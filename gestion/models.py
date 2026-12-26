@@ -1042,3 +1042,149 @@ class DesignConnexion(models.Model):
             couleur_principale="#0284c7",
             couleur_texte_formulaire="#0f172a",
         )
+
+
+def upload_image_kpi(instance, filename):
+    """Chemin unique par service/bloc/téléversement : kpi/<service>/<cle>/<uuid>.<ext>."""
+    ext = Path(filename or "").suffix.lower()
+    if ext not in {".jpg", ".jpeg", ".png", ".webp"}:
+        ext = ".png"
+    return f"kpi/{instance.service_id}/{instance.cle}/{uuid.uuid4().hex}{ext}"
+
+
+class CarteKPI(models.Model):
+    """Apparence personnalisée d'un bloc KPI du tableau de bord, isolée par service.
+
+    Unicité garantie par (service, cle) : modifier le design d'un service ne
+    peut jamais écraser celui d'un autre service. Chaque bloc fonctionne en mode
+    COULEUR, IMAGE ou MIXTE, avec un voile de contraste pour la lisibilité.
+    """
+
+    class Cle(models.TextChoices):
+        PATIENTS = "patients", "Patients"
+        CONSULTATIONS = "consultations", "Consultations"
+        CONSULT_ATTENTE = "consult_attente", "Consult. en attente"
+        DEMANDES_EXAMENS = "demandes_examens", "Demandes examens"
+        EXAMENS_ATTENTE = "examens_attente", "Examens en attente"
+        SERVICES_ACTIFS = "services_actifs", "Services actifs"
+
+    class ModeAffichage(models.TextChoices):
+        COULEUR = "couleur", "Couleur unie / dégradé"
+        IMAGE = "image", "Image + voile de contraste"
+        MIXTE = "mixte", "Image + teinte colorée"
+
+    service = models.ForeignKey(
+        Service,
+        on_delete=models.CASCADE,
+        related_name="cartes_kpi",
+        verbose_name="Service ciblé",
+    )
+    cle = models.CharField("Bloc KPI", max_length=30, choices=Cle.choices)
+    mode_affichage = models.CharField(
+        "Mode d'affichage",
+        max_length=10,
+        choices=ModeAffichage.choices,
+        default=ModeAffichage.COULEUR,
+    )
+    couleur_fond = models.CharField("Couleur de fond", max_length=7, default="#2563eb")
+    couleur_texte = models.CharField(
+        "Couleur du texte (facultative)",
+        max_length=7,
+        blank=True,
+        help_text="Si vide, une couleur à contraste automatique est calculée.",
+    )
+    image_fond = models.ImageField(
+        "Image de fond",
+        upload_to=upload_image_kpi,
+        blank=True,
+        null=True,
+        help_text="JPG/PNG/WEBP, max 15 Mo. Utilisée en mode IMAGE ou MIXTE.",
+    )
+    opacite_voile = models.PositiveSmallIntegerField(
+        "Opacité du voile de contraste (%)",
+        default=45,
+        help_text="0 = transparent, 100 = voile opaque. Améliore la lisibilité du texte sur l'image.",
+    )
+    modifie_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="cartes_kpi_modifiees",
+        verbose_name="Modifié par",
+    )
+    date_modification = models.DateTimeField("Dernière modification", auto_now=True)
+
+    class Meta:
+        verbose_name = "Design de carte KPI"
+        verbose_name_plural = "Designs de cartes KPI"
+        constraints = [
+            models.UniqueConstraint(fields=["service", "cle"], name="uniq_carte_kpi_service_cle"),
+        ]
+        ordering = ["service__code", "cle"]
+
+    def __str__(self):
+        return f"{self.service.code} — {self.get_cle_display()} ({self.get_mode_affichage_display()})"
+
+    def save(self, *args, **kwargs):
+        # Bornage défensif du voile de contraste.
+        self.opacite_voile = max(0, min(100, int(self.opacite_voile or 0)))
+        super().save(*args, **kwargs)
+
+    @property
+    def couleur_texte_effective(self):
+        """Texte lisible : couleur choisie ou calcul par luminance du fond."""
+        if self.couleur_texte:
+            return self.couleur_texte
+        hexa = (self.couleur_fond or "#2563eb").lstrip("#")
+        if len(hexa) != 6:
+            return "#ffffff"
+        try:
+            r, g, b = (int(hexa[i:i + 2], 16) for i in (0, 2, 4))
+        except ValueError:
+            return "#ffffff"
+        luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255
+        return "#0f172a" if luminance > 0.65 else "#ffffff"
+
+    @staticmethod
+    def _rgba(couleur_hex, alpha):
+        """Convertit une couleur #RRGGBB en rgba(...) pour un calque de teinte."""
+        hexa = (couleur_hex or "#2563eb").lstrip("#")
+        if len(hexa) != 6:
+            return f"rgba(37, 99, 235, {alpha})"
+        try:
+            r, g, b = (int(hexa[i:i + 2], 16) for i in (0, 2, 4))
+        except ValueError:
+            return f"rgba(37, 99, 235, {alpha})"
+        return f"rgba({r}, {g}, {b}, {alpha})"
+
+    @property
+    def style_inline(self):
+        """Style CSS de la carte (overlay de contraste + couleur ou image)."""
+        fond = self.couleur_fond or "#2563eb"
+        texte = self.couleur_texte_effective
+        voile = (int(self.opacite_voile or 0)) / 100.0
+        image_active = bool(self.image_fond and self.image_fond.name) and self.mode_affichage in {
+            self.ModeAffichage.IMAGE,
+            self.ModeAffichage.MIXTE,
+        }
+        styles = [f"color: {texte}"]
+        if image_active:
+            url = self.image_fond.url
+            styles.append(f"background-color: {fond if self.mode_affichage == self.ModeAffichage.MIXTE else '#1e293b'}")
+            couches = [f"linear-gradient(rgba(15, 23, 42, {voile:.2f}), rgba(15, 23, 42, {voile:.2f}))"]
+            if self.mode_affichage == self.ModeAffichage.MIXTE:
+                # Teinte colorée + voile sombre : la couleur choisie reste visible sur l'image.
+                couches.append(f"linear-gradient({self._rgba(fond, 0.45)}, {self._rgba(fond, 0.45)})")
+            couches.append(f"url('{url}')")
+            styles.append("background-image: " + ", ".join(couches))
+            styles.append("background-size: cover")
+            styles.append("background-position: center")
+        else:
+            # Mode COULEUR (ou repli si aucune image en mode IMAGE/MIXTE).
+            styles.append(f"background: {fond}")
+            styles.append(
+                "background-image: linear-gradient(135deg, rgba(255, 255, 255, .10), rgba(0, 0, 0, .10))"
+            )
+        styles.append("text-shadow: 0 1px 3px rgba(0, 0, 0, .35)")
+        return "; ".join(styles)

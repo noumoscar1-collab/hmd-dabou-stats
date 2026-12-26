@@ -1,4 +1,5 @@
-﻿from pathlib import Path
+﻿import re
+from pathlib import Path
 
 from django import forms
 from django.contrib.auth import get_user_model
@@ -9,6 +10,7 @@ from django.utils import timezone
 
 from .models import (
     Capacite,
+    CarteKPI,
     ConfigurationApparence,
     Consultation,
     ImageApplication,
@@ -857,4 +859,126 @@ class ReinitialisationAdminForm(forms.Form):
             self.add_error("password2", "Saisissez deux fois le mot de passe, ou laissez les deux champs vides.")
         elif p1 and p2 and p1 != p2:
             self.add_error("password2", "Les mots de passe ne correspondent pas.")
+        return cleaned
+
+
+# -------------------- Design des cartes KPI par service --------------------
+
+class CarteKPIForm(forms.ModelForm):
+    """Personnalise un bloc KPI pour LE service imposé par l'URL.
+
+    Le service et la clé du bloc ne sont jamais éditables via le formulaire :
+    l'isolation entre services est contrôlée côté serveur.
+    """
+
+    EXTENSIONS_IMAGE = {".jpg", ".jpeg", ".png", ".webp"}
+    TAILLE_MAX_OCTETS = 15 * 1024 * 1024  # 15 Mo
+    HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
+
+    class Meta:
+        model = CarteKPI
+        fields = ["mode_affichage", "couleur_fond", "couleur_texte", "image_fond", "opacite_voile"]
+        widgets = {
+            "mode_affichage": forms.Select(attrs={"class": "form-select"}),
+            "couleur_fond": forms.TextInput(attrs={"type": "color", "class": "form-control form-control-color"}),
+            "couleur_texte": forms.TextInput(attrs={"type": "color", "class": "form-control form-control-color"}),
+            "image_fond": forms.ClearableFileInput(attrs={"accept": "image/jpeg,image/png,image/webp", "class": "form-control form-control-sm"}),
+            "opacite_voile": forms.NumberInput(attrs={"type": "range", "min": 0, "max": 100, "step": 5, "class": "form-range"}),
+        }
+
+    supprimer_image = forms.BooleanField(
+        label="Retirer l'image actuelle (revenir au mode couleur)",
+        required=False,
+    )
+
+    def clean_couleur_fond(self):
+        valeur = (self.cleaned_data.get("couleur_fond") or "").strip()
+        if not self.HEX_COLOR.match(valeur):
+            raise ValidationError("Saisissez une couleur hexadécimale valide (#RRGGBB).")
+        return valeur.lower()
+
+    def clean_couleur_texte(self):
+        valeur = (self.cleaned_data.get("couleur_texte") or "").strip()
+        if valeur and not self.HEX_COLOR.match(valeur):
+            raise ValidationError("Saisissez une couleur hexadécimale valide (#RRGGBB), ou laissez vide.")
+        return valeur.lower()
+
+    def clean_image_fond(self):
+        fichier = self.cleaned_data.get("image_fond")
+        if not fichier or not getattr(fichier, "name", ""):
+            return fichier
+        # Un fichier déjà stocké (instance existante) n'est pas revalidé.
+        if not hasattr(fichier, "content_type"):
+            return fichier
+        ext = Path(getattr(fichier, "name", "") or "").suffix.lower()
+        if ext not in self.EXTENSIONS_IMAGE:
+            raise ValidationError("Format image non autorisé : utilisez JPG, PNG ou WEBP.")
+        if getattr(fichier, "size", 0) > self.TAILLE_MAX_OCTETS:
+            raise ValidationError("L'image dépasse la taille maximale de 15 Mo.")
+        from PIL import Image
+
+        try:
+            fichier.seek(0)
+            with Image.open(fichier) as img:
+                img.verify()
+            fichier.seek(0)
+        except Exception:
+            raise ValidationError("Le fichier n'est pas une image valide ou est corrompu.")
+        return fichier
+
+    def clean_opacite_voile(self):
+        valeur = int(self.cleaned_data.get("opacite_voile") or 0)
+        if valeur < 0 or valeur > 100:
+            raise ValidationError("L'opacité du voile doit être comprise entre 0 et 100.")
+        return valeur
+
+    def clean(self):
+        cleaned = super().clean()
+        mode = cleaned.get("mode_affichage")
+        image_existante = bool(self.instance and self.instance.image_fond and self.instance.image_fond.name)
+        image = cleaned.get("image_fond")
+        retirer = cleaned.get("supprimer_image")
+        if retirer:
+            cleaned["image_fond"] = None if not image else image
+        if mode in {CarteKPI.ModeAffichage.IMAGE, CarteKPI.ModeAffichage.MIXTE}:
+            if not (image or (image_existante and not retirer)):
+                self.add_error(
+                    "image_fond",
+                    "Téléversez une image pour le mode IMAGE ou MIXTE (ou passez en mode COULEUR).",
+                )
+        return cleaned
+
+
+class CopieCarteKPIForm(forms.Form):
+    """Copie d'un bloc (ou de tout un service) vers un autre bloc/service.
+
+    Les images sont physiquement dupliquées sous un chemin UUID unique :
+    aucune référence ni liaison n'est partagée entre source et destination.
+    """
+
+    TOUS_LES_BLOCS = "__all__"
+
+    source_service = forms.ModelChoiceField(queryset=Service.objects.none(), label="Service source")
+    source_cle = forms.ChoiceField(choices=CarteKPI.Cle.choices, label="Bloc source")
+    destination_service = forms.ModelChoiceField(queryset=Service.objects.none(), label="Service destination")
+    destination_cle = forms.ChoiceField(
+        choices=[(TOUS_LES_BLOCS, "Tous les blocs du service destination")] + list(CarteKPI.Cle.choices),
+        label="Bloc destination",
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        services = Service.objects.all().order_by("code")
+        self.fields["source_service"].queryset = services
+        self.fields["destination_service"].queryset = services
+
+    def clean(self):
+        cleaned = super().clean()
+        src = cleaned.get("source_service")
+        dst = cleaned.get("destination_service")
+        src_cle = cleaned.get("source_cle")
+        dst_cle = cleaned.get("destination_cle")
+        if src and dst and src_cle == dst_cle:
+            if dst_cle == self.TOUS_LES_BLOCS or (src.pk == dst.pk):
+                self.add_error("destination_cle", "Choisissez une destination différente de la source.")
         return cleaned

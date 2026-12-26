@@ -51,6 +51,7 @@
             {% if hmd_perms.gerer_services %}<li><a class="dropdown-item" href="{% url 'service_list' %}"><i class="bi bi-building me-2"></i>Services de l'hôpital</a></li>{% endif %}
             {% if hmd_perms.gerer_comptes %}<li><a class="dropdown-item" href="{% url 'utilisateur_list' %}"><i class="bi bi-person-badge me-2"></i>Comptes & rôles</a></li>{% endif %}
             {% if hmd_perms.gerer_apparence %}<li><a class="dropdown-item" href="{% url 'apparence_config' %}"><i class="bi bi-palette me-2"></i>Apparence & animations</a></li>{% endif %}
+            {% if hmd_perms.gerer_apparence %}<li><a class="dropdown-item" href="{% url 'apparence_config' %}#cartes-kpi"><i class="bi bi-grid-1x2 me-2"></i>Cartes KPI par service</a></li>{% endif %}
             {% if peut_gerer_design_connexion %}<li><a class="dropdown-item" href="{% url 'design_connexion_list' %}"><i class="bi bi-display me-2"></i>Design connexion</a></li>{% endif %}
             {% if user.is_superuser or profil_utilisateur.role == "admin" %}<li><hr class="dropdown-divider"></li>
             <li><a class="dropdown-item" href="/admin/"><i class="bi bi-tools me-2"></i>Interface Django admin</a></li>{% endif %}

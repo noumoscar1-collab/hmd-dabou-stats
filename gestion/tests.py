@@ -1,13 +1,21 @@
+import io
+import os
+import subprocess
+import sys
+
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import check_password
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.files.storage import default_storage
 from django.core.management import call_command
+from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.urls import reverse
 
 from .forms import PatientForm
 from .models import (
+    CarteKPI,
     Consultation,
     DemandeExamen,
     HistoriqueOperation,
@@ -735,4 +743,316 @@ class SecuriteAdminTests(TestCase):
                         self.assertEqual(champ.remote_field.on_delete, db_models.SET_NULL, f"{modele.__name__}.{champ.name}")
                         self.assertTrue(champ.null, f"{modele.__name__}.{champ.name}")
         self.assertGreaterEqual(verifes, 10)
+
+
+class CartesKPIParServiceTests(TestCase):
+    """Isolation par service, modes couleur/image/mixte, copie sans liaison et R2."""
+
+    MDP = "MotDePasseHmd!2026"
+
+    @staticmethod
+    def _png(nom, couleur=(37, 99, 235)):
+        """Génère une vraie image PNG >= 64x64 pour passer la validation Pillow."""
+        from PIL import Image
+
+        buffer = io.BytesIO()
+        Image.new("RGB", (128, 128), couleur).save(buffer, format="PNG")
+        buffer.seek(0)
+        return SimpleUploadedFile(nom, buffer.read(), content_type="image/png")
+
+    def setUp(self):
+        self.admin = get_user_model().objects.create_superuser(
+            username="admin_kpi", email="admin_kpi@hmd.ci", password=self.MDP
+        )
+        ProfilUtilisateur.objects.create(user=self.admin, role=ProfilUtilisateur.Role.ADMIN)
+        self.service_a = Service.objects.create(code="CLI-A", nom="Clinique A")
+        self.service_b = Service.objects.create(code="LAB-B", nom="Laboratoire B")
+        self.agent = get_user_model().objects.create_user(username="agent_a", password=self.MDP)
+        ProfilUtilisateur.objects.create(
+            user=self.agent,
+            role=ProfilUtilisateur.Role.AGENT_ACCUEIL,
+            service=self.service_a,
+        )
+
+    def _editer(self, service, cle, data, fichier=None):
+        url = reverse("carte_kpi_editer", args=[service.pk, cle])
+        payload = {
+            "mode_affichage": CarteKPI.ModeAffichage.COULEUR,
+            "couleur_fond": "#2563eb",
+            "couleur_texte": "",
+            "opacite_voile": "45",
+        }
+        payload.update(data)
+        if fichier is not None:
+            payload["image_fond"] = fichier
+        self.client.force_login(self.admin)
+        return self.client.post(url, payload)
+
+    def test_unicite_service_cle_et_isolation_entre_services(self):
+        a = CarteKPI.objects.create(
+            service=self.service_a,
+            cle=CarteKPI.Cle.PATIENTS,
+            couleur_fond="#ff0000",
+        )
+        b = CarteKPI.objects.create(
+            service=self.service_b,
+            cle=CarteKPI.Cle.PATIENTS,
+            couleur_fond="#00ff00",
+        )
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                CarteKPI.objects.create(service=self.service_a, cle=CarteKPI.Cle.PATIENTS, couleur_fond="#123456")
+
+        self.client.force_login(self.admin)
+        rep_a = self.client.get(reverse("tableau_de_bord") + f"?service={self.service_a.pk}")
+        self.assertContains(rep_a, "#ff0000")
+        self.assertNotContains(rep_a, "#00ff00")
+        self.assertContains(rep_a, "CLI-A — Clinique A")
+
+        rep_b = self.client.get(reverse("tableau_de_bord") + f"?service={self.service_b.pk}")
+        self.assertContains(rep_b, "#00ff00")
+        self.assertNotContains(rep_b, "#ff0000")
+
+        # L'écran d'édition affiche clairement le service ciblé.
+        page = self.client.get(reverse("carte_kpi_liste", args=[self.service_a.pk]))
+        self.assertContains(page, "Service ciblé : <strong class=\"text-white\">CLI-A — Clinique A</strong>")
+        self.assertNotContains(page, "Service ciblé : <strong class=\"text-white\">LAB-B — Laboratoire B</strong>")
+
+    def test_compte_monoservice_ne_peut_pas_voir_un_autre_design(self):
+        CarteKPI.objects.create(service=self.service_a, cle=CarteKPI.Cle.PATIENTS, couleur_fond="#ff0000")
+        CarteKPI.objects.create(service=self.service_b, cle=CarteKPI.Cle.PATIENTS, couleur_fond="#00ff00")
+        self.client.force_login(self.agent)
+        rep = self.client.get(reverse("tableau_de_bord") + f"?service={self.service_b.pk}")
+        self.assertContains(rep, "#ff0000")
+        self.assertNotContains(rep, "#00ff00")
+
+    def test_modes_couleur_image_mixte_et_voile_de_contraste(self):
+        cle = CarteKPI.Cle.PATIENTS
+        # COULEUR sur fond clair -> texte automatique sombre (lisibilité).
+        rep = self._editer(self.service_a, cle, {"couleur_fond": "#ffffff"})
+        self.assertEqual(rep.status_code, 302)
+        carte = CarteKPI.objects.get(service=self.service_a, cle=cle)
+        self.assertIn("background: #ffffff", carte.style_inline)
+        self.assertIn("#0f172a", carte.style_inline)
+
+        # IMAGE sans fichier -> refus.
+        self._editer(self.service_a, cle, {"mode_affichage": CarteKPI.ModeAffichage.IMAGE})
+        carte.refresh_from_db()
+        self.assertEqual(carte.mode_affichage, CarteKPI.ModeAffichage.COULEUR)
+
+        # IMAGE avec fichier + voile de contraste.
+        self._editer(
+            self.service_a,
+            cle,
+            {"mode_affichage": CarteKPI.ModeAffichage.IMAGE, "opacite_voile": "70"},
+            fichier=self._png("kpi_a.png", (10, 20, 30)),
+        )
+        carte.refresh_from_db()
+        self.assertEqual(carte.mode_affichage, CarteKPI.ModeAffichage.IMAGE)
+        self.assertIn("rgba(15, 23, 42, 0.70)", carte.style_inline)
+        self.assertIn("background-size: cover", carte.style_inline)
+        self.assertIn("url('", carte.style_inline)
+        self.assertTrue(default_storage.exists(carte.image_fond.name))
+        chemin_a = carte.image_fond.name
+        self.assertTrue(chemin_a.startswith("kpi/"))
+
+        # MIXTE : conserve la teinte colorée en plus de l'image et du voile.
+        self._editer(
+            self.service_a,
+            cle,
+            {"mode_affichage": CarteKPI.ModeAffichage.MIXTE, "couleur_fond": "#123456", "opacite_voile": "55"},
+        )
+        carte.refresh_from_db()
+        self.assertEqual(carte.mode_affichage, CarteKPI.ModeAffichage.MIXTE)
+        self.assertIn("rgba(18, 52, 86, 0.45)", carte.style_inline)
+        self.assertIn("rgba(15, 23, 42, 0.55)", carte.style_inline)
+        # Un changement de mode conserve l'image existante.
+        self.assertEqual(carte.image_fond.name, chemin_a)
+        self.assertTrue(default_storage.exists(chemin_a))
+        # Le remplacement par une nouvelle image supprime bien l'ancien fichier.
+        self._editer(
+            self.service_a,
+            cle,
+            {"mode_affichage": CarteKPI.ModeAffichage.MIXTE},
+            fichier=self._png("remplacement.png", (200, 10, 10)),
+        )
+        carte.refresh_from_db()
+        self.assertNotEqual(carte.image_fond.name, chemin_a)
+        self.assertFalse(default_storage.exists(chemin_a))
+        self.assertTrue(default_storage.exists(carte.image_fond.name))
+
+    def test_soumission_invalide_ne_cree_pas_de_configuration(self):
+        # Mode IMAGE sans fichier : le formulaire refuse et aucun bloc n'est créé.
+        rep = self._editer(self.service_a, CarteKPI.Cle.SERVICES_ACTIFS, {
+            "mode_affichage": CarteKPI.ModeAffichage.IMAGE,
+            "couleur_fond": "#123456",
+        })
+        self.assertEqual(rep.status_code, 302)
+        self.assertEqual(CarteKPI.objects.filter(service=self.service_a).count(), 0)
+
+    def test_copie_image_physiquement_independante(self):
+        cle_src = CarteKPI.Cle.PATIENTS
+        cle_dst = CarteKPI.Cle.CONSULTATIONS
+        self._editer(
+            self.service_a,
+            cle_src,
+            {"mode_affichage": CarteKPI.ModeAffichage.IMAGE, "couleur_fond": "#224466", "opacite_voile": "60"},
+            fichier=self._png("source.png", (12, 34, 56)),
+        )
+        source = CarteKPI.objects.get(service=self.service_a, cle=cle_src)
+        chemin_source = source.image_fond.name
+        octets_source = default_storage.open(chemin_source, "rb").read()
+
+        # Copie bloc -> bloc (même service).
+        self.client.force_login(self.admin)
+        rep = self.client.post(reverse("carte_kpi_copier"), {
+            "source_service": self.service_a.pk,
+            "source_cle": cle_src,
+            "destination_service": self.service_a.pk,
+            "destination_cle": cle_dst,
+        })
+        self.assertEqual(rep.status_code, 302)
+        dest_bloc = CarteKPI.objects.get(service=self.service_a, cle=cle_dst)
+        self.assertNotEqual(dest_bloc.image_fond.name, chemin_source)
+        self.assertEqual(default_storage.open(dest_bloc.image_fond.name, "rb").read(), octets_source)
+        self.assertEqual(dest_bloc.opacite_voile, 60)
+        self.assertEqual(dest_bloc.mode_affichage, CarteKPI.ModeAffichage.IMAGE)
+
+        # Copie service -> service (autre service, même bloc).
+        self.client.post(reverse("carte_kpi_copier"), {
+            "source_service": self.service_a.pk,
+            "source_cle": cle_src,
+            "destination_service": self.service_b.pk,
+            "destination_cle": cle_src,
+        })
+        dest_service = CarteKPI.objects.get(service=self.service_b, cle=cle_src)
+        chemin_b = dest_service.image_fond.name
+        self.assertNotEqual(chemin_b, chemin_source)
+        self.assertNotEqual(chemin_b, dest_bloc.image_fond.name)
+        self.assertEqual(default_storage.open(chemin_b, "rb").read(), octets_source)
+
+        # Suppression de la copie : la source et l'autre copie restent intactes.
+        self.client.post(reverse("carte_kpi_reinitialiser_bloc", args=[self.service_b.pk, cle_src]))
+        self.assertFalse(default_storage.exists(chemin_b))
+        self.assertTrue(default_storage.exists(chemin_source))
+        self.assertTrue(default_storage.exists(dest_bloc.image_fond.name))
+
+        # Suppression de la source : la copie bloc -> bloc reste intacte.
+        self.client.post(reverse("carte_kpi_reinitialiser_bloc", args=[self.service_a.pk, cle_src]))
+        self.assertFalse(default_storage.exists(chemin_source))
+        self.assertTrue(default_storage.exists(dest_bloc.image_fond.name))
+        self.assertEqual(default_storage.open(dest_bloc.image_fond.name, "rb").read(), octets_source)
+
+    def test_copie_service_complet_vers_un_autre_service(self):
+        self._editer(
+            self.service_a,
+            CarteKPI.Cle.PATIENTS,
+            {"mode_affichage": CarteKPI.ModeAffichage.IMAGE},
+            fichier=self._png("complet.png", (99, 88, 77)),
+        )
+        from .forms import CopieCarteKPIForm
+
+        self.client.force_login(self.admin)
+        rep = self.client.post(reverse("carte_kpi_copier"), {
+            "source_service": self.service_a.pk,
+            "source_cle": CarteKPI.Cle.PATIENTS,
+            "destination_service": self.service_b.pk,
+            "destination_cle": CopieCarteKPIForm.TOUS_LES_BLOCS,
+        })
+        self.assertEqual(rep.status_code, 302)
+        # Duplication complète : seuls les blocs personnalisés dans la source sont copiés,
+        # les autres restent au style par défaut (alignement exact sur la source).
+        self.assertEqual(
+            list(CarteKPI.objects.filter(service=self.service_b).values_list("cle", flat=True)),
+            [CarteKPI.Cle.PATIENTS],
+        )
+        source = CarteKPI.objects.get(service=self.service_a, cle=CarteKPI.Cle.PATIENTS)
+        copie = CarteKPI.objects.get(service=self.service_b, cle=CarteKPI.Cle.PATIENTS)
+        self.assertNotEqual(source.image_fond.name, copie.image_fond.name)
+        self.assertEqual(default_storage.open(copie.image_fond.name, "rb").read(), default_storage.open(source.image_fond.name, "rb").read())
+
+    def test_reinitialisation_service_cible_uniquement(self):
+        self._editer(
+            self.service_a,
+            CarteKPI.Cle.PATIENTS,
+            {"mode_affichage": CarteKPI.ModeAffichage.IMAGE},
+            fichier=self._png("a.png"),
+        )
+        self._editer(
+            self.service_b,
+            CarteKPI.Cle.PATIENTS,
+            {"mode_affichage": CarteKPI.ModeAffichage.IMAGE},
+            fichier=self._png("b.png"),
+        )
+        fichier_b = CarteKPI.objects.get(service=self.service_b, cle=CarteKPI.Cle.PATIENTS).image_fond.name
+        self.client.force_login(self.admin)
+        rep = self.client.post(reverse("carte_kpi_reinitialiser_service", args=[self.service_a.pk]))
+        self.assertEqual(rep.status_code, 302)
+        self.assertEqual(CarteKPI.objects.filter(service=self.service_a).count(), 0)
+        self.assertEqual(CarteKPI.objects.filter(service=self.service_b).count(), 1)
+        self.assertTrue(default_storage.exists(fichier_b))
+
+    def test_securite_admin_et_fk_modifie_par_en_set_null(self):
+        from django.apps import apps
+        from django.conf import settings
+        from django.db import models as db_models
+
+        champ = CarteKPI._meta.get_field("modifie_par")
+        self.assertEqual(champ.remote_field.on_delete, db_models.SET_NULL)
+        self.assertTrue(champ.null)
+        # L'audit global couvre aussi le nouveau modèle.
+        for modele in apps.get_app_config("gestion").get_models():
+            for f in modele._meta.get_fields():
+                if isinstance(f, (db_models.ForeignKey, db_models.OneToOneField)) and f.remote_field.model._meta.label == settings.AUTH_USER_MODEL:
+                    if modele.__name__ not in {"ProfilUtilisateur", "SecuriteAdmin"}:
+                        self.assertEqual(f.remote_field.on_delete, db_models.SET_NULL, f"{modele.__name__}.{f.name}")
+
+        self._editer(self.service_a, CarteKPI.Cle.PATIENTS, {"couleur_fond": "#abcdef"})
+        carte = CarteKPI.objects.get(service=self.service_a, cle=CarteKPI.Cle.PATIENTS)
+        self.assertEqual(carte.modifie_par, self.admin)
+
+        # Un compte sans capacité GERER_APPARENCE ne peut ni lire ni écrire.
+        self.client.force_login(self.agent)
+        self.assertEqual(self.client.get(reverse("carte_kpi_liste", args=[self.service_a.pk])).status_code, 302)
+        self.assertEqual(
+            self.client.post(reverse("carte_kpi_editer", args=[self.service_a.pk, CarteKPI.Cle.PATIENTS]), {}).status_code,
+            302,
+        )
+        carte.refresh_from_db()
+        self.assertEqual(carte.couleur_fond, "#abcdef")
+
+        # Suppression de l'administrateur : données KPI conservées, FK SET_NULL.
+        autre_admin = get_user_model().objects.create_superuser(username="admin_relais", email="r@hmd.ci", password=self.MDP)
+        ProfilUtilisateur.objects.create(user=autre_admin, role=ProfilUtilisateur.Role.ADMIN)
+        self.client.force_login(autre_admin)
+        self.client.post(reverse("utilisateur_delete", args=[self.admin.pk]))
+        carte.refresh_from_db()
+        self.assertIsNone(carte.modifie_par)
+        self.assertEqual(carte.couleur_fond, "#abcdef")
+
+    def test_configuration_r2_activee_par_variables_env(self):
+        """Sans variables R2 -> FileSystemStorage ; avec USE_R2_STORAGE -> S3Boto3Storage."""
+        base = os.environ.copy()
+        base.pop("USE_R2_STORAGE", None)
+        code = (
+            "import os, django; os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings'); "
+            "django.setup(); from django.conf import settings; print(settings.STORAGES['default']['BACKEND'])"
+        )
+        local = subprocess.run([sys.executable, "-c", code], cwd=os.getcwd(), env=base, capture_output=True, text=True)
+        self.assertEqual(local.returncode, 0, local.stderr)
+        self.assertIn("FileSystemStorage", local.stdout)
+
+        r2_env = base.copy()
+        r2_env.update({
+            "USE_R2_STORAGE": "true",
+            "R2_BUCKET_NAME": "hmd-media",
+            "R2_ENDPOINT_URL": "https://account123.r2.cloudflarestorage.com",
+            "R2_ACCESS_KEY_ID": "cle-test",
+            "R2_SECRET_ACCESS_KEY": "secret-test",
+            "R2_CUSTOM_DOMAIN": "media.hmd-dabou.ci",
+        })
+        r2 = subprocess.run([sys.executable, "-c", code], cwd=os.getcwd(), env=r2_env, capture_output=True, text=True)
+        self.assertEqual(r2.returncode, 0, r2.stderr)
+        self.assertIn("storages.backends.s3boto3.S3Boto3Storage", r2.stdout)
+
 

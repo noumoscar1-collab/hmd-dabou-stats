@@ -5,25 +5,39 @@
 <div class="section-kicker">Hôpital Méthodiste de Dabou</div>
 <h2 class="page-title mb-4"><i class="bi bi-speedometer2 me-2 text-success"></i>Tableau de bord</h2>
 
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div class="d-flex align-items-center gap-2 flex-wrap">
+    {% if service_kpi %}
+      <span class="badge text-bg-light border"><i class="bi bi-palette me-1"></i>Design KPI : <strong>{{ service_kpi.code }} — {{ service_kpi.nom }}</strong></span>
+    {% endif %}
+    {% if kpi_services|length > 1 %}
+      <form method="get" class="d-flex align-items-center gap-2">
+        <label for="kpi-service" class="small text-muted mb-0">Service ciblé :</label>
+        <select id="kpi-service" name="service" class="form-select form-select-sm" style="width:auto;" onchange="this.form.submit()">
+          {% for s in kpi_services %}
+            <option value="{{ s.pk }}" {% if service_kpi and s.pk == service_kpi.pk %}selected{% endif %}>{{ s.code }} — {{ s.nom }}</option>
+          {% endfor %}
+        </select>
+        <noscript><button class="btn btn-sm btn-outline-primary" type="submit">Afficher</button></noscript>
+      </form>
+    {% endif %}
+  </div>
+  {% if peut_gerer_kpi and service_kpi %}
+    <a class="btn btn-sm btn-outline-primary" href="{% url 'carte_kpi_liste' service_kpi.pk %}"><i class="bi bi-palette2 me-1"></i>Personnaliser les cartes KPI de {{ service_kpi.code }}</a>
+  {% endif %}
+</div>
+
 <div class="row g-3 mb-4">
-  <div class="col-6 col-lg-2"><div class="card stat-card stat-blue"><div class="card-body p-3 d-flex justify-content-between align-items-center">
-    <div><div class="stat-label">Patients</div><div class="stat-value">{{ nb_patients }}</div></div><i class="bi bi-people"></i>
-  </div></div></div>
-  <div class="col-6 col-lg-2"><div class="card stat-card stat-teal"><div class="card-body p-3 d-flex justify-content-between align-items-center">
-    <div><div class="stat-label">Consultations</div><div class="stat-value">{{ nb_consultations }}</div></div><i class="bi bi-clipboard2-pulse"></i>
-  </div></div></div>
-  <div class="col-6 col-lg-2"><div class="card stat-card stat-amber"><div class="card-body p-3 d-flex justify-content-between align-items-center">
-    <div><div class="stat-label">Consult. en attente</div><div class="stat-value">{{ nb_consultations_attente }}</div></div><i class="bi bi-hourglass-split"></i>
-  </div></div></div>
-  <div class="col-6 col-lg-2"><div class="card stat-card stat-purple"><div class="card-body p-3 d-flex justify-content-between align-items-center">
-    <div><div class="stat-label">Demandes examens</div><div class="stat-value">{{ nb_demandes }}</div></div><i class="bi bi-file-earmark-medical"></i>
-  </div></div></div>
-  <div class="col-6 col-lg-2"><div class="card stat-card stat-rose"><div class="card-body p-3 d-flex justify-content-between align-items-center">
-    <div><div class="stat-label">Examens en attente</div><div class="stat-value">{{ nb_demandes_attente }}</div></div><i class="bi bi-clock-history"></i>
-  </div></div></div>
-  <div class="col-6 col-lg-2"><div class="card stat-card stat-slate"><div class="card-body p-3 d-flex justify-content-between align-items-center">
-    <div><div class="stat-label">Services actifs</div><div class="stat-value">{{ nb_services }}</div></div><i class="bi bi-building"></i>
-  </div></div></div>
+  {% for bloc in blocs_kpi %}
+  <div class="col-6 col-lg-2">
+    <div class="card stat-card {% if not bloc.personnalise %}{{ bloc.defaut }}{% endif %}" {% if bloc.style %}style="{{ bloc.style }}"{% endif %}>
+      <div class="card-body p-3 d-flex justify-content-between align-items-center">
+        <div><div class="stat-label">{{ bloc.libelle }}</div><div class="stat-value">{{ bloc.valeur }}</div></div>
+        <i class="bi {{ bloc.icone }}"></i>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
 </div>
 
 <div class="card mb-4"><div class="card-header"><i class="bi bi-lightning-charge me-2"></i>Actions rapides</div>

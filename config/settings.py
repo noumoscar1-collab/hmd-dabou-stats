@@ -109,6 +109,40 @@ STORAGES = {
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
+# Persistance des médias (images, PDF, vidéos) :
+# - par défaut en développement : stockage local (MEDIA_ROOT) ;
+# - en production : Cloudflare R2 / S3 via django-storages + boto3 dès que
+#   USE_R2_STORAGE=true et que les identifiants/bucket sont fournis.
+# R2 n'utilise pas les ACL S3 et requiert le region "auto" + adressage en chemin.
+USE_R2_STORAGE = os.environ.get('USE_R2_STORAGE', '').strip().lower() in ('1', 'true', 'yes')
+R2_BUCKET_NAME = os.environ.get('R2_BUCKET_NAME', '').strip()
+R2_ENDPOINT_URL = os.environ.get('R2_ENDPOINT_URL', '').strip()
+R2_ACCESS_KEY_ID = os.environ.get('R2_ACCESS_KEY_ID', '').strip()
+R2_SECRET_ACCESS_KEY = os.environ.get('R2_SECRET_ACCESS_KEY', '').strip()
+R2_CUSTOM_DOMAIN = os.environ.get('R2_CUSTOM_DOMAIN', '').strip()
+
+STOCKAGE_R2_ACTIF = bool(
+    USE_R2_STORAGE and R2_BUCKET_NAME and R2_ENDPOINT_URL and R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY
+)
+
+if STOCKAGE_R2_ACTIF:
+    STORAGES["default"] = {"BACKEND": "storages.backends.s3boto3.S3Boto3Storage"}
+    AWS_ACCESS_KEY_ID = R2_ACCESS_KEY_ID
+    AWS_SECRET_ACCESS_KEY = R2_SECRET_ACCESS_KEY
+    AWS_STORAGE_BUCKET_NAME = R2_BUCKET_NAME
+    AWS_S3_ENDPOINT_URL = R2_ENDPOINT_URL
+    AWS_S3_REGION_NAME = os.environ.get('R2_REGION_NAME', 'auto').strip() or 'auto'
+    AWS_S3_ADDRESSING_STYLE = 'path'
+    AWS_DEFAULT_ACL = None
+    AWS_QUERYSTRING_AUTH = False
+    AWS_S3_FILE_OVERWRITE = False
+    AWS_S3_OBJECT_PARAMETERS = {'CacheControl': 'max-age=86400'}
+    if R2_CUSTOM_DOMAIN:
+        AWS_S3_CUSTOM_DOMAIN = R2_CUSTOM_DOMAIN
+        MEDIA_URL = f'https://{R2_CUSTOM_DOMAIN}/'
+    else:
+        MEDIA_URL = f'{R2_ENDPOINT_URL.rstrip("/")}/{R2_BUCKET_NAME}/'
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 LOGIN_URL = 'connexion'

@@ -27,6 +27,13 @@ urlpatterns = [
     path("apparence/images/<str:cle>/televerser/", views.image_upload, name="image_upload"),
     path("apparence/images/<str:cle>/reinitialiser/", views.image_reset, name="image_reset"),
 
+    # Designs des cartes KPI du tableau de bord (isolés par service)
+    path("apparence/cartes-kpi/<int:service_id>/", views.carte_kpi_liste, name="carte_kpi_liste"),
+    path("apparence/cartes-kpi/<int:service_id>/<str:cle>/editer/", views.carte_kpi_editer, name="carte_kpi_editer"),
+    path("apparence/cartes-kpi/<int:service_id>/<str:cle>/reinitialiser/", views.carte_kpi_reinitialiser_bloc, name="carte_kpi_reinitialiser_bloc"),
+    path("apparence/cartes-kpi/<int:service_id>/reinitialiser-service/", views.carte_kpi_reinitialiser_service, name="carte_kpi_reinitialiser_service"),
+    path("apparence/cartes-kpi/copier/", views.carte_kpi_copier, name="carte_kpi_copier"),
+
     # Designs de connexion (réservé administrateur / ADMIN_IT)
     path("parametres/design-connexion/", views.design_connexion_list, name="design_connexion_list"),
     path("parametres/design-connexion/nouveau/", views.design_connexion_create, name="design_connexion_create"),

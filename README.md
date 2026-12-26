@@ -29,12 +29,33 @@ Puis ouvrir http://127.0.0.1:8000/premiere-installation/ pour créer le premier 
 - **Passation obligatoire** : la suppression ou la désactivation du dernier superutilisateur actif est bloquée tant qu'un successeur actif n'est pas nommé (et promu) ; l'auto-suppression sans successeur est interdite.
 - **Conservation des données** : toutes les FK de traçabilité métier vers `User` sont en `SET_NULL, null=True, blank=True` ; supprimer un compte ne supprime aucun dossier, service, statistique, résultat ou rapport.
 
+## Cartes KPI personnalisables par service
+- Les 6 blocs du tableau de bord (`patients`, `consultations`, `consult_attente`, `demandes_examens`, `examens_attente`, `services_actifs`) ont une configuration **unique par service** (`CarteKPI`, contrainte `(service, cle)`).
+- Chaque bloc accepte `mode_affichage` = `COULEUR` | `IMAGE` | `MIXTE`, `couleur_fond`, `couleur_texte` (optionnelle), `image_fond` et `opacite_voile` (voile de contraste pour la lisibilité).
+- L'écran « Cartes KPI par service » affiche un bandeau avec le **service ciblé** (code + nom) pour éviter d'écraser un autre service ; réinitialisation par bloc ou par service.
+- La copie d'un bloc vers un autre bloc ou d'un service vers un autre service **duplique physiquement l'image** via `default_storage` sous un chemin UUID unique : aucun partage de référence, aucune suppression croisée.
+- Le tableau de bord affiche le design du service de l'utilisateur ; les administrateurs et comptes multi-services peuvent basculer de service via `?service=<id>` ou le sélecteur intégré.
+
+## Médias persistants (Cloudflare R2 / S3)
+Par défaut en développement, les médias (images KPI, images clés, vidéos, PDF) sont écrits dans `MEDIA_ROOT` (`./media`, éphémère sur Render Free). Pour une persistance sur **Cloudflare R2** (ou tout S3 compatible) :
+
+1. Installer les dépendances : `django-storages[s3]` et `boto3` (déjà dans `requirements.txt`).
+2. Définir les variables d'environnement :
+   - `USE_R2_STORAGE=true`
+   - `R2_BUCKET_NAME` : nom du bucket R2
+   - `R2_ENDPOINT_URL` : `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`
+   - `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` : clés API R2 (accès lecture/écriture sur le bucket)
+   - `R2_CUSTOM_DOMAIN` : domaine public R2 (recommandé ; sinon l'URL est construite depuis l'endpoint et le bucket)
+   - `R2_REGION_NAME=auto` (par défaut)
+3. `STORAGES["default"]` bascule automatiquement sur `storages.backends.s3boto3.S3Boto3Storage` (ACL désactivés, adressage en chemin, `signature_query_auth=False`, `file_overwrite=False`) ; `staticfiles` reste servi par WhiteNoise.
+
 ## Variables d'environnement (production)
 - `SECRET_KEY` : clé secrète Django (obligatoire en production)
 - `DEBUG` : `False` en production
 - `ALLOWED_HOSTS` : domaines autorisés, séparés par des virgules (ex: `monapp.onrender.com`)
 - `CSRF_TRUSTED_ORIGINS` : origines HTTPS, séparées par des virgules (ex: `https://monapp.onrender.com`)
 - `DATABASE_URL` : URL PostgreSQL (ex: `postgresql://user:pass@host:5432/dbname`) ; SQLite local si absente
+- `USE_R2_STORAGE`, `R2_BUCKET_NAME`, `R2_ENDPOINT_URL`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_CUSTOM_DOMAIN` : stockage média persistant (voir ci-dessus)
 
 ## Déploiement (pour partager un lien)
 GitHub ne fournit qu'un lien vers le code source. Pour partager un **lien utilisable** sur WhatsApp, déployez l'application (ex. Render) :
