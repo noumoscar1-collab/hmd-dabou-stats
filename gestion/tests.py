@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.contrib.auth.hashers import check_password
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
@@ -9,9 +10,11 @@ from .forms import PatientForm
 from .models import (
     Consultation,
     DemandeExamen,
+    HistoriqueOperation,
     Patient,
     ProfilUtilisateur,
     ResultatExamen,
+    SecuriteAdmin,
     Service,
     TableauSIG,
     generer_numero_dossier,
@@ -491,4 +494,244 @@ class DesignConnexionTests(TestCase):
         self.assertNotIn("ecg-face", contenu)
         self.assertNotIn("SURVEILLANCE ACTIVE", contenu)
         self.assertNotIn("Les pupilles suivent", contenu)
+
+
+class SecuriteAdminTests(TestCase):
+    """Première installation, récupération autonome, réinitialisation par pair et passation."""
+
+    MDP = "MotDePasseHmd!2026"
+
+    def _installer_premier_admin(self, question="Quel est votre code HMD ?", reponse="Ma reponse HMD", username="admin_hmd"):
+        rep = self.client.post(reverse("premiere_installation"), {
+            "username": username,
+            "email": f"{username}@hmd-dabou.ci",
+            "password": self.MDP,
+            "password_confirm": self.MDP,
+            "question_secrete": question,
+            "reponse_secours": reponse,
+        })
+        self.assertEqual(rep.status_code, 302)
+        self.assertEqual(rep.url, reverse("admin_secret_recap"))
+        return get_user_model().objects.get(username=username)
+
+    def test_premiere_installation_unique_et_hashage(self):
+        # Aucun superuser : lien de première installation visible sur /connexion/.
+        login = self.client.get(reverse("connexion"))
+        self.assertContains(login, reverse("premiere_installation"))
+        self.assertNotContains(login, reverse("mot_de_passe_oublie"))
+        self.assertEqual(self.client.get(reverse("premiere_installation")).status_code, 200)
+
+        user = self._installer_premier_admin()
+        self.assertTrue(user.is_superuser)
+        self.assertTrue(user.check_password(self.MDP))
+        self.assertEqual(user.profil.role, ProfilUtilisateur.Role.ADMIN)
+
+        sec = SecuriteAdmin.objects.get(user=user)
+        self.assertNotEqual(sec.reponse_hash, "Ma reponse HMD")
+        self.assertTrue(sec.verifier("  ma REPONSE hmd "))
+        self.assertFalse(sec.verifier("mauvaise reponse"))
+
+        # Récapitulatif affiché une seule fois.
+        recap = self.client.get(reverse("admin_secret_recap"))
+        self.assertContains(recap, "Ma reponse HMD")
+        recap2 = self.client.get(reverse("admin_secret_recap"))
+        self.assertEqual(recap2.status_code, 302)
+        self.assertNotContains(self.client.get(reverse("admin_secret_recap"), follow=True), "Ma reponse HMD")
+
+        # Verrouillage définitif.
+        self.assertEqual(self.client.get(reverse("premiere_installation")).status_code, 302)
+        login2 = self.client.get(reverse("connexion"))
+        self.assertNotContains(login2, reverse("premiere_installation"))
+        self.assertContains(login2, reverse("mot_de_passe_oublie"))
+
+    def test_code_secours_genere_si_reponse_vide(self):
+        rep = self.client.post(reverse("premiere_installation"), {
+            "username": "admin_code",
+            "email": "admin_code@hmd-dabou.ci",
+            "password": self.MDP,
+            "password_confirm": self.MDP,
+            "question_secrete": "Quelle est ma ville ?",
+            "reponse_secours": "",
+        })
+        self.assertEqual(rep.status_code, 302)
+        recap = self.client.get(reverse("admin_secret_recap"))
+        contenu = recap.content.decode("utf-8")
+        import re
+        codes = re.findall(r"HMD-[A-Z2-9]{4}-[A-Z2-9]{4}", contenu)
+        self.assertEqual(len(codes), 1)
+        sec = SecuriteAdmin.objects.get(user__username="admin_code")
+        self.assertTrue(sec.verifier(codes[0]))
+        self.assertTrue(check_password(codes[0].strip().lower(), sec.code_secours_hash))
+
+    def test_recuperation_autonome_rotation_anti_rejeu(self):
+        user = self._installer_premier_admin(reponse="Reponse Initiale HMD")
+        self.client.get(reverse("admin_secret_recap"))  # consomme le récapitulatif initial
+
+        self.assertEqual(self.client.get(reverse("mot_de_passe_oublie")).status_code, 200)
+        etape1 = self.client.post(reverse("mot_de_passe_oublie"), {
+            "etape": "1", "username": user.username,
+        })
+        self.assertContains(etape1, "Quel est votre code HMD ?")
+        self.assertNotContains(etape1, "Reponse Initiale HMD")
+
+        # Mauvaise réponse : aucun changement.
+        mauvais = self.client.post(reverse("mot_de_passe_oublie"), {
+            "etape": "2", "username": user.username, "reponse": "FAUX",
+            "password1": "NouveauMotDePasse!2026", "password2": "NouveauMotDePasse!2026",
+        })
+        self.assertEqual(mauvais.status_code, 200)
+        user.refresh_from_db()
+        self.assertTrue(user.check_password(self.MDP))
+
+        # Bonne réponse (normalisée) : mot de passe changé + hash tourné.
+        bon = self.client.post(reverse("mot_de_passe_oublie"), {
+            "etape": "2", "username": user.username, "reponse": "  reponse INITIALE hmd ",
+            "password1": "NouveauMotDePasse!2026", "password2": "NouveauMotDePasse!2026",
+        })
+        self.assertEqual(bon.status_code, 302)
+        self.assertEqual(bon.url, reverse("admin_secret_recap"))
+        user.refresh_from_db()
+        self.assertTrue(user.check_password("NouveauMotDePasse!2026"))
+        sec = SecuriteAdmin.objects.get(user=user)
+        self.assertIsNotNone(sec.derniere_utilisation)
+        self.assertFalse(sec.verifier("Reponse Initiale HMD"))
+
+        recap = self.client.get(reverse("admin_secret_recap"))
+        import re
+        nouveau_code = re.search(r"HMD-[A-Z2-9]{4}-[A-Z2-9]{4}", recap.content.decode("utf-8")).group(0)
+        self.assertTrue(sec.verifier(nouveau_code))
+        # L'ancien secret ne permet plus une seconde réinitialisation.
+        rejeu = self.client.post(reverse("mot_de_passe_oublie"), {
+            "etape": "2", "username": user.username, "reponse": "Reponse Initiale HMD",
+            "password1": "EncoreUnAutre!2026", "password2": "EncoreUnAutre!2026",
+        })
+        self.assertEqual(rejeu.status_code, 200)
+        user.refresh_from_db()
+        self.assertTrue(user.check_password("NouveauMotDePasse!2026"))
+
+    def test_reinitialisation_par_autre_admin_journalisee(self):
+        admin1 = self._installer_premier_admin(username="admin_un")
+        self.client.get(reverse("admin_secret_recap"))
+        cible = get_user_model().objects.create_user(username="agent_x", password=self.MDP)
+        ProfilUtilisateur.objects.create(user=cible, role=ProfilUtilisateur.Role.AGENT_ACCUEIL)
+
+        # Anonyme refusé.
+        self.assertEqual(
+            self.client.get(reverse("utilisateur_reinitialiser_mot_de_passe", args=[cible.pk])).status_code, 302
+        )
+        self.client.force_login(admin1)
+        rep = self.client.post(reverse("utilisateur_reinitialiser_mot_de_passe", args=[cible.pk]), {})
+        self.assertEqual(rep.status_code, 302)
+        self.assertEqual(rep.url, reverse("admin_secret_recap"))
+        recap = self.client.get(reverse("admin_secret_recap"))
+        import re
+        contenu = recap.content.decode("utf-8")
+        mdp = re.search(r'id="secret-mdp"[^>]*>([^<]+)<', contenu).group(1).strip()
+        code = re.search(r'id="secret-recup"[^>]*>([^<]+)<', contenu).group(1).strip()
+        cible.refresh_from_db()
+        self.assertTrue(cible.check_password(mdp))
+        sec = SecuriteAdmin.objects.get(user=cible)
+        self.assertTrue(sec.verifier(code))
+        self.assertTrue(
+            HistoriqueOperation.objects.filter(
+                acteur=admin1, action="reinitialisation_mot_de_passe_admin", objet_id=str(cible.pk)
+            ).exists()
+        )
+        # Aucun secret dans les détails d'audit.
+        self.assertNotIn(mdp, HistoriqueOperation.objects.latest("date_action").details)
+        self.assertNotIn(code, HistoriqueOperation.objects.latest("date_action").details)
+
+        # Un non-superuser ne peut pas appeler la voie B.
+        self.client.force_login(cible)
+        self.assertEqual(
+            self.client.get(reverse("utilisateur_reinitialiser_mot_de_passe", args=[admin1.pk])).status_code, 403
+        )
+
+    def test_passation_bloque_suppression_et_desactivation_dernier_admin(self):
+        admin1 = self._installer_premier_admin(username="admin_unique")
+        self.client.get(reverse("admin_secret_recap"))
+        successeur = get_user_model().objects.create_user(username="successeur", password=self.MDP)
+        ProfilUtilisateur.objects.create(user=successeur, role=ProfilUtilisateur.Role.AGENT_ACCUEIL)
+        self.client.force_login(admin1)
+
+        # Pas de successeur : suppression bloquée.
+        rep = self.client.post(reverse("utilisateur_delete", args=[admin1.pk]), {})
+        self.assertEqual(rep.status_code, 200)
+        self.assertTrue(get_user_model().objects.filter(pk=admin1.pk).exists())
+
+        # Désactivation sans successeur : bloquée.
+        profil_admin = admin1.profil
+        rep2 = self.client.post(reverse("utilisateur_update", args=[profil_admin.pk]), {
+            "role": ProfilUtilisateur.Role.ADMIN,
+            "telephone": "",
+        })
+        self.assertEqual(rep2.status_code, 200)
+        admin1.refresh_from_db()
+        self.assertTrue(admin1.is_active)
+
+        # Avec successeur : promotion + suppression.
+        rep3 = self.client.post(reverse("utilisateur_delete", args=[admin1.pk]), {
+            "successeur_id": str(successeur.pk),
+        })
+        self.assertEqual(rep3.status_code, 302)
+        successeur.refresh_from_db()
+        self.assertTrue(successeur.is_superuser)
+        self.assertEqual(successeur.profil.role, ProfilUtilisateur.Role.ADMIN)
+        self.assertFalse(get_user_model().objects.filter(pk=admin1.pk).exists())
+
+    def test_desactivation_dernier_admin_avec_successeur(self):
+        admin1 = self._installer_premier_admin(username="admin_desact")
+        self.client.get(reverse("admin_secret_recap"))
+        successeur = get_user_model().objects.create_user(username="relais", password=self.MDP)
+        ProfilUtilisateur.objects.create(user=successeur, role=ProfilUtilisateur.Role.STATISTICIEN)
+        self.client.force_login(admin1)
+
+        rep = self.client.post(reverse("utilisateur_update", args=[admin1.profil.pk]), {
+            "role": ProfilUtilisateur.Role.ADMIN,
+            "telephone": "",
+            "successeur_id": str(successeur.pk),
+        })
+        self.assertEqual(rep.status_code, 302)
+        admin1.refresh_from_db()
+        successeur.refresh_from_db()
+        self.assertFalse(admin1.is_active)
+        self.assertTrue(successeur.is_superuser)
+
+    def test_suppression_admin_conserve_donnees_metier(self):
+        admin1 = self._installer_premier_admin(username="admin_a")
+        self.client.get(reverse("admin_secret_recap"))
+        admin2 = get_user_model().objects.create_superuser(username="admin_b", email="b@hmd.ci", password=self.MDP)
+        ProfilUtilisateur.objects.create(user=admin2, role=ProfilUtilisateur.Role.ADMIN)
+
+        service = Service.objects.create(code="TEST", nom="Service test")
+        patient = Patient.objects.create(nom="KOUASSI", prenoms="Aya", service=service, cree_par=admin1)
+        consultation = Consultation.objects.create(patient=patient, service=service, agent=admin1)
+        self.client.force_login(admin2)
+        rep = self.client.post(reverse("utilisateur_delete", args=[admin1.pk]), {})
+        self.assertEqual(rep.status_code, 302)
+        self.assertTrue(Patient.objects.filter(pk=patient.pk).exists())
+        self.assertTrue(Consultation.objects.filter(pk=consultation.pk).exists())
+        self.assertTrue(Service.objects.filter(pk=service.pk).exists())
+        patient.refresh_from_db()
+        consultation.refresh_from_db()
+        self.assertIsNone(patient.cree_par)
+        self.assertIsNone(consultation.agent)
+
+    def test_audit_des_fk_vers_user_en_set_null(self):
+        from django.apps import apps
+        from django.conf import settings
+        from django.db import models as db_models
+
+        autorises_cascade = {"ProfilUtilisateur", "SecuriteAdmin"}
+        verifes = 0
+        for modele in apps.get_app_config("gestion").get_models():
+            for champ in modele._meta.get_fields():
+                if isinstance(champ, (db_models.ForeignKey, db_models.OneToOneField)) and champ.remote_field.model._meta.label == settings.AUTH_USER_MODEL:
+                    if modele.__name__ in autorises_cascade:
+                        self.assertEqual(champ.remote_field.on_delete, db_models.CASCADE)
+                    else:
+                        verifes += 1
+                        self.assertEqual(champ.remote_field.on_delete, db_models.SET_NULL, f"{modele.__name__}.{champ.name}")
+                        self.assertTrue(champ.null, f"{modele.__name__}.{champ.name}")
+        self.assertGreaterEqual(verifes, 10)
 

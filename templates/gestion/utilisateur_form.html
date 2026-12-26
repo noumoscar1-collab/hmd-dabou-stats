@@ -33,6 +33,24 @@
             </p>
           {% endif %}
         {% endfor %}
+        {% if cible_superuser and cible_active %}
+          <div class="card border-warning mb-3">
+            <div class="card-header bg-warning-subtle fw-semibold small"><i class="bi bi-shield-exclamation me-1"></i>Passation avant désactivation</div>
+            <div class="card-body small">
+              <p class="mb-2">Ce compte est un <strong>superutilisateur</strong>.{% if passation_requise %} Aucun autre superutilisateur actif n'existe : vous devez nommer un successeur pour pouvoir désactiver ce compte.{% else %} {{ autres_superusers }} autre(s) superutilisateur(s) actif(s) assure(nt) la continuité.{% endif %}</p>
+              <label class="form-label fw-semibold" for="successeur_id">Administrateur successeur (facultatif sauf si dernier admin)</label>
+              <select class="form-select" name="successeur_id" id="successeur_id" {% if passation_requise %}required{% endif %}>
+                <option value="">— Aucun successeur à promouvoir —</option>
+                {% for s in successeurs %}
+                  <option value="{{ s.pk }}">{{ s.username }}{% if s.first_name or s.last_name %} ({{ s.get_full_name }}){% endif %}</option>
+                {% empty %}
+                  <option value="" disabled>Aucun autre compte actif disponible</option>
+                {% endfor %}
+              </select>
+              <div class="form-text">Le successeur choisi sera promu superutilisateur si aucun autre n'est actif.</div>
+            </div>
+          </div>
+        {% endif %}
         <button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle me-1"></i>Enregistrer</button>
         <a class="btn btn-outline-secondary" href="{% url 'utilisateur_list' %}"><i class="bi bi-arrow-left me-1"></i>Annuler</a>
       </form>

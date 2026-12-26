@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Première installation administrateur - HMD{% endblock %}
+{% block content %}
+<datalist id="questions-secours-hmd">
+  {% for q in questions_suggerees %}<option value="{{ q }}"></option>{% endfor %}
+</datalist>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8 col-xl-7">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-success text-white py-3">
+        <h2 class="h5 mb-0"><i class="bi bi-shield-plus me-2"></i>Première installation — compte administrateur HMD</h2>
+      </div>
+      <div class="card-body p-4">
+        <div class="alert alert-info small">
+          <i class="bi bi-info-circle me-1"></i>Cette page n'est accessible que s'il n'existe <strong>aucun administrateur</strong>.
+          Elle se verrouille automatiquement dès la création du premier compte. Aucun mot de passe n'est stocké dans les variables d'environnement.
+        </div>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>
+          {% endif %}
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+              {{ form.username }}
+              {% for err in form.username.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+              {{ form.email }}
+              {% for err in form.email.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+              {{ form.password }}
+              {% for err in form.password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="{{ form.password_confirm.id_for_label }}">{{ form.password_confirm.label }}</label>
+              {{ form.password_confirm }}
+              {% for err in form.password_confirm.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold" for="{{ form.question_secrete.id_for_label }}">{{ form.question_secrete.label }}</label>
+              {{ form.question_secrete }}
+              <div class="form-text">{{ form.question_secrete.help_text }}</div>
+              <div class="d-flex flex-wrap gap-1 mt-2">
+                {% for q in questions_suggerees %}
+                  <button type="button" class="btn btn-sm btn-outline-secondary" data-question="{{ q }}">{{ q }}</button>
+                {% endfor %}
+              </div>
+              {% for err in form.question_secrete.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold" for="{{ form.reponse_secours.id_for_label }}">{{ form.reponse_secours.label }}</label>
+              {{ form.reponse_secours }}
+              <div class="form-text">{{ form.reponse_secours.help_text }}</div>
+              {% for err in form.reponse_secours.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+          </div>
+
+          <div class="alert alert-warning small mt-3 mb-3">
+            <i class="bi bi-exclamation-triangle me-1"></i><strong>Important :</strong> votre question et votre réponse/code de récupération
+            ne seront affichés en clair <strong>qu'une seule fois</strong> à l'écran suivant. Conservez-les hors de l'application
+            (papier ou gestionnaire de mots de passe sécurisé) : seule une empreinte hachée est enregistrée en base.
+          </div>
+
+          <button class="btn btn-success px-4" type="submit"><i class="bi bi-check2-circle me-1"></i>Créer le premier administrateur</button>
+          <a class="btn btn-outline-secondary" href="{% url 'connexion' %}"><i class="bi bi-arrow-left me-1"></i>Retour à la connexion</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Suggestions non bloquantes : clic = pré-remplit la question libre.
+  document.querySelectorAll('button[data-question]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var champ = document.getElementById('{{ form.question_secrete.id_for_label }}');
+      if (champ) { champ.value = btn.getAttribute('data-question'); champ.focus(); }
+    });
+  });
+</script>
+{% endblock %}

@@ -2,6 +2,7 @@
 
 from django import forms
 from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.utils import timezone
@@ -21,6 +22,7 @@ from .models import (
     ResultatExamen,
     Service,
 )
+from .securite_admin import normaliser_secret
 from .permissions import (
     ROLES_SANS_SERVICE_OBLIGATOIRE,
     AnimationConnexion,
@@ -673,4 +675,186 @@ class DesignConnexionForm(forms.ModelForm):
         # En mode vidéo, il faut une vidéo (nouvelle ou déjà enregistrée).
         if mode == "video" and not video and not (self.instance and getattr(self.instance, "video_fond", None)):
             self.add_error("video_fond", "Ajoutez une vidéo (.mp4/.webm) pour le mode vidéo.")
+        return cleaned
+
+
+# -------------------- Première installation & récupération admin --------------------
+
+class PremiereInstallationAdminForm(forms.Form):
+    """Création unique du premier superutilisateur depuis l'espace de connexion.
+
+    La question est libre (avec suggestions non bloquantes) ; la réponse peut être
+    rédigée librement ou générée automatiquement (HMD-XXXX-XXXX) si laissée vide.
+    """
+
+    QUESTIONS_SUGGEREES = [
+        "Quel est le nom de votre premier établissement scolaire ?",
+        "Quel est le prénom de votre mère ?",
+        "Quelle ville avez-vous choisie comme lieu de naissance administrative ?",
+        "Quel est votre numéro de matricule HMD ?",
+    ]
+
+    username = forms.CharField(
+        label="Identifiant de connexion",
+        max_length=150,
+        widget=forms.TextInput(attrs={"autocomplete": "username", "placeholder": "Ex. admin_hmd"}),
+    )
+    email = forms.EmailField(
+        label="Adresse e-mail",
+        widget=forms.EmailInput(attrs={"autocomplete": "email", "placeholder": "admin@hmd-dabou.ci"}),
+    )
+    password = forms.CharField(
+        label="Mot de passe",
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+        min_length=8,
+    )
+    password_confirm = forms.CharField(
+        label="Confirmer le mot de passe",
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+    )
+    question_secrete = forms.CharField(
+        label="Question de récupération (libre)",
+        max_length=500,
+        widget=forms.TextInput(attrs={
+            "list": "questions-secours-hmd",
+            "placeholder": "Rédigez votre propre question ou choisissez une suggestion",
+            "autocomplete": "off",
+        }),
+        help_text="Choisissez ou rédigez librement une question que vous seul pouvez comprendre.",
+    )
+    reponse_secours = forms.CharField(
+        label="Réponse / code de récupération (facultatif)",
+        max_length=200,
+        required=False,
+        widget=forms.TextInput(attrs={"autocomplete": "off", "placeholder": "Laisser vide pour générer HMD-XXXX-XXXX"}),
+        help_text="Saisissez votre propre réponse/code, ou laissez vide pour générer un code unique affiché une seule fois.",
+    )
+
+    def clean_username(self):
+        username = (self.cleaned_data.get("username") or "").strip()
+        if User.objects.filter(username__iexact=username).exists():
+            raise ValidationError("Cet identifiant de connexion existe déjà.")
+        return username
+
+    def clean_email(self):
+        return (self.cleaned_data.get("email") or "").strip().lower()
+
+    def clean_password(self):
+        password = self.cleaned_data.get("password")
+        if password:
+            validate_password(password)
+        return password
+
+    def clean_question_secrete(self):
+        question = (self.cleaned_data.get("question_secrete") or "").strip()
+        if len(question) < 5:
+            raise ValidationError("La question de récupération doit contenir au moins 5 caractères.")
+        return question
+
+    def clean_reponse_secours(self):
+        reponse = (self.cleaned_data.get("reponse_secours") or "").strip()
+        if reponse and len(normaliser_secret(reponse)) < 4:
+            raise ValidationError("La réponse/code doit contenir au moins 4 caractères, ou être laissée vide.")
+        return reponse
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("password") and cleaned.get("password_confirm") and cleaned["password"] != cleaned["password_confirm"]:
+            self.add_error("password_confirm", "Les mots de passe ne correspondent pas.")
+        return cleaned
+
+
+class RecuperationIdentifiantForm(forms.Form):
+    """Étape 1 de la récupération autonome : saisie de l'identifiant."""
+
+    username = forms.CharField(
+        label="Identifiant de connexion",
+        max_length=150,
+        widget=forms.TextInput(attrs={"autocomplete": "username", "placeholder": "Votre identifiant HMD"}),
+    )
+
+
+class RecuperationMotDePasseForm(forms.Form):
+    """Étape 2 : réponse/code + nouveau mot de passe."""
+
+    reponse = forms.CharField(
+        label="Réponse ou code de récupération",
+        max_length=200,
+        widget=forms.TextInput(attrs={"autocomplete": "off"}),
+    )
+    password1 = forms.CharField(
+        label="Nouveau mot de passe",
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+        min_length=8,
+    )
+    password2 = forms.CharField(
+        label="Confirmer le nouveau mot de passe",
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+    )
+
+    def clean_password1(self):
+        password = self.cleaned_data.get("password1")
+        if password:
+            validate_password(password)
+        return password
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("password1") and cleaned.get("password2") and cleaned["password1"] != cleaned["password2"]:
+            self.add_error("password2", "Les mots de passe ne correspondent pas.")
+        return cleaned
+
+
+class ReinitialisationAdminForm(forms.Form):
+    """Réinitialisation par un autre administrateur connecté (Voie B)."""
+
+    password1 = forms.CharField(
+        label="Nouveau mot de passe (facultatif : généré automatiquement si vide)",
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+        required=False,
+        min_length=8,
+    )
+    password2 = forms.CharField(
+        label="Confirmer le mot de passe",
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+        required=False,
+    )
+    question_secrete = forms.CharField(
+        label="Mettre à jour la question de récupération (facultatif)",
+        max_length=500,
+        required=False,
+        widget=forms.TextInput(attrs={"list": "questions-secours-hmd", "autocomplete": "off"}),
+    )
+    reponse_secours = forms.CharField(
+        label="Réponse / code personnalisé (facultatif : généré si vide)",
+        max_length=200,
+        required=False,
+        widget=forms.TextInput(attrs={"autocomplete": "off"}),
+    )
+
+    def clean_password1(self):
+        password = self.cleaned_data.get("password1")
+        if password:
+            validate_password(password)
+        return password
+
+    def clean_question_secrete(self):
+        question = (self.cleaned_data.get("question_secrete") or "").strip()
+        if question and len(question) < 5:
+            raise ValidationError("La question doit contenir au moins 5 caractères.")
+        return question
+
+    def clean_reponse_secours(self):
+        reponse = (self.cleaned_data.get("reponse_secours") or "").strip()
+        if reponse and len(normaliser_secret(reponse)) < 4:
+            raise ValidationError("La réponse/code doit contenir au moins 4 caractères.")
+        return reponse
+
+    def clean(self):
+        cleaned = super().clean()
+        p1, p2 = cleaned.get("password1"), cleaned.get("password2")
+        if bool(p1) != bool(p2):
+            self.add_error("password2", "Saisissez deux fois le mot de passe, ou laissez les deux champs vides.")
+        elif p1 and p2 and p1 != p2:
+            self.add_error("password2", "Les mots de passe ne correspondent pas.")
         return cleaned

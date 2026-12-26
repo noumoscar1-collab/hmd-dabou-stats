@@ -2,12 +2,14 @@
 from pathlib import Path
 
 from django.conf import settings
+from django.contrib.auth.hashers import check_password, make_password
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, models, transaction
 from django.templatetags.static import static
 from django.utils import timezone
 
 from .permissions import AnimationConnexion, CapaciteCode
+from .securite_admin import normaliser_secret
 
 
 # Images de repli (fallback) servies depuis STATIC quand l'administrateur n'a rien téléversé.
@@ -160,6 +162,60 @@ class ProfilUtilisateur(models.Model):
     def __str__(self):
         service = self.service.code if self.service else "sans service"
         return f"{self.user.username} ({self.get_role_display()} - {service})"
+
+
+class SecuriteAdmin(models.Model):
+    """Données de récupération autonome d'un compte administrateur.
+
+    La question est lisible (choisie librement par l'admin), mais la réponse et
+    le code secours ne sont JAMAIS stockés en clair : uniquement des hashes Django.
+    Un hash est tourné après chaque usage réussi pour interdire la rejouabilité.
+    """
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="securite_admin",
+        verbose_name="Compte administrateur",
+    )
+    question_secrete = models.CharField("Question de récupération", max_length=500)
+    reponse_hash = models.CharField("Réponse chiffrée (hash)", max_length=128)
+    code_secours_hash = models.CharField("Code de secours chiffré (hash)", max_length=128, blank=True)
+    date_creation = models.DateTimeField("Date de création", auto_now_add=True)
+    date_mise_a_jour = models.DateTimeField("Dernière mise à jour", auto_now=True)
+    derniere_utilisation = models.DateTimeField("Dernière utilisation", null=True, blank=True)
+
+    class Meta:
+        verbose_name = "Sécurité administrateur"
+        verbose_name_plural = "Sécurités administrateur"
+
+    def __str__(self):
+        return f"Récupération de {self.user.username}"
+
+    def definir_secret(self, secret):
+        """Hash une réponse/code normalisé et met à jour le hash principal."""
+        self.reponse_hash = make_password(normaliser_secret(secret))
+        self.save(update_fields=["reponse_hash", "date_mise_a_jour"])
+
+    def definir_code_secours(self, code):
+        """Hash un code de secours généré (facultatif)."""
+        self.code_secours_hash = make_password(normaliser_secret(code))
+        self.save(update_fields=["code_secours_hash", "date_mise_a_jour"])
+
+    def verifier(self, proposition):
+        """Vérifie la réponse libre OU le code secours via check_password."""
+        norm = normaliser_secret(proposition)
+        if not norm:
+            return False
+        if check_password(norm, self.reponse_hash):
+            return True
+        if self.code_secours_hash and check_password(norm, self.code_secours_hash):
+            return True
+        return False
+
+    def marquer_utilisation(self):
+        self.derniere_utilisation = timezone.now()
+        self.save(update_fields=["derniere_utilisation", "date_mise_a_jour"])
 
 
 class SequenceDossier(models.Model):

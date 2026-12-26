@@ -3,7 +3,9 @@ from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth import get_user_model, views as auth_views
 from django.contrib.auth.decorators import login_required
-from django.db import models
+from django.contrib.auth.hashers import make_password
+from django.core.exceptions import PermissionDenied
+from django.db import models, transaction
 from django.db.models import Q
 from django.http import FileResponse, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -19,8 +21,12 @@ from .forms import (
     ImageApplicationForm,
     IndicateurStatistiqueForm,
     PatientForm,
+    PremiereInstallationAdminForm,
     ProfilUtilisateurForm,
     RapportStatistiqueForm,
+    RecuperationIdentifiantForm,
+    RecuperationMotDePasseForm,
+    ReinitialisationAdminForm,
     ResultatExamenForm,
     ServiceForm,
 )
@@ -38,6 +44,7 @@ from .models import (
     ProfilUtilisateur,
     RapportStatistique,
     ResultatExamen,
+    SecuriteAdmin,
     Service,
     TableauSIG,
 )
@@ -61,6 +68,17 @@ from .permissions import (
     peut_voir_stats,
     role_utilisateur,
     service_utilisateur,
+)
+from .securite_admin import (
+    a_un_superutilisateur,
+    consommer_recapitulatif_session,
+    enregistrer_recapitulatif_session,
+    generer_code_secours,
+    generer_mot_de_passe,
+    normaliser_secret,
+    promouvoir_si_necessaire,
+    successeurs_potentials,
+    verifier_passation,
 )
 
 User = get_user_model()
@@ -174,6 +192,8 @@ class HMDLoginView(auth_views.LoginView):
         design = DesignConnexion.actif_ou_defaut()
         contexte["design_connexion"] = design
         contexte["design_actif"] = design  # alias demandé
+        # Lien « première installation » uniquement si aucun superutilisateur n'existe.
+        contexte["aucun_superutilisateur"] = not a_un_superutilisateur()
         return contexte
 
     def form_valid(self, form):
@@ -318,27 +338,293 @@ def utilisateur_create(request):
 @exiger_capacite(CapaciteCode.GERER_COMPTES, message="Seul l'administrateur peut modifier les comptes.")
 def utilisateur_update(request, pk):
     profil = get_object_or_404(ProfilUtilisateur.objects.select_related("user"), pk=pk)
+    cible = profil.user
+    successeurs = successeurs_potentials(cible) if cible.is_superuser else User.objects.none()
+    autres_superusers = User.objects.exclude(pk=cible.pk).filter(is_superuser=True, is_active=True).count()
+
     if request.method == "POST":
         form = ProfilUtilisateurForm(request.POST, instance=profil)
         if form.is_valid():
             actif = form.cleaned_data.get("is_active", True)
-            profil.user.is_active = actif
-            profil.user.save(update_fields=["is_active"])
-            profil.save()
-            _log(
-                request.user,
-                "modification_compte",
-                profil.user,
-                f"{profil.user.username} ({profil.role}, actif={actif}, capacités={[c.code for c in form.cleaned_data.get('capacites', [])]})",
-            )
-            messages.success(request, f"Compte « {profil.user.username} » mis à jour.")
-            return redirect("utilisateur_list")
+            # Règle de passation : interdiction de désactiver le dernier superutilisateur actif.
+            if cible.is_superuser and cible.is_active and not actif:
+                sid = (request.POST.get("successeur_id") or "").strip()
+                successeur = User.objects.filter(pk=int(sid), is_active=True).first() if sid.isdigit() else None
+                autorise, motif = verifier_passation(cible, successeur)
+                if not autorise:
+                    form.add_error(None, motif)
+                else:
+                    with transaction.atomic():
+                        promouvoir_si_necessaire(cible, successeur)
+                        cible.is_active = False
+                        cible.save(update_fields=["is_active"])
+                        profil.save()
+                        _log(
+                            request.user,
+                            "desactivation_admin_avec_passation",
+                            cible,
+                            f"{cible.username} désactivé ; successeur={successeur.username if successeur else 'déjà présent'}",
+                        )
+                    messages.success(request, f"Compte « {cible.username} » désactivé après passation.")
+                    return redirect("utilisateur_list")
+            else:
+                cible.is_active = actif
+                cible.save(update_fields=["is_active"])
+                profil.save()
+                _log(
+                    request.user,
+                    "modification_compte",
+                    cible,
+                    f"{cible.username} ({profil.role}, actif={actif}, capacités={[c.code for c in form.cleaned_data.get('capacites', [])]})",
+                )
+                messages.success(request, f"Compte « {cible.username} » mis à jour.")
+                return redirect("utilisateur_list")
     else:
         form = ProfilUtilisateurForm(instance=profil)
     return render(request, "gestion/utilisateur_form.html", {
         "form": form,
-        "titre": f"Modifier le compte {profil.user.username}",
+        "titre": f"Modifier le compte {cible.username}",
         "profil": profil,
+        "cible_superuser": cible.is_superuser,
+        "cible_active": cible.is_active,
+        "successeurs": successeurs,
+        "autres_superusers": autres_superusers,
+        "passation_requise": cible.is_superuser and autres_superusers == 0,
+    })
+
+
+# -------------------- Sécurité admin : première installation & récupération --------------------
+
+def premiere_installation(request):
+    """Unique point d'entrée pour créer le premier superutilisateur depuis la connexion.
+
+    Verrouillé définitivement dès qu'au moins un superutilisateur existe.
+    """
+    if a_un_superutilisateur():
+        messages.info(request, "Un administrateur existe déjà : la création initiale est verrouillée.")
+        return redirect("connexion")
+
+    form = PremiereInstallationAdminForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            # Re-vérification atomique pour éviter une double création concurrente.
+            if a_un_superutilisateur():
+                messages.info(request, "Un administrateur existe déjà : la création initiale est verrouillée.")
+                return redirect("connexion")
+            d = form.cleaned_data
+            user = User.objects.create_superuser(
+                username=d["username"],
+                email=d["email"],
+                password=d["password"],
+            )
+            ProfilUtilisateur.objects.create(user=user, role=ProfilUtilisateur.Role.ADMIN)
+            secret = d["reponse_secours"] or generer_code_secours()
+            securite = SecuriteAdmin.objects.create(
+                user=user,
+                question_secrete=d["question_secrete"],
+                reponse_hash=make_password(normaliser_secret(secret)),
+            )
+            if not d["reponse_secours"]:
+                # Code secours généré : on le stocke aussi (hashé) comme second moyen.
+                securite.definir_code_secours(secret)
+            _log(None, "creation_premier_admin", user, "Premier superutilisateur créé via première installation")
+
+        # Affichage en clair UNE SEULE FOIS via la session (jamais en base).
+        enregistrer_recapitulatif_session(request, {
+            "contexte": "premiere_installation",
+            "username": user.username,
+            "question": securite.question_secrete,
+            "secret": secret,
+            "secret_label": (
+                "Votre réponse/code de récupération"
+                if d["reponse_secours"] else "Votre code de récupération généré"
+            ),
+        })
+        return redirect("admin_secret_recap")
+
+    return render(request, "gestion/premiere_installation.html", {
+        "form": form,
+        "questions_suggerees": PremiereInstallationAdminForm.QUESTIONS_SUGGEREES,
+    })
+
+
+def admin_secret_recap(request):
+    """Page récapitulative à affichage unique (secret consommé dès la première lecture)."""
+    recap = consommer_recapitulatif_session(request)
+    if not recap:
+        messages.info(
+            request,
+            "Ce récapitulatif n'est affiché qu'une seule fois pour votre sécurité. "
+            "Utilisez la réinitialisation par un administrateur si vous avez égaré vos codes.",
+        )
+        return redirect("connexion" if not request.user.is_authenticated else "tableau_de_bord")
+    return render(request, "gestion/admin_secret_recap.html", {"recap": recap})
+
+
+def mot_de_passe_oublie(request):
+    """Voie A : récupération autonome par question libre + réponse/code haché.
+
+    Étape 1 : identifiant -> affiche la question secrète enregistrée.
+    Étape 2 : réponse/code + nouveau mot de passe -> rotation du hash après succès,
+    puis affichage unique du nouveau secret.
+    """
+    if request.method == "POST" and request.POST.get("etape") == "2":
+        username = (request.POST.get("username") or "").strip()
+        form = RecuperationMotDePasseForm(request.POST)
+        user = User.objects.filter(username__iexact=username, is_active=True).first()
+        securite = SecuriteAdmin.objects.filter(user=user).first() if user else None
+        essais = int(request.session.get("hmd_recup_essais", 0) or 0)
+
+        if essais >= 10:
+            form.add_error(None, "Trop de tentatives : réessayez plus tard ou demandez une réinitialisation à un administrateur.")
+        elif form.is_valid() and securite and securite.verifier(form.cleaned_data["reponse"]):
+            request.session.pop("hmd_recup_essais", None)
+            code_rotation = generer_code_secours()
+            with transaction.atomic():
+                user.set_password(form.cleaned_data["password1"])
+                user.save(update_fields=["password"])
+                # Rotation : l'ancienne réponse/code ne peut plus être rejoué.
+                securite.definir_secret(code_rotation)
+                securite.definir_code_secours(code_rotation)
+                securite.marquer_utilisation()
+            _log(None, "recuperation_mot_de_passe", user, "Récupération autonome réussie ; secret tourné")
+            enregistrer_recapitulatif_session(request, {
+                "contexte": "recuperation",
+                "username": user.username,
+                "question": securite.question_secrete,
+                "secret": code_rotation,
+                "secret_label": "Nouveau code de récupération (l'ancienne réponse/code est désormais invalide)",
+            })
+            return redirect("admin_secret_recap")
+        else:
+            request.session["hmd_recup_essais"] = essais + 1
+            form.add_error(None, "Réponse/code incorrect ou mot de passe non valide.")
+
+        return render(request, "gestion/mot_de_passe_oublie.html", {
+            "etape": 2,
+            "form": form,
+            "username": username,
+            "question": securite.question_secrete if securite else "",
+        })
+
+    form = RecuperationIdentifiantForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        username = (form.cleaned_data["username"] or "").strip()
+        user = User.objects.filter(username__iexact=username, is_active=True).first()
+        securite = SecuriteAdmin.objects.filter(user=user).first() if user else None
+        if securite:
+            request.session.pop("hmd_recup_essais", None)
+            return render(request, "gestion/mot_de_passe_oublie.html", {
+                "etape": 2,
+                "form": RecuperationMotDePasseForm(),
+                "username": user.username,
+                "question": securite.question_secrete,
+            })
+        # Message volontairement générique : ne révèle pas l'existence du compte.
+        form.add_error(None, "Aucune procédure de récupération disponible pour cet identifiant.")
+        return render(request, "gestion/mot_de_passe_oublie.html", {"etape": 1, "form": form})
+
+    return render(request, "gestion/mot_de_passe_oublie.html", {"etape": 1, "form": form})
+
+
+@login_required
+def utilisateur_reinitialiser_mot_de_passe(request, pk):
+    """Voie B : réinitialisation par un autre superutilisateur actif (journalisée)."""
+    if not (request.user.is_active and request.user.is_superuser):
+        raise PermissionDenied("Réservé à un superutilisateur actif.")
+
+    cible = get_object_or_404(User, pk=pk)
+    form = ReinitialisationAdminForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        d = form.cleaned_data
+        nouveau_mdp = d["password1"] or generer_mot_de_passe()
+        code_rotation = d["reponse_secours"] or generer_code_secours()
+        question = d["question_secrete"]
+
+        with transaction.atomic():
+            cible.set_password(nouveau_mdp)
+            cible.save(update_fields=["password"])
+            securite, _ = SecuriteAdmin.objects.get_or_create(
+                user=cible,
+                defaults={
+                    "question_secrete": question or "Quel est votre code de récupération HMD ?",
+                    "reponse_hash": make_password(normaliser_secret(code_rotation)),
+                },
+            )
+            if question:
+                securite.question_secrete = question
+            securite.definir_secret(code_rotation)
+            securite.definir_code_secours(code_rotation)
+            securite.derniere_utilisation = None
+            securite.save(update_fields=["question_secrete", "derniere_utilisation"])
+        _log(
+            request.user,
+            "reinitialisation_mot_de_passe_admin",
+            cible,
+            "Mot de passe et secret de récupération réinitialisés par un administrateur (aucun secret journalisé)",
+        )
+        enregistrer_recapitulatif_session(request, {
+            "contexte": "reinitialisation_admin",
+            "username": cible.username,
+            "question": securite.question_secrete,
+            "secret": code_rotation,
+            "secret_label": "Nouveau code de récupération du compte",
+            "mot_de_passe": nouveau_mdp,
+        })
+        return redirect("admin_secret_recap")
+
+    return render(request, "gestion/utilisateur_reinitialiser_mdp.html", {
+        "form": form,
+        "cible": cible,
+        "securite": SecuriteAdmin.objects.filter(user=cible).first(),
+    })
+
+
+@login_required
+def utilisateur_delete(request, pk):
+    """Suppression d'un compte avec passation obligatoire du dernier superutilisateur.
+
+    Les données métier (patients, consultations, examens, statistiques, rapports,
+    historique, images) restent intactes : leurs FK vers User sont en SET_NULL.
+    """
+    if not (request.user.is_active and request.user.is_superuser):
+        raise PermissionDenied("Réservé à un superutilisateur actif.")
+
+    cible = get_object_or_404(User, pk=pk)
+    successeurs = successeurs_potentials(cible)
+    autorise, motif = verifier_passation(cible)
+    autres_superusers = User.objects.exclude(pk=cible.pk).filter(is_superuser=True, is_active=True).count()
+
+    if request.method == "POST":
+        sid = (request.POST.get("successeur_id") or "").strip()
+        successeur = User.objects.filter(pk=int(sid), is_active=True).first() if sid.isdigit() else None
+        autorise, motif = verifier_passation(cible, successeur)
+        if not autorise:
+            messages.error(request, motif)
+        else:
+            est_soi = cible.pk == request.user.pk
+            with transaction.atomic():
+                promouvoir_si_necessaire(cible, successeur)
+                _log(
+                    request.user,
+                    "suppression_compte",
+                    None,
+                    f"Compte '{cible.username}' supprimé ; successeur={successeur.username if successeur else 'déjà actif'} ; données métier conservées",
+                )
+                cible.delete()
+            messages.success(
+                request,
+                f"Compte « {cible.username} » supprimé. Les services, statistiques et créations ont été conservés.",
+            )
+            return redirect("connexion" if est_soi else "utilisateur_list")
+
+    return render(request, "gestion/utilisateur_confirm_delete.html", {
+        "cible": cible,
+        "successeurs": successeurs,
+        "passation_requise": not autorise,
+        "motif_passation": motif,
+        "autres_superusers": autres_superusers,
+        "est_soi": cible.pk == request.user.pk,
     })
 
 

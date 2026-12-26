@@ -126,6 +126,13 @@
                         <span class="hmd-submit-label">Se connecter</span>
                       </button>
                     </form>
+                    <div class="text-center mt-3">
+                      {% if aucun_superutilisateur %}
+                        <a class="small fw-semibold" href="{% url 'premiere_installation' %}"><i class="bi bi-shield-plus me-1"></i>Première installation : créer le compte administrateur</a>
+                      {% else %}
+                        <a class="small" href="{% url 'mot_de_passe_oublie' %}"><i class="bi bi-key me-1"></i>Mot de passe oublié ?</a>
+                      {% endif %}
+                    </div>
                     <p class="text-muted small mt-3 mb-0 text-center">Design actif : {{ d.nom|default:'Défaut HMD' }}</p>
                   </div>
                 </div>

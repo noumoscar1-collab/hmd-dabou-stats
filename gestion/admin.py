@@ -12,6 +12,7 @@ from .models import (
     ProfilUtilisateur,
     RapportStatistique,
     ResultatExamen,
+    SecuriteAdmin,
     SequenceDossier,
     Service,
     TableauSIG,
@@ -30,6 +31,15 @@ class ProfilUtilisateurAdmin(admin.ModelAdmin):
     list_display = ("user", "role", "service", "telephone")
     list_filter = ("role", "service")
     search_fields = ("user__username", "user__first_name", "user__last_name")
+
+
+@admin.register(SecuriteAdmin)
+class SecuriteAdminAdmin(admin.ModelAdmin):
+    """Les réponses/codes sont uniquement des hashes : jamais éditables ni affichés en clair."""
+
+    list_display = ("user", "question_secrete", "date_creation", "date_mise_a_jour", "derniere_utilisation")
+    search_fields = ("user__username", "question_secrete")
+    readonly_fields = ("reponse_hash", "code_secours_hash", "date_creation", "date_mise_a_jour", "derniere_utilisation")
 
 
 @admin.register(Patient)

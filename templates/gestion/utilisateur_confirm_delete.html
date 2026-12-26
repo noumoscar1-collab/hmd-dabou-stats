@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Supprimer un compte - HMD{% endblock %}
+{% block content %}
+{% include "gestion/entete_hmd.html" %}
+<div class="section-kicker">Administration</div>
+<h2 class="page-title mb-4"><i class="bi bi-person-x me-2 text-danger"></i>Suppression du compte {{ cible.username }}</h2>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card border-danger shadow-sm"><div class="card-body p-4">
+      {% if passation_requise %}
+        <div class="alert alert-danger">
+          <i class="bi bi-shield-exclamation me-1"></i><strong>Passation obligatoire :</strong> {{ motif_passation }}
+        </div>
+      {% else %}
+        <div class="alert alert-info small">
+          <i class="bi bi-info-circle me-1"></i>Un ou plusieurs autres administrateurs actifs existent ({{ autres_superusers }}). La passation n'est pas bloquée.
+        </div>
+      {% endif %}
+
+      <p>Les <strong>données hospitalières restent intégralement conservées</strong> : services, dossiers patients, consultations,
+        examens, résultats, statistiques, rapports, images et historique. Seules les références « créé par / modifié par »
+        deviennent vides (<code>SET_NULL</code>), sans aucune suppression en cascade.</p>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if cible.is_superuser %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold" for="successeur_id">Administrateur successeur (promu si nécessaire)</label>
+            <select class="form-select" name="successeur_id" id="successeur_id" {% if passation_requise %}required{% endif %}>
+              <option value="">— Aucun successeur à promouvoir —</option>
+              {% for s in successeurs %}
+                <option value="{{ s.pk }}">{{ s.username }}{% if s.first_name or s.last_name %} ({{ s.get_full_name }}){% endif %}</option>
+              {% empty %}
+                <option value="" disabled>Aucun autre compte actif disponible</option>
+              {% endfor %}
+            </select>
+            <div class="form-text">Si vous êtes le dernier superutilisateur actif, choisissez un compte actif : il sera promu administrateur avant la suppression.</div>
+          </div>
+        {% endif %}
+        <button class="btn btn-danger" type="submit"><i class="bi bi-trash me-1"></i>Confirmer la suppression</button>
+        <a class="btn btn-outline-secondary" href="{% url 'utilisateur_list' %}"><i class="bi bi-arrow-left me-1"></i>Annuler</a>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm"><div class="card-header bg-light"><i class="bi bi-shield-check me-2"></i>Règle de passation</div>
+      <div class="card-body small text-muted">
+        <p class="mb-2">Un compte administrateur ne peut être <strong>supprimé ou désactivé</strong> que si un autre superutilisateur actif existe, ou si un successeur est nommé et promu.</p>
+        <p class="mb-0">Un administrateur ne peut donc jamais se laisser sans successeur.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

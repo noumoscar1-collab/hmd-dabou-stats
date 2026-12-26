@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Réinitialiser un mot de passe - HMD{% endblock %}
+{% block content %}
+{% include "gestion/entete_hmd.html" %}
+<div class="section-kicker">Administration</div>
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h2 class="page-title mb-0"><i class="bi bi-key-fill me-2 text-warning"></i>Réinitialisation par un administrateur</h2>
+  <a class="btn btn-outline-secondary" href="{% url 'utilisateur_list' %}"><i class="bi bi-arrow-left me-1"></i>Retour aux comptes</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card shadow-sm"><div class="card-body p-4">
+      <p class="mb-3">Vous allez réinitialiser le mot de passe du compte <strong><code>{{ cible.username }}</code></strong>.
+        Le secret de récupération de ce compte sera <strong>tourné</strong> (l'ancienne réponse/code ne fonctionnera plus) et l'action sera journalisée.</p>
+
+      {% if securite %}
+        <div class="alert alert-light border small mb-3"><i class="bi bi-question-circle me-1"></i>Question actuelle : {{ securite.question_secrete }}</div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+            {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+          </div>
+        {% endfor %}
+        <button class="btn btn-warning" type="submit"><i class="bi bi-shield-lock me-1"></i>Réinitialiser et afficher les codes</button>
+        <a class="btn btn-outline-secondary" href="{% url 'utilisateur_list' %}">Annuler</a>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm"><div class="card-header bg-light"><i class="bi bi-info-circle me-2"></i>Sécurité & traçabilité</div>
+      <div class="card-body small text-muted">
+        <p class="mb-2">Réservé à un <strong>superutilisateur actif</strong>.</p>
+        <p class="mb-2">Le nouveau mot de passe et le nouveau code de récupération sont affichés <strong>une seule fois</strong> à l'écran suivant.</p>
+        <p class="mb-0">Aucun secret n'est écrit dans les logs ni dans l'historique des opérations.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

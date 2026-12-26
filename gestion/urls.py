@@ -7,6 +7,11 @@ urlpatterns = [
     path("connexion/", views.HMDLoginView.as_view(), name="connexion"),
     path("deconnexion/", auth_views.LogoutView.as_view(), name="deconnexion"),
 
+    # Sécurité des comptes administrateur (première installation, récupération, passation)
+    path("premiere-installation/", views.premiere_installation, name="premiere_installation"),
+    path("mot-de-passe-oublie/", views.mot_de_passe_oublie, name="mot_de_passe_oublie"),
+    path("securite-admin/recapitulatif/", views.admin_secret_recap, name="admin_secret_recap"),
+
     path("", views.tableau_de_bord, name="tableau_de_bord"),
 
     path("services/", views.service_list, name="service_list"),
@@ -16,6 +21,8 @@ urlpatterns = [
     path("utilisateurs/", views.utilisateur_list, name="utilisateur_list"),
     path("utilisateurs/nouveau/", views.utilisateur_create, name="utilisateur_create"),
     path("utilisateurs/<int:pk>/modifier/", views.utilisateur_update, name="utilisateur_update"),
+    path("utilisateurs/<int:pk>/supprimer/", views.utilisateur_delete, name="utilisateur_delete"),
+    path("utilisateurs/<int:pk>/reinitialiser-mot-de-passe/", views.utilisateur_reinitialiser_mot_de_passe, name="utilisateur_reinitialiser_mot_de_passe"),
     path("apparence/", views.apparence_config, name="apparence_config"),
     path("apparence/images/<str:cle>/televerser/", views.image_upload, name="image_upload"),
     path("apparence/images/<str:cle>/reinitialiser/", views.image_reset, name="image_reset"),
