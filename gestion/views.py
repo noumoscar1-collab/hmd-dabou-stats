@@ -32,6 +32,7 @@ from .forms import (
     ResultatExamenForm,
     ServiceForm,
 )
+from .donnees_hmd import SERVICES_HMD, synchroniser_services_hmd
 from .media_utils import dupliquer_fichier_image, supprimer_fichier_stocke
 from .models import (
     Capacite,
@@ -228,7 +229,11 @@ def tableau_de_bord(request):
     # l'administrateur / multi-services peut choisir un service via ?service=<id>.
     service_courant = _service_user(user)
     multi = peut_acces_multi_services(user) or est_admin_like(user)
-    kpi_services = list(Service.objects.all().order_by("code")) if multi else ([service_courant] if service_courant else [])
+    # Repli : si aucun service actif n'existe, on ne casse pas le tableau de bord.
+    services_selectionnables = list(Service.objects.filter(actif=True).order_by("code"))
+    if not services_selectionnables:
+        services_selectionnables = list(Service.objects.all().order_by("code"))
+    kpi_services = services_selectionnables if multi else ([service_courant] if service_courant else [])
     service_kpi = service_courant
     service_id = (request.GET.get("service") or "").strip()
     if service_id.isdigit():
@@ -301,7 +306,25 @@ def service_list(request):
         "animations": AnimationConnexion.choix_services(),
         "type_service": type_service,
         "q": q,
+        "nb_services_hmd": len(SERVICES_HMD),
+        "nb_actifs": Service.objects.filter(actif=True).count(),
+        "nb_inactifs": Service.objects.filter(actif=False).count(),
     })
+
+
+@exiger_capacite(CapaciteCode.GERER_SERVICES, message="Seul l'administrateur peut restaurer les services HMD.")
+def service_seed_hmd(request):
+    """Restaure les 23 services HMD depuis l'interface (idempotent, non destructif)."""
+    if request.method != "POST":
+        return redirect("service_list")
+    crees, mis_a_jour = synchroniser_services_hmd()
+    _log(request.user, "restauration_services_hmd", None, f"{crees} créé(s), {mis_a_jour} mis à jour")
+    messages.success(
+        request,
+        f"Référentiel HMD synchronisé : {crees} service(s) créé(s), {mis_a_jour} mis à jour "
+        f"({len(SERVICES_HMD)} services de référence). Le statut actif/inactif existant est conservé.",
+    )
+    return redirect("service_list")
 
 
 @exiger_capacite(CapaciteCode.GERER_SERVICES, message="Seul l'administrateur peut gérer les services.")
@@ -351,10 +374,14 @@ def utilisateur_list(request):
 
 @exiger_capacite(CapaciteCode.GERER_COMPTES, message="Seul l'administrateur peut créer des comptes.")
 def utilisateur_create(request):
+    # La saisie/création d'un nouveau service est réservée aux comptes ayant
+    # la capacité « gérer les services » ; les autres voient uniquement le <select>.
+    peut_creer_service = peut_gerer_services(request.user)
     if request.method == "POST":
-        form = CompteUtilisateurForm(request.POST)
+        form = CompteUtilisateurForm(request.POST, peut_creer_service=peut_creer_service)
         if form.is_valid():
             d = form.cleaned_data
+            service_cree = bool(d["service"] and d["service"].pk is None)
             user = User.objects.create_user(
                 username=d["username"],
                 first_name=d["first_name"],
@@ -369,6 +396,9 @@ def utilisateur_create(request):
                 telephone=d["telephone"],
             )
             profil.capacites.set(d.get("capacites") or [])
+            if service_cree:
+                # Service saisi librement : on le trace explicitement dans l'audit.
+                _log(request.user, "creation_service_via_compte", d["service"], d["service"].nom)
             _log(
                 request.user,
                 "creation_compte",
@@ -378,7 +408,7 @@ def utilisateur_create(request):
             messages.success(request, f"Compte « {user.username} » créé.")
             return redirect("utilisateur_list")
     else:
-        form = CompteUtilisateurForm()
+        form = CompteUtilisateurForm(peut_creer_service=peut_creer_service)
     return render(request, "gestion/utilisateur_form.html", {"form": form, "titre": "Nouveau compte utilisateur"})
 
 
@@ -695,12 +725,14 @@ def apparence_config(request):
         cle: ImageApplication.objects.filter(cle=cle).first()
         for cle in ImageApplication.Cle.values
     }
-    services = Service.objects.all().order_by("code")
+    # Seuls les services actifs apparaissent dans les cartes KPI et les animations.
+    services = list(Service.objects.filter(actif=True).order_by("code"))
     return render(request, "gestion/apparence.html", {
         "form": form,
         "config": config,
         "images": images,
         "services": services,
+        "nb_services_hmd": len(SERVICES_HMD),
         "animations": AnimationConnexion.choix_services(),
         "capacites": Capacite.objects.all().order_by("code"),
     })
@@ -794,9 +826,18 @@ def carte_kpi_liste(request, service_id):
         "source_service": service,
         "destination_service": service,
     })
+    # Sélecteur : services actifs uniquement ; repli sur le service courant s'il
+    # est désactivé afin de ne jamais perdre l'accès à sa configuration.
+    services_select = list(Service.objects.filter(actif=True).order_by("code"))
+    if not services_select:
+        services_select = [service]
+    elif not service.actif and not any(s.pk == service.pk for s in services_select):
+        services_select.append(service)
+        services_select.sort(key=lambda s: s.code)
     return render(request, "gestion/carte_kpi_liste.html", {
         "service": service,
-        "services": Service.objects.all().order_by("code"),
+        "services": services_select,
+        "nb_services_hmd": len(SERVICES_HMD),
         "blocs": blocs,
         "nb_personnalises": len(cartes),
         "form_copie": form_copie,

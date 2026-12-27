@@ -23,6 +23,9 @@ from .models import (
 @admin.register(Service)
 class ServiceAdmin(admin.ModelAdmin):
     list_display = ("code", "nom", "type_service", "actif")
+    list_display_links = ("code", "nom")
+    # Le statut d'activation est directement modifiable/enregistrable en base (PostgreSQL).
+    list_editable = ("actif",)
     list_filter = ("type_service", "actif")
     search_fields = ("code", "nom")
 

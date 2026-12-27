@@ -1,0 +1,35 @@
+{# Sélecteur hybride : liste déroulante des services actifs + création conditionnelle. #}
+<div class="hmd-service-select" data-service-select="{{ widget.name }}">
+  <select name="{{ widget.name }}"{% include "django/forms/widgets/attrs.html" %}>
+    {% for group, options, index in widget.optgroups %}
+      {% if group %}
+        <optgroup label="{{ group }}">
+          {% for option in options %}<option value="{{ option.value }}"{% if option.selected %} selected{% endif %}>{{ option.label }}</option>{% endfor %}
+        </optgroup>
+      {% else %}
+        {% for option in options %}<option value="{{ option.value }}"{% if option.selected %} selected{% endif %}>{{ option.label }}</option>{% endfor %}
+      {% endif %}
+    {% endfor %}
+  </select>
+
+  {% if peut_creer_service %}
+    <input type="text"
+           name="{{ nouveau_nom }}"
+           id="id_{{ widget.name }}_nouveau"
+           class="form-control mt-2"
+           value="{{ nouveau_saisi }}"
+           placeholder="Nom du nouveau service (ex. IRM & Scanner)"
+           autocomplete="off"
+           style="display:none;">
+  {% endif %}
+
+  <div class="form-text mt-1">
+    <i class="bi bi-info-circle me-1"></i>
+    {{ nb_actifs }} service(s) actif(s) disponible(s).
+    {% if peut_creer_service %}
+      Sélectionnez « + Saisir un nouveau service… » pour en créer un (droit requis).
+    {% else %}
+      La création de service n'est pas autorisée pour ce compte.
+    {% endif %}
+  </div>
+</div>

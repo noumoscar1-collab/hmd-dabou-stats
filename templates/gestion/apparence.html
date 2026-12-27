@@ -18,7 +18,13 @@
       {% for s in services %}
         <a class="btn btn-sm btn-outline-primary" href="{% url 'carte_kpi_liste' s.pk %}"><i class="bi bi-palette2 me-1"></i>{{ s.code }} — {{ s.nom }}</a>
       {% empty %}
-        <span class="text-muted small">Aucun service configuré.</span>
+        <div role="alert" class="alert alert-warning small mb-0 w-100">
+          <i class="bi bi-exclamation-triangle me-1"></i>
+          Aucun service actif en base : les 6 blocs KPI ne peuvent pas être personnalisés.
+          Restaurez les {{ nb_services_hmd }} services HMD depuis
+          <a class="fw-semibold" href="{% url 'service_list' %}">Services de l'hôpital</a>
+          (bouton « Restaurer ») ou lancez <code>python manage.py seed_services_hmd</code>.
+        </div>
       {% endfor %}
     </div>
   </div>

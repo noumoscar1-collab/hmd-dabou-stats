@@ -13,7 +13,8 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python manage.py migrate
-python manage.py charger_donnees_hmd
+python manage.py seed_services_hmd      # restaure les 23 services HMD (idempotent)
+python manage.py charger_donnees_hmd    # indicateurs + tableaux SIG-DIIS (optionnel)
 python manage.py runserver
 ```
 Puis ouvrir http://127.0.0.1:8000/premiere-installation/ pour créer le premier compte administrateur.
@@ -28,6 +29,14 @@ Puis ouvrir http://127.0.0.1:8000/premiere-installation/ pour créer le premier 
 - **Voie B** : un autre superutilisateur connecté peut réinitialiser le mot de passe et le secret depuis la liste des comptes ; l'action est journalisée sans jamais consigner le secret.
 - **Passation obligatoire** : la suppression ou la désactivation du dernier superutilisateur actif est bloquée tant qu'un successeur actif n'est pas nommé (et promu) ; l'auto-suppression sans successeur est interdite.
 - **Conservation des données** : toutes les FK de traçabilité métier vers `User` sont en `SET_NULL, null=True, blank=True` ; supprimer un compte ne supprime aucun dossier, service, statistique, résultat ou rapport.
+
+## Services de l'hôpital (23 services HMD)
+- Le référentiel canonique des 23 services est défini dans `gestion/donnees_hmd.py` (`SERVICES_HMD`), partagé par `seed_services_hmd`, `charger_donnees_hmd`, la migration de données `0012_seed_services_hmd` et l'écran « Services de l'hôpital ».
+- Sur Render, `manage.py migrate` insère automatiquement les 23 services dans PostgreSQL (migration `0012`, idempotente). Pour les restaurer à tout moment : `python manage.py seed_services_hmd` ou le bouton « Restaurer les 23 services HMD » de `/services/`.
+- La commande ne crée jamais de doublon, met à jour nom/type si besoin et **conserve le statut actif/inactif** défini par l'administrateur.
+- `/services/` affiche la liste complète avec statut actif/inactif, bouton Activer/Désactiver (sans suppression de l'historique), ajout d'un nouveau service et accès direct aux cartes KPI ; le champ `actif` est aussi modifiable dans le Django admin (`list_editable`).
+- `/utilisateurs/nouveau/` propose un **sélecteur `<select>` des services actifs** ; la saisie d'un nouveau service n'est affichée/acceptée que pour les comptes disposant de la capacité `gerer_services`. Règle conservée : service obligatoire pour les rôles non admin/statisticien.
+- Seuls les services actifs apparaissent dans le sélecteur de création de compte et dans « Cartes KPI par service » (`/apparence/#cartes-kpi`), avec un message de repli invitant à restaurer les 23 services si la table est vide.
 
 ## Cartes KPI personnalisables par service
 - Les 6 blocs du tableau de bord (`patients`, `consultations`, `consult_attente`, `demandes_examens`, `examens_attente`, `services_actifs`) ont une configuration **unique par service** (`CarteKPI`, contrainte `(service, cle)`).

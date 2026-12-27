@@ -67,3 +67,22 @@
   </div>
 </div>
 {% endblock %}
+
+{% block scripts %}
+<script>
+  // Affiche la saisie d'un nouveau service uniquement si l'option « + Saisir un nouveau service… » est choisie.
+  (function () {
+    var select = document.querySelector('select[name="service"]');
+    if (!select) return;
+    var champNouveau = document.getElementById('id_service_nouveau');
+    function maj() {
+      if (!champNouveau) return;
+      var creation = select.value === '__nouveau__';
+      champNouveau.style.display = creation ? 'block' : 'none';
+      champNouveau.required = creation;
+    }
+    select.addEventListener('change', maj);
+    maj();
+  })();
+</script>
+{% endblock %}

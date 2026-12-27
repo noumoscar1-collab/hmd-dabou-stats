@@ -9,33 +9,11 @@ Inclut :
 
 from django.core.management.base import BaseCommand
 
+from gestion.donnees_hmd import SERVICES_HMD
 from gestion.models import IndicateurStatistique, Service, TableauSIG
 
-SERVICES = [
-    ("MED-GEN", "Médecine Générale", "consultation"),
-    ("PED", "Pédiatrie", "consultation"),
-    ("CHIR", "Chirurgie Générale", "consultation"),
-    ("GYNECO", "Gynécologie-Obstétrique", "consultation"),
-    ("DENTAIRE", "Cabinet Dentaire", "consultation"),
-    ("CARDIO", "Cardiologie", "consultation"),
-    ("URGENCES", "Urgences", "consultation"),
-    ("RHUMATO", "Rhumatologie", "consultation"),
-    ("DERMATO", "Dermatologie", "consultation"),
-    ("KINE", "Kinésithérapie / Rééducation", "consultation"),
-    ("HEPATO", "Hépato-Gastro-Entérologie", "consultation"),
-    ("ORL", "ORL", "consultation"),
-    ("HEMODIALYSE", "Hémodialyse", "consultation"),
-    ("OPHTALMO", "Ophtalmologie", "consultation"),
-    ("HOSP-MED", "Hospitalisation Médecine", "hospitalisation"),
-    ("HOSP-CHIR", "Hospitalisation Chirurgie", "hospitalisation"),
-    ("HOSP-GYNE", "Hospitalisation Gynéco-Obstétrique", "hospitalisation"),
-    ("HOSP-PED", "Hospitalisation Pédiatrie", "hospitalisation"),
-    ("LABO", "Laboratoire", "plateau_technique"),
-    ("IMAGERIE", "Imagerie / Radiologie", "plateau_technique"),
-    ("BLOC", "Bloc opératoire", "plateau_technique"),
-    ("MATERNITE", "Suivi mère-enfant / Maternité", "consultation"),
-    ("ADMIN", "Administration / Statistiques", "administration"),
-]
+# Source unique des 23 services HMD (partagée avec seed_services_hmd et la migration 0012).
+SERVICES = SERVICES_HMD
 
 INDICATEURS_COMMUNS = [
     ("CONSULTANTS", "Nombre de consultants", "nombre", "patients"),

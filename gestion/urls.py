@@ -18,6 +18,7 @@ urlpatterns = [
     path("services/nouveau/", views.service_form, name="service_create"),
     path("services/<int:pk>/modifier/", views.service_form, name="service_update"),
     path("services/<int:pk>/actif/", views.service_toggle_actif, name="service_toggle_actif"),
+    path("services/restaurer-hmd/", views.service_seed_hmd, name="service_seed_hmd"),
     path("utilisateurs/", views.utilisateur_list, name="utilisateur_list"),
     path("utilisateurs/nouveau/", views.utilisateur_create, name="utilisateur_create"),
     path("utilisateurs/<int:pk>/modifier/", views.utilisateur_update, name="utilisateur_update"),

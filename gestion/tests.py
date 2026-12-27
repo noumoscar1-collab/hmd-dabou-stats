@@ -7,6 +7,8 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import check_password
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
+from gestion.permissions import CapaciteCode
+
 from django.core.files.storage import default_storage
 from django.core.management import call_command
 from django.db import IntegrityError, transaction
@@ -15,6 +17,7 @@ from django.urls import reverse
 
 from .forms import PatientForm
 from .models import (
+    Capacite,
     CarteKPI,
     Consultation,
     DemandeExamen,
@@ -150,9 +153,10 @@ class GenerationCodeDossierTests(TestCase):
 class CircuitExamenEtSigTests(TestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user(username="accueil", password="testpass123")
-        self.service_demandeur = Service.objects.create(code="MED-GEN", nom="Médecine Générale")
-        self.service_executant = Service.objects.create(
-            code="LABO", nom="Laboratoire", type_service=Service.TypeService.PLATEAU_TECHNIQUE
+        # La migration 0012 précharge les 23 services HMD : on réutilise les référentiels.
+        self.service_demandeur, _ = Service.objects.get_or_create(code="MED-GEN", defaults={"nom": "Médecine Générale"})
+        self.service_executant, _ = Service.objects.get_or_create(
+            code="LABO", defaults={"nom": "Laboratoire", "type_service": Service.TypeService.PLATEAU_TECHNIQUE}
         )
         ProfilUtilisateur.objects.create(
             user=self.user, role=ProfilUtilisateur.Role.AGENT_ACCUEIL, service=self.service_demandeur
@@ -196,7 +200,7 @@ class CircuitExamenEtSigTests(TestCase):
 
     def test_acces_resultat_refuse_autre_service(self):
         autre = get_user_model().objects.create_user(username="autre", password="testpass123")
-        service_autre = Service.objects.create(code="PED", nom="Pédiatrie")
+        service_autre, _ = Service.objects.get_or_create(code="PED", defaults={"nom": "Pédiatrie"})
         ProfilUtilisateur.objects.create(user=autre, role=ProfilUtilisateur.Role.MEDECIN, service=service_autre)
         self.client.force_login(autre)
         rep = self.client.get(reverse("resultat_retrait"), {"code": self.demande.code_unique})
@@ -210,26 +214,26 @@ class GestionServicesEtComptesTests(TestCase):
     def setUp(self):
         self.admin = get_user_model().objects.create_user(username="admin_hmd", password="testpass123")
         ProfilUtilisateur.objects.create(user=self.admin, role=ProfilUtilisateur.Role.ADMIN)
-        self.service = Service.objects.create(code="MED-GEN", nom="Médecine Générale")
+        self.service, _ = Service.objects.get_or_create(code="MED-GEN", defaults={"nom": "Médecine Générale"})
 
     def test_admin_cree_un_service_depuis_l_application(self):
         self.client.force_login(self.admin)
         self.assertEqual(self.client.get(reverse("service_list")).status_code, 200)
         rep = self.client.post(reverse("service_create"), {
-            "code": " cardio ",
-            "nom": " Cardiologie ",
+            "code": " neuro ",
+            "nom": " Neurologie ",
             "type_service": Service.TypeService.CONSULTATION,
             "actif": "on",
         })
         self.assertEqual(rep.status_code, 302)
-        s = Service.objects.get(code="CARDIO")
-        self.assertEqual(s.nom, "Cardiologie")
+        s = Service.objects.get(code="NEURO")
+        self.assertEqual(s.nom, "Neurologie")
         # Doublon refusé
         rep2 = self.client.post(reverse("service_create"), {
-            "code": "CARDIO", "nom": "Autre", "type_service": Service.TypeService.CONSULTATION, "actif": "on",
+            "code": "NEURO", "nom": "Autre", "type_service": Service.TypeService.CONSULTATION, "actif": "on",
         })
         self.assertEqual(rep2.status_code, 200)
-        self.assertEqual(Service.objects.filter(code="CARDIO").count(), 1)
+        self.assertEqual(Service.objects.filter(code="NEURO").count(), 1)
 
     def test_admin_active_desactive_un_service(self):
         self.client.force_login(self.admin)
@@ -271,7 +275,8 @@ class GestionServicesEtComptesTests(TestCase):
         )
         self.assertTrue(form_existant.is_valid(), form_existant.errors)
         self.assertEqual(form_existant.cleaned_data["service"], self.service)
-        self.assertEqual(Service.objects.count(), 1)
+        nb_avant = Service.objects.count()
+        self.assertGreaterEqual(nb_avant, 23)  # référentiel HMD préchargé par la migration 0012
 
         form_nouveau = PatientForm(
             data={"nom": "DIALLO", "prenoms": "Moussa", "service": "Nouvelle Cardiologie"}, user=self.admin
@@ -283,7 +288,7 @@ class GestionServicesEtComptesTests(TestCase):
         patient = form_nouveau.save(commit=False)
         patient.save()
         self.assertEqual(patient.service, nouveau)
-        self.assertEqual(Service.objects.count(), 2)
+        self.assertEqual(Service.objects.count(), nb_avant + 1)
 
     def test_compte_cree_service_absent_a_la_volee(self):
         self.client.force_login(self.admin)
@@ -1054,5 +1059,211 @@ class CartesKPIParServiceTests(TestCase):
         r2 = subprocess.run([sys.executable, "-c", code], cwd=os.getcwd(), env=r2_env, capture_output=True, text=True)
         self.assertEqual(r2.returncode, 0, r2.stderr)
         self.assertIn("storages.backends.s3boto3.S3Boto3Storage", r2.stdout)
+
+
+class ServicesHMDTests(TestCase):
+    """Restauration du référentiel des 23 services HMD et sélecteur des comptes."""
+
+    MDP = "MotDePasseHmd!2026"
+
+    def setUp(self):
+        self.admin = get_user_model().objects.create_superuser(
+            username="admin_services", email="admin_services@hmd.ci", password=self.MDP
+        )
+        ProfilUtilisateur.objects.create(user=self.admin, role=ProfilUtilisateur.Role.ADMIN)
+
+    def test_migration_0012_precharge_les_23_services_actifs(self):
+        from gestion.donnees_hmd import SERVICES_HMD
+
+        codes = [code for code, _, _ in SERVICES_HMD]
+        self.assertEqual(len(codes), 23)
+        self.assertEqual(len(set(codes)), 23)
+        self.assertEqual(Service.objects.filter(code__in=codes).count(), 23)
+        self.assertEqual(Service.objects.filter(code__in=codes, actif=True).count(), 23)
+
+    def test_seed_services_hmd_idempotent_sans_ecraser_actif(self):
+        from gestion.donnees_hmd import SERVICES_HMD
+        from gestion.management.commands.seed_services_hmd import Command
+
+        avant = Service.objects.count()
+        call_command("seed_services_hmd", verbosity=0)
+        self.assertEqual(Service.objects.count(), avant)
+
+        # Un administrateur désactive un service et en renomme un autre.
+        med = Service.objects.get(code="MED-GEN")
+        med.actif = False
+        med.save(update_fields=["actif"])
+        ped = Service.objects.get(code="PED")
+        ped.nom = "Pédiatrie temporaire"
+        ped.save(update_fields=["nom"])
+
+        call_command("seed_services_hmd", verbosity=0)
+        self.assertEqual(Service.objects.count(), avant)
+        self.assertEqual(Service.objects.filter(code="MED-GEN").count(), 1)
+        med.refresh_from_db()
+        ped.refresh_from_db()
+        self.assertFalse(med.actif)  # le choix de l'administrateur est conservé
+        self.assertEqual(ped.nom, "Pédiatrie")
+        self.assertEqual(Command().help.count("23"), 1)
+
+    def test_selecteur_creation_compte_affiche_les_23_services_actifs(self):
+        from gestion.donnees_hmd import SERVICES_HMD
+
+        self.client.force_login(self.admin)
+        rep = self.client.get(reverse("utilisateur_create"))
+        self.assertEqual(rep.status_code, 200)
+        self.assertContains(rep, '<select name="service"')
+        for code, nom, _ in SERVICES_HMD:
+            self.assertContains(rep, f"{code} — {nom}")
+        self.assertContains(rep, '+ Saisir un nouveau service…')
+        self.assertContains(rep, 'id="id_service_nouveau"')
+
+        # Un service désactivé disparaît du sélecteur et ne peut plus être choisi.
+        ped = Service.objects.get(code="PED")
+        ped.actif = False
+        ped.save(update_fields=["actif"])
+        rep2 = self.client.get(reverse("utilisateur_create"))
+        self.assertNotContains(rep2, "PED — Pédiatrie")
+        post = self.client.post(reverse("utilisateur_create"), {
+            "username": "med_ped",
+            "password1": self.MDP,
+            "password2": self.MDP,
+            "role": ProfilUtilisateur.Role.MEDECIN,
+            "service": "PED",
+        })
+        self.assertEqual(post.status_code, 200)
+        self.assertContains(post, "désactivé")
+        self.assertFalse(get_user_model().objects.filter(username="med_ped").exists())
+
+        # Rétrocompatibilité : pk numérique accepté pour un service actif, refusé si inactif.
+        post_pk = self.client.post(reverse("utilisateur_create"), {
+            "username": "med_pk",
+            "password1": self.MDP,
+            "password2": self.MDP,
+            "role": ProfilUtilisateur.Role.MEDECIN,
+            "service": str(Service.objects.get(code="MED-GEN").pk),
+        })
+        self.assertEqual(post_pk.status_code, 302)
+        self.assertEqual(get_user_model().objects.get(username="med_pk").profil.service.code, "MED-GEN")
+        post_pk_inactif = self.client.post(reverse("utilisateur_create"), {
+            "username": "med_pk_inactif",
+            "password1": self.MDP,
+            "password2": self.MDP,
+            "role": ProfilUtilisateur.Role.MEDECIN,
+            "service": str(ped.pk),
+        })
+        self.assertEqual(post_pk_inactif.status_code, 200)
+        self.assertFalse(get_user_model().objects.filter(username="med_pk_inactif").exists())
+
+    def test_selection_depuis_liste_et_creation_conditionnelle(self):
+        self.client.force_login(self.admin)
+        # Choix par nom dans le <select> (valeur = nom du service actif).
+        rep = self.client.post(reverse("utilisateur_create"), {
+            "username": "choix_select",
+            "password1": self.MDP,
+            "password2": self.MDP,
+            "role": ProfilUtilisateur.Role.MEDECIN,
+            "service": "Médecine Générale",
+        })
+        self.assertEqual(rep.status_code, 302)
+        self.assertEqual(get_user_model().objects.get(username="choix_select").profil.service.code, "MED-GEN")
+
+        # Création d'un nouveau service via l'option hybride (droit gerer_services).
+        rep2 = self.client.post(reverse("utilisateur_create"), {
+            "username": "choix_nouveau",
+            "password1": self.MDP,
+            "password2": self.MDP,
+            "role": ProfilUtilisateur.Role.TECHNICIEN_EXAMEN,
+            "service": "__nouveau__",
+            "service_nouveau": "IRM & Scanner",
+        })
+        self.assertEqual(rep2.status_code, 302)
+        self.assertEqual(get_user_model().objects.get(username="choix_nouveau").profil.service.nom, "IRM & Scanner")
+
+        # Compte habilité à créer des comptes mais SANS droit de créer des services
+        # (rôle statisticien + capacité GERER_COMPTES uniquement).
+        capteur = get_user_model().objects.create_user(username="capteur", password=self.MDP)
+        ProfilUtilisateur.objects.create(user=capteur, role=ProfilUtilisateur.Role.STATISTICIEN)
+        capacite_comptes = Capacite.objects.get(code=CapaciteCode.GERER_COMPTES)
+        capteur.profil.capacites.add(capacite_comptes)
+        self.client.force_login(capteur)
+        page = self.client.get(reverse("utilisateur_create"))
+        self.assertContains(page, '<select name="service"')
+        self.assertNotContains(page, 'id="id_service_nouveau"')
+        self.assertNotContains(page, '<option value="__nouveau__"')
+        rep3 = self.client.post(reverse("utilisateur_create"), {
+            "username": "sans_droit",
+            "password1": self.MDP,
+            "password2": self.MDP,
+            "role": ProfilUtilisateur.Role.MEDECIN,
+            "service": "Service inventé",
+        })
+        self.assertEqual(rep3.status_code, 200)
+        self.assertFalse(Service.objects.filter(nom="Service inventé").exists())
+        self.assertFalse(get_user_model().objects.filter(username="sans_droit").exists())
+
+    def test_services_actifs_dans_apparence_kpi_et_repli_si_table_vide(self):
+        from .forms import CopieCarteKPIForm
+
+        self.client.force_login(self.admin)
+        rep = self.client.get(reverse("apparence_config"))
+        self.assertContains(rep, 'id="cartes-kpi"')
+        self.assertContains(rep, "MED-GEN — Médecine Générale")
+        self.assertNotContains(rep, "Aucun service configuré")
+
+        active = Service.objects.filter(actif=True).first()
+        ped = Service.objects.get(code="PED")
+        ped.actif = False
+        ped.save(update_fields=["actif"])
+        kpi = self.client.get(reverse("carte_kpi_liste", args=[active.pk]))
+        self.assertContains(kpi, "Service ciblé")
+        self.assertNotContains(kpi, "PED — Pédiatrie")
+        form_copie = CopieCarteKPIForm()
+        self.assertNotIn(ped, form_copie.fields["source_service"].queryset)
+
+        # Repli : table vide -> message d'aide + restauration via l'écran.
+        Service.objects.all().delete()
+        vide = self.client.get(reverse("apparence_config"))
+        self.assertContains(vide, "Aucun service actif en base")
+        self.assertContains(vide, "seed_services_hmd")
+        restaure = self.client.post(reverse("service_seed_hmd"))
+        self.assertEqual(restaure.status_code, 302)
+        self.assertEqual(Service.objects.filter(actif=True).count(), 23)
+
+    def test_toggle_actif_conserve_historique_et_admin_persiste_le_champ(self):
+        from django.contrib import admin as django_admin
+
+        self.assertIn("actif", django_admin.site._registry[Service].list_editable)
+        med = Service.objects.get(code="MED-GEN")
+        patient = Patient.objects.create(nom="KOUASSI", prenoms="Awa", service=med)
+        self.client.force_login(self.admin)
+
+        rep = self.client.post(reverse("service_toggle_actif", args=[med.pk]))
+        self.assertEqual(rep.status_code, 302)
+        med.refresh_from_db()
+        self.assertFalse(med.actif)
+        patient.refresh_from_db()
+        self.assertEqual(patient.service_id, med.pk)  # historique conservé
+
+        # La restauration ne réactive pas un service volontairement désactivé.
+        self.client.post(reverse("service_seed_hmd"))
+        med.refresh_from_db()
+        self.assertFalse(med.actif)
+
+        rep2 = self.client.post(reverse("service_toggle_actif", args=[med.pk]))
+        self.assertEqual(rep2.status_code, 302)
+        med.refresh_from_db()
+        self.assertTrue(med.actif)
+        self.assertTrue(Patient.objects.filter(pk=patient.pk).exists())
+
+        # Persistance via le Django admin (champ actif éditable).
+        self.client.post(reverse("admin:gestion_service_change", args=[med.pk]), {
+            "code": "MED-GEN",
+            "nom": med.nom,
+            "type_service": med.type_service,
+            "animation_connexion": med.animation_connexion,
+        })
+        med.refresh_from_db()
+        self.assertFalse(med.actif)  # case décochée = False en base
 
 

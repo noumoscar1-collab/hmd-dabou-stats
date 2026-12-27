@@ -92,6 +92,96 @@ class ServiceSelectionField(forms.CharField):
         )
 
 
+class ServiceSelectWidget(forms.Select):
+    """<select> clair des services actifs + saisie d'un nouveau nom (si autorisé).
+
+    - Le champ `service` reste un champ texte : une valeur de nom/code existant ou
+      un nouveau nom est résolue par `ServiceSelectionField.clean`, ce qui conserve
+      la rétrocompatibilité avec les anciens POST en saisie libre.
+    - Le rendu propose néanmoins une vraie liste déroulante alimentée par
+      `Service.objects.filter(actif=True)` (les 23 services HMD après seed).
+    - La création d'un nouveau service n'est proposée que si l'utilisateur dispose
+      de la capacité `gerer_services`.
+    """
+
+    template_name = "gestion/widgets/service_select.html"
+    OPTION_NOUVEAU = "__nouveau__"
+
+    def __init__(self, *args, peut_creer_service=True, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.peut_creer_service = peut_creer_service
+        self._nouveau_saisi = ""
+
+    def format_value(self, value):
+        """Convertit une instance ou un pk en nom de service pour pré-sélectionner l'option."""
+        if isinstance(value, Service):
+            return value.nom
+        if isinstance(value, int) or (isinstance(value, str) and value.strip().isdigit()):
+            service = Service.objects.filter(pk=int(value)).first()
+            return service.nom if service else ""
+        return value or ""
+
+    def value_from_datadict(self, data, files, name):
+        """Lit soit le service choisi dans la liste, soit le nom du nouveau service."""
+        brut = (data.get(name) or "").strip()
+        if brut == self.OPTION_NOUVEAU:
+            self._nouveau_saisi = (data.get(f"{name}_nouveau") or "").strip()
+            return self._nouveau_saisi
+        return brut
+
+    def get_context(self, name, value, attrs):
+        # Construit les options à chaque rendu : reflète immédiatement les services
+        # ajoutés / activés / désactivés depuis « Services de l'hôpital ».
+        services_actifs = list(Service.objects.filter(actif=True).order_by("code"))
+        choix = [("", "— Aucun service —")]
+        choix += [(s.nom, f"{s.code} — {s.nom}") for s in services_actifs]
+        if self.peut_creer_service:
+            choix.append((self.OPTION_NOUVEAU, "+ Saisir un nouveau service…"))
+        elif value and value == self._nouveau_saisi and self._nouveau_saisi:
+            # Repli si la table est vide et qu'une valeur libre a été postée.
+            choix.append((self._nouveau_saisi, self._nouveau_saisi))
+        self.choices = choix
+        contexte = super().get_context(name, value, attrs)
+        contexte["widget"]["attrs"]["class"] = "form-select"
+        contexte["peut_creer_service"] = self.peut_creer_service
+        contexte["nouveau_nom"] = f"{name}_nouveau"
+        contexte["nouveau_saisi"] = self._nouveau_saisi
+        contexte["nb_actifs"] = len(services_actifs)
+        return contexte
+
+
+class CompteServiceSelectionField(ServiceSelectionField):
+    """Sélection de service pour la création de compte, avec contrôle des droits."""
+
+    def __init__(self, *args, peut_creer_service=True, **kwargs):
+        self.peut_creer_service = peut_creer_service
+        kwargs["widget"] = ServiceSelectWidget(peut_creer_service=peut_creer_service)
+        super().__init__(*args, **kwargs)
+
+    def clean(self, value):
+        # Refuse un service désactivé ou la création non autorisée AVANT toute
+        # écriture automatique dans la table Service (pk, code, nom ou instance).
+        texte = " ".join(value.split()) if isinstance(value, str) else value
+        if texte:
+            existant = None
+            if isinstance(texte, Service):
+                existant = texte
+            elif isinstance(texte, int) or (isinstance(texte, str) and texte.strip().isdigit()):
+                existant = Service.objects.filter(pk=int(texte)).first()
+            else:
+                existant = Service.objects.filter(Q(code__iexact=texte) | Q(nom__iexact=texte)).first()
+            if existant and not existant.actif:
+                raise ValidationError(
+                    "Ce service est désactivé : sélectionnez un service actif "
+                    "ou réactivez-le dans « Services de l'hôpital »."
+                )
+            if not existant and not self.peut_creer_service:
+                raise ValidationError(
+                    "Vous n'avez pas le droit de créer un service : choisissez un service actif de la liste."
+                )
+        return super().clean(texte)
+
+
 def _activer_selection_dynamique(form, champs, user=None):
     """Active la sélection hybride pour admin, statisticien et capacité multi-services.
 
@@ -448,13 +538,33 @@ class CompteUtilisateurForm(forms.Form):
     password1 = forms.CharField(label="Mot de passe", widget=forms.PasswordInput, min_length=8)
     password2 = forms.CharField(label="Confirmer le mot de passe", widget=forms.PasswordInput)
     role = forms.ChoiceField(label="Rôle", choices=ProfilUtilisateur.Role.choices)
-    service = ServiceSelectionField(
+    # Sélecteur des services actifs (+ création conditionnelle si droit gerer_services).
+    service = CompteServiceSelectionField(
         label="Service rattaché",
         required=False,
-        help_text="Choisissez un service existant ou saisissez un nouveau nom. Obligatoire pour les rôles non admin/statisticien.",
     )
     telephone = forms.CharField(label="Téléphone", max_length=30, required=False)
     capacites = _champ_capacites()
+
+    def __init__(self, *args, peut_creer_service=True, **kwargs):
+        """`peut_creer_service` provient des permissions de l'administrateur connecté."""
+        super().__init__(*args, **kwargs)
+        champ = self.fields["service"]
+        champ.peut_creer_service = peut_creer_service
+        champ.widget.peut_creer_service = peut_creer_service
+        nb_actifs = Service.objects.filter(actif=True).count()
+        if peut_creer_service:
+            champ.help_text = (
+                "Choisissez un service actif de l'HMD ou saisissez un nouveau nom. "
+                "Obligatoire pour les rôles non admin/statisticien."
+            )
+            if not nb_actifs:
+                champ.help_text += " Aucun service actif : utilisez « Restaurer les 23 services HMD » ou saisissez un nom."
+        else:
+            champ.help_text = (
+                "Choisissez un service actif de l'HMD "
+                "(obligatoire pour les rôles non admin/statisticien)."
+            )
 
     def clean_username(self):
         username = (self.cleaned_data.get("username") or "").strip()
@@ -968,7 +1078,11 @@ class CopieCarteKPIForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        services = Service.objects.all().order_by("code")
+        # Seuls les services actifs sont proposés ; repli sur tous les services
+        # si la table est vide ou totalement désactivée.
+        services = Service.objects.filter(actif=True).order_by("code")
+        if not services.exists():
+            services = Service.objects.all().order_by("code")
         self.fields["source_service"].queryset = services
         self.fields["destination_service"].queryset = services
 
