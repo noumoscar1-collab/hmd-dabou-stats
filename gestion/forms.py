@@ -113,13 +113,22 @@ class ServiceSelectWidget(forms.Select):
         self._nouveau_saisi = ""
 
     def format_value(self, value):
-        """Convertit une instance ou un pk en nom de service pour pré-sélectionner l'option."""
+        """Convertit une instance ou un pk en liste de noms pour pré-sélectionner l'option.
+
+        `ChoiceWidget.optgroups` teste `str(subvalue) in value` : la valeur doit être
+        une liste (comme `forms.Select.format_value`), sinon une chaîne vide ferait
+        correspondre « — Aucun service — » par sous-chaîne avant le vrai service.
+        """
         if isinstance(value, Service):
-            return value.nom
-        if isinstance(value, int) or (isinstance(value, str) and value.strip().isdigit()):
+            nom = value.nom
+        elif isinstance(value, int) or (isinstance(value, str) and value.strip().isdigit()):
             service = Service.objects.filter(pk=int(value)).first()
-            return service.nom if service else ""
-        return value or ""
+            nom = service.nom if service else ""
+        elif isinstance(value, (list, tuple)):
+            return [str(v) if v is not None else "" for v in value]
+        else:
+            nom = value or ""
+        return [str(nom)]
 
     def value_from_datadict(self, data, files, name):
         """Lit soit le service choisi dans la liste, soit le nom du nouveau service."""
@@ -133,11 +142,12 @@ class ServiceSelectWidget(forms.Select):
         # Construit les options à chaque rendu : reflète immédiatement les services
         # ajoutés / activés / désactivés depuis « Services de l'hôpital ».
         services_actifs = list(Service.objects.filter(actif=True).order_by("code"))
+        selection = value[0] if isinstance(value, (list, tuple)) and value else value
         choix = [("", "— Aucun service —")]
         choix += [(s.nom, f"{s.code} — {s.nom}") for s in services_actifs]
         if self.peut_creer_service:
             choix.append((self.OPTION_NOUVEAU, "+ Saisir un nouveau service…"))
-        elif value and value == self._nouveau_saisi and self._nouveau_saisi:
+        elif selection and selection == self._nouveau_saisi and self._nouveau_saisi:
             # Repli si la table est vide et qu'une valeur libre a été postée.
             choix.append((self._nouveau_saisi, self._nouveau_saisi))
         self.choices = choix
@@ -592,13 +602,16 @@ class ProfilUtilisateurForm(forms.ModelForm):
         model = ProfilUtilisateur
         fields = ["role", "service", "telephone", "capacites"]
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, peut_creer_service=True, **kwargs):
         super().__init__(*args, **kwargs)
         if self.instance and self.instance.user_id:
             self.fields["is_active"].initial = self.instance.user.is_active
-        self.fields["service"] = ServiceSelectionField(
+        # Résout un service existant par code OU par nom (y compris après renommage)
+        # sans créer de doublon ; bloque la saisie libre si l'acteur n'a pas le droit.
+        self.fields["service"] = CompteServiceSelectionField(
             required=False,
             initial=self.instance.service if self.instance else None,
+            peut_creer_service=peut_creer_service,
         )
 
     def clean(self):

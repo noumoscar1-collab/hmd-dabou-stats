@@ -513,13 +513,17 @@ def utilisateur_create(request):
 
 @exiger_capacite(CapaciteCode.GERER_COMPTES, message="Seul l'administrateur peut modifier les comptes.")
 def utilisateur_update(request, pk):
-    profil = get_object_or_404(ProfilUtilisateur.objects.select_related("user"), pk=pk)
+    profil = get_object_or_404(ProfilUtilisateur.objects.select_related("user", "service"), pk=pk)
     cible = profil.user
     successeurs = successeurs_potentials(cible) if cible.is_superuser else User.objects.none()
     autres_superusers = User.objects.exclude(pk=cible.pk).filter(is_superuser=True, is_active=True).count()
+    # Cohérence avec la création de compte : seul un administrateur habilité peut
+    # créer un service à la volée ; les autres choisissent un service existant.
+    peut_creer_service = peut_gerer_services(request.user)
+    kwargs_form = {"peut_creer_service": peut_creer_service}
 
     if request.method == "POST":
-        form = ProfilUtilisateurForm(request.POST, instance=profil)
+        form = ProfilUtilisateurForm(request.POST, instance=profil, **kwargs_form)
         if form.is_valid():
             actif = form.cleaned_data.get("is_active", True)
             # Règle de passation : interdiction de désactiver le dernier superutilisateur actif.
@@ -534,7 +538,8 @@ def utilisateur_update(request, pk):
                         promouvoir_si_necessaire(cible, successeur)
                         cible.is_active = False
                         cible.save(update_fields=["is_active"])
-                        profil.save()
+                        # form.save() applique rôle/service/téléphone ET enregistre les capacités M2M.
+                        form.save()
                         _log(
                             request.user,
                             "desactivation_admin_avec_passation",
@@ -544,19 +549,22 @@ def utilisateur_update(request, pk):
                     messages.success(request, f"Compte « {cible.username} » désactivé après passation.")
                     return redirect("utilisateur_list")
             else:
-                cible.is_active = actif
-                cible.save(update_fields=["is_active"])
-                profil.save()
-                _log(
-                    request.user,
-                    "modification_compte",
-                    cible,
-                    f"{cible.username} ({profil.role}, actif={actif}, capacités={[c.code for c in form.cleaned_data.get('capacites', [])]})",
-                )
+                with transaction.atomic():
+                    cible.is_active = actif
+                    cible.save(update_fields=["is_active"])
+                    # Régression corrigée : profil.save() ignorait les données nettoyées
+                    # du formulaire (service, rôle, téléphone, capacités supplémentaires).
+                    form.save()
+                    _log(
+                        request.user,
+                        "modification_compte",
+                        cible,
+                        f"{cible.username} ({profil.role}, actif={actif}, capacités={[c.code for c in form.cleaned_data.get('capacites', [])]})",
+                    )
                 messages.success(request, f"Compte « {cible.username} » mis à jour.")
                 return redirect("utilisateur_list")
     else:
-        form = ProfilUtilisateurForm(instance=profil)
+        form = ProfilUtilisateurForm(instance=profil, **kwargs_form)
     return render(request, "gestion/utilisateur_form.html", {
         "form": form,
         "titre": f"Modifier le compte {cible.username}",

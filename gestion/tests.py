@@ -320,6 +320,210 @@ class GestionServicesEtComptesTests(TestCase):
         self.assertTrue(patient.identifiant_interne.startswith("1-"))
 
 
+class ModificationCompteTests(TestCase):
+    """Régression de /utilisateurs/<pk>/modifier/ : persistance du service et des capacités."""
+
+    @staticmethod
+    def _ligne_html(html, username):
+        """Extrait la ligne <tr> du tableau correspondant à un identifiant."""
+        for morceau in html.split("<tr>")[1:]:
+            ligne = morceau.split("</tr>")[0]
+            if f">{username}<" in ligne:
+                return ligne
+        raise AssertionError(f"Ligne introuvable pour le compte {username}")
+
+    def setUp(self):
+        self.admin = get_user_model().objects.create_user(username="admin_modif", password="testpass123")
+        ProfilUtilisateur.objects.create(user=self.admin, role=ProfilUtilisateur.Role.ADMIN)
+        self.service_initial, _ = Service.objects.get_or_create(
+            code="MED-GEN", defaults={"nom": "Médecine Générale"}
+        )
+        self.cardio = Service.objects.get(code="CARDIO")
+        self.cap_rapports = Capacite.objects.get(code=CapaciteCode.GERER_RAPPORTS)
+        self.cap_ouvrir = Capacite.objects.get(code=CapaciteCode.OUVRIR_DOSSIER_PATIENT)
+
+    def test_formulaire_modification_preselecte_service_et_capacites(self):
+        """Le formulaire GET présélectionne le service courant (pas « — Aucun service — »)."""
+        self.client.force_login(self.admin)
+        cible = get_user_model().objects.create_user(username="cardio_preselect", password="testpass123")
+        profil = ProfilUtilisateur.objects.create(
+            user=cible, role=ProfilUtilisateur.Role.MEDECIN, service=self.cardio
+        )
+        profil.capacites.add(self.cap_rapports)
+
+        rep = self.client.get(reverse("utilisateur_update", args=[profil.pk]))
+        self.assertEqual(rep.status_code, 200)
+        html = rep.content.decode("utf-8")
+        self.assertIn(f'<option value="{self.cardio.nom}" selected>', html)
+        self.assertNotIn('<option value="" selected>', html)
+        self.assertRegex(
+            html, rf'name="capacites" value="{self.cap_rapports.pk}"[^>]*checked'
+        )
+
+    def test_post_persiste_service_et_capacites_en_base_et_dans_liste(self):
+        """Les cases cochées et le service choisi sont enregistrés puis affichés sur /utilisateurs/."""
+        self.client.force_login(self.admin)
+        cible = get_user_model().objects.create_user(username="cardio_hmd", password="testpass123")
+        profil = ProfilUtilisateur.objects.create(
+            user=cible,
+            role=ProfilUtilisateur.Role.MEDECIN,
+            service=self.service_initial,
+        )
+        self.assertEqual(profil.capacites.count(), 0)
+
+        rep = self.client.post(reverse("utilisateur_update", args=[profil.pk]), {
+            "role": ProfilUtilisateur.Role.MEDECIN,
+            "service": self.cardio.nom,  # saisie par nom (« Cardiologie »), pas par code
+            "telephone": "07 00 11 22 33",
+            "is_active": "on",
+            "capacites": [str(self.cap_rapports.pk), str(self.cap_ouvrir.pk)],
+        })
+        self.assertEqual(rep.status_code, 302)
+        self.assertEqual(rep.url, reverse("utilisateur_list"))
+        from django.contrib.messages import get_messages
+        self.assertTrue(any("mis à jour" in str(m) for m in get_messages(rep.wsgi_request)))
+
+        profil.refresh_from_db()
+        self.assertEqual(profil.service, self.cardio)
+        self.assertEqual(profil.telephone, "07 00 11 22 33")
+        self.assertCountEqual(
+            list(profil.capacites.values_list("code", flat=True)),
+            [self.cap_rapports.code, self.cap_ouvrir.code],
+        )
+        cible.refresh_from_db()
+        self.assertTrue(cible.is_active)
+
+        html = self.client.get(reverse("utilisateur_list")).content.decode("utf-8")
+        ligne = self._ligne_html(html, "cardio_hmd")
+        self.assertIn("Cardiologie", ligne)
+        self.assertIn("CARDIO", ligne)
+        self.assertNotIn("Médecine Générale", ligne)
+        self.assertIn(self.cap_rapports.get_code_display(), ligne)
+        self.assertIn(self.cap_ouvrir.get_code_display(), ligne)
+        self.assertNotIn("— (droits du rôle uniquement)", ligne)
+
+    def test_post_decoche_capacites_et_change_service_par_code(self):
+        """Décocher toutes les cases vide la M2M ; le code de service résout le FK existant."""
+        self.client.force_login(self.admin)
+        cible = get_user_model().objects.create_user(username="medecin_code", password="testpass123")
+        profil = ProfilUtilisateur.objects.create(
+            user=cible,
+            role=ProfilUtilisateur.Role.MEDECIN,
+            service=self.cardio,
+        )
+        profil.capacites.set([self.cap_rapports, self.cap_ouvrir])
+        nb_services = Service.objects.count()
+
+        rep = self.client.post(reverse("utilisateur_update", args=[profil.pk]), {
+            "role": ProfilUtilisateur.Role.MEDECIN,
+            "service": self.service_initial.code,  # « MED-GEN »
+            "telephone": "",
+            "is_active": "on",
+            # aucune clé « capacites » : toutes les cases décochées
+        })
+        self.assertEqual(rep.status_code, 302)
+        profil.refresh_from_db()
+        self.assertEqual(profil.service, self.service_initial)
+        self.assertEqual(profil.capacites.count(), 0)
+        self.assertEqual(Service.objects.count(), nb_services)
+
+        ligne = self._ligne_html(
+            self.client.get(reverse("utilisateur_list")).content.decode("utf-8"), "medecin_code"
+        )
+        self.assertIn("Médecine Générale", ligne)
+        self.assertIn("MED-GEN", ligne)
+        self.assertNotIn("Cardiologie", ligne)
+        self.assertIn("— (droits du rôle uniquement)", ligne)
+
+    def test_service_renomme_resolu_sans_doublon_ni_rupture_de_liaison(self):
+        """Un service renommé est retrouvé par son nouveau nom : FK et dossiers préservés."""
+        self.client.force_login(self.admin)
+        patient = Patient.objects.create(
+            nom="KOUASSI", prenoms="Aya", service=self.cardio, cree_par=self.admin
+        )
+        self.cardio.nom = "Cardiologie Adulte"
+        self.cardio.save(update_fields=["nom"])
+        cible = get_user_model().objects.create_user(username="cardio_renomme", password="testpass123")
+        profil = ProfilUtilisateur.objects.create(
+            user=cible, role=ProfilUtilisateur.Role.MEDECIN, service=self.service_initial
+        )
+        nb_services = Service.objects.count()
+
+        rep = self.client.post(reverse("utilisateur_update", args=[profil.pk]), {
+            "role": ProfilUtilisateur.Role.MEDECIN,
+            "service": "Cardiologie Adulte",
+            "is_active": "on",
+            "capacites": [str(self.cap_rapports.pk)],
+        })
+        self.assertEqual(rep.status_code, 302)
+        self.assertEqual(Service.objects.count(), nb_services)
+        self.assertEqual(Service.objects.filter(code="CARDIO").count(), 1)
+        self.assertEqual(Service.objects.filter(nom="Cardiologie Adulte").count(), 1)
+        profil.refresh_from_db()
+        self.assertEqual(profil.service_id, self.cardio.pk)
+        patient.refresh_from_db()
+        self.assertEqual(patient.service_id, self.cardio.pk)
+
+        ligne = self._ligne_html(
+            self.client.get(reverse("utilisateur_list")).content.decode("utf-8"), "cardio_renomme"
+        )
+        self.assertIn("Cardiologie Adulte", ligne)
+        self.assertIn("CARDIO", ligne)
+        self.assertIn(self.cap_rapports.get_code_display(), ligne)
+
+    def test_passation_admin_conserve_aussi_les_changements_du_formulaire(self):
+        """La branche désactivation avec passation enregistre également service et capacités."""
+        super_admin = get_user_model().objects.create_superuser(
+            username="admin_passation", email="passation@hmd.ci", password="testpass123"
+        )
+        profil_super = ProfilUtilisateur.objects.create(
+            user=super_admin, role=ProfilUtilisateur.Role.ADMIN, service=self.service_initial
+        )
+        self.client.force_login(super_admin)
+
+        rep = self.client.post(reverse("utilisateur_update", args=[profil_super.pk]), {
+            "role": ProfilUtilisateur.Role.ADMIN,
+            "service": self.cardio.nom,
+            "telephone": "07 99 88 77 66",
+            "successeur_id": str(self.admin.pk),
+            "capacites": [str(self.cap_ouvrir.pk)],
+        })
+        self.assertEqual(rep.status_code, 302)
+        super_admin.refresh_from_db()
+        self.admin.refresh_from_db()
+        profil_super.refresh_from_db()
+        self.assertFalse(super_admin.is_active)
+        self.assertTrue(self.admin.is_superuser)
+        self.assertEqual(profil_super.service, self.cardio)
+        self.assertEqual(profil_super.telephone, "07 99 88 77 66")
+        self.assertEqual(list(profil_super.capacites.values_list("code", flat=True)), [self.cap_ouvrir.code])
+
+    def test_capacite_gerer_comptes_sans_gerer_services_ne_cree_pas_de_service(self):
+        """Un gestionnaire de comptes ne peut pas créer un service doublon à la volée."""
+        gestionnaire = get_user_model().objects.create_user(username="gestionnaire", password="testpass123")
+        profil_g = ProfilUtilisateur.objects.create(
+            user=gestionnaire, role=ProfilUtilisateur.Role.STATISTICIEN
+        )
+        profil_g.capacites.add(Capacite.objects.get(code=CapaciteCode.GERER_COMPTES))
+        cible = get_user_model().objects.create_user(username="cible_g", password="testpass123")
+        profil = ProfilUtilisateur.objects.create(
+            user=cible, role=ProfilUtilisateur.Role.MEDECIN, service=self.service_initial
+        )
+        nb_services = Service.objects.count()
+        self.client.force_login(gestionnaire)
+
+        rep = self.client.post(reverse("utilisateur_update", args=[profil.pk]), {
+            "role": ProfilUtilisateur.Role.MEDECIN,
+            "service": "Service Inventé Sans Droit",
+            "is_active": "on",
+        })
+        self.assertEqual(rep.status_code, 200)
+        self.assertTrue(rep.context["form"].errors.get("service"))
+        self.assertEqual(Service.objects.count(), nb_services)
+        profil.refresh_from_db()
+        self.assertEqual(profil.service, self.service_initial)
+
+
 class PermissionsGranulairesTests(TestCase):
     def setUp(self):
         self.User = get_user_model()

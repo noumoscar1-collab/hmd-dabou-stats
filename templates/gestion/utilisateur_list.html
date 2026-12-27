@@ -42,7 +42,12 @@
       <td>{{ p.user.username }}{% if p.user.is_superuser %} <span class="badge text-bg-dark" title="Superutilisateur"><i class="bi bi-shield-fill-check"></i> Admin</span>{% endif %}</td>
       <td>{{ p.user.get_full_name|default:"-" }}</td>
       <td>{{ p.get_role_display }}</td>
-      <td>{{ p.service.code|default:"-" }}</td>
+      <td>
+        {% if p.service %}
+          <span title="Code du service : {{ p.service.code }}">{{ p.service.nom }}</span>
+          <span class="badge text-bg-light border text-muted ms-1">{{ p.service.code }}</span>
+        {% else %}—{% endif %}
+      </td>
       <td>
         {% for c in p.capacites.all %}
           <span class="badge text-bg-info text-dark mb-1">{{ c.get_code_display }}</span>
