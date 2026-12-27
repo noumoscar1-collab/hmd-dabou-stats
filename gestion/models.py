@@ -8,6 +8,7 @@ from django.db import IntegrityError, models, transaction
 from django.templatetags.static import static
 from django.utils import timezone
 
+from .crypto_codes import chiffrer_code, dechiffrer_code
 from .permissions import AnimationConnexion, CapaciteCode
 from .securite_admin import normaliser_secret
 
@@ -216,6 +217,92 @@ class SecuriteAdmin(models.Model):
     def marquer_utilisation(self):
         self.derniere_utilisation = timezone.now()
         self.save(update_fields=["derniere_utilisation", "date_mise_a_jour"])
+
+
+class SecretCompte(models.Model):
+    """Code d'accès d'un compte, consultable par un admin après vérification.
+
+    - Le mot de passe d'authentification de Django (`auth_user.password`) reste
+      un hash irréversible : ce modèle est un registre de référence distinct,
+      rempli uniquement à la création ou à la réinitialisation du code.
+    - `code_acces_chiffre` contient un jeton Fernet réversible, jamais le texte
+      en clair ; la clé vient de `SECRET_CODE_FERNET_KEY` (voir crypto_codes.py).
+    - FK en SET_NULL pour conserver la trace chiffrée si un compte est supprimé
+      (cohérence avec la règle de conservation des données métier HMD).
+    """
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="secret_compte",
+        verbose_name="Compte utilisateur",
+    )
+    code_acces_chiffre = models.TextField("Code d'accès chiffré (Fernet)", blank=True)
+    date_creation = models.DateTimeField("Date de création", auto_now_add=True)
+    date_maj = models.DateTimeField("Dernière mise à jour", auto_now=True)
+
+    class Meta:
+        verbose_name = "Code d'accès chiffré"
+        verbose_name_plural = "Codes d'accès chiffrés"
+
+    def __str__(self):
+        identifiant = self.user.username if self.user else "compte supprimé"
+        return f"Code d'accès de {identifiant} (chiffré)"
+
+    def definir_code(self, code_en_clair):
+        """Chiffre puis enregistre le code ; n'écrit jamais le clair dans un log."""
+        self.code_acces_chiffre = chiffrer_code(code_en_clair)
+        self.save(update_fields=["code_acces_chiffre", "date_maj"])
+
+    def lire_code(self):
+        """Déchiffre le code pour un administrateur préalablement authentifié."""
+        return dechiffrer_code(self.code_acces_chiffre)
+
+
+class JournalConsultationCode(models.Model):
+    """Audit lecture seule de toute consultation / modification de code d'accès.
+
+    Aucun secret en clair n'est stocké ici : uniquement qui, pour quel compte,
+    quelle action, quand, depuis quelle IP et avec quel user_agent (tronqué).
+    """
+
+    class Action(models.TextChoices):
+        REVELATION = "REVELATION", "Révélation du code"
+        MODIFICATION = "MODIFICATION", "Création / modification du code"
+        ECHEC_MDP = "ECHEC_MDP", "Échec de vérification du mot de passe admin"
+
+    admin = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="consultations_codes",
+        verbose_name="Administrateur",
+    )
+    compte_cible = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="codes_consultes",
+        verbose_name="Compte ciblé",
+    )
+    action = models.CharField("Action", max_length=20, choices=Action.choices)
+    date_consultation = models.DateTimeField("Date de consultation", auto_now_add=True)
+    adresse_ip = models.CharField("Adresse IP", max_length=45, blank=True)
+    user_agent = models.CharField("User-Agent", max_length=255, blank=True)
+
+    class Meta:
+        verbose_name = "Journal de consultation des codes"
+        verbose_name_plural = "Journal de consultation des codes"
+        ordering = ["-date_consultation"]
+
+    def __str__(self):
+        acteur = self.admin.username if self.admin else "système"
+        cible = self.compte_cible.username if self.compte_cible else "?"
+        return f"[{self.date_consultation:%Y-%m-%d %H:%M}] {acteur} → {cible} ({self.action})"
 
 
 class SequenceDossier(models.Model):

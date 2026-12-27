@@ -9,11 +9,13 @@ from .models import (
     DonneeStatistique,
     HistoriqueOperation,
     IndicateurStatistique,
+    JournalConsultationCode,
     Patient,
     ProfilUtilisateur,
     RapportStatistique,
     ResultatExamen,
     SecuriteAdmin,
+    SecretCompte,
     SequenceDossier,
     Service,
     TableauSIG,
@@ -44,6 +46,49 @@ class SecuriteAdminAdmin(admin.ModelAdmin):
     list_display = ("user", "question_secrete", "date_creation", "date_mise_a_jour", "derniere_utilisation")
     search_fields = ("user__username", "question_secrete")
     readonly_fields = ("reponse_hash", "code_secours_hash", "date_creation", "date_mise_a_jour", "derniere_utilisation")
+
+
+@admin.register(SecretCompte)
+class SecretCompteAdmin(admin.ModelAdmin):
+    """Registre des codes chiffrés : consultable en lecture seule, jamais en clair."""
+
+    list_display = ("user", "date_creation", "date_maj", "a_un_code")
+    search_fields = ("user__username",)
+    readonly_fields = ("user", "code_acces_chiffre", "date_creation", "date_maj")
+
+    @admin.display(boolean=True, description="Code enregistré")
+    def a_un_code(self, obj):
+        return bool(obj.code_acces_chiffre)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(JournalConsultationCode)
+class JournalConsultationCodeAdmin(admin.ModelAdmin):
+    """Historique strictement lecture seule des consultations de codes."""
+
+    list_display = ("date_consultation", "admin", "compte_cible", "action", "adresse_ip")
+    list_filter = ("action", "date_consultation")
+    search_fields = ("admin__username", "compte_cible__username", "adresse_ip")
+    readonly_fields = (
+        "admin", "compte_cible", "action", "date_consultation", "adresse_ip", "user_agent",
+    )
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(CarteKPI)

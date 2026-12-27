@@ -2,6 +2,7 @@ import io
 import os
 import subprocess
 import sys
+import time
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import check_password
@@ -22,10 +23,12 @@ from .models import (
     Consultation,
     DemandeExamen,
     HistoriqueOperation,
+    JournalConsultationCode,
     Patient,
     ProfilUtilisateur,
     ResultatExamen,
     SecuriteAdmin,
+    SecretCompte,
     Service,
     TableauSIG,
     generer_numero_dossier,
@@ -1265,5 +1268,196 @@ class ServicesHMDTests(TestCase):
         })
         med.refresh_from_db()
         self.assertFalse(med.actif)  # case décochée = False en base
+
+
+class ConsultationCodeAccesTests(TestCase):
+    """Chiffrement Fernet, vérification du mot de passe admin, expiration et audit."""
+
+    MDP_ADMIN = "MotDePasseAdmin!2026"
+    CODE_CIBLE = "CodeCibleHmd!2026"
+
+    def setUp(self):
+        self.admin = get_user_model().objects.create_superuser(
+            username="admin_codes", email="admin_codes@hmd.ci", password=self.MDP_ADMIN
+        )
+        ProfilUtilisateur.objects.create(user=self.admin, role=ProfilUtilisateur.Role.ADMIN)
+        self.cible = get_user_model().objects.create_user(
+            username="agent_code", password=self.CODE_CIBLE
+        )
+        ProfilUtilisateur.objects.create(user=self.cible, role=ProfilUtilisateur.Role.AGENT_ACCUEIL)
+        from .securite_admin import definir_secret_compte
+        definir_secret_compte(self.cible, self.CODE_CIBLE, acteur=self.admin)
+        self.url_reveler = reverse("compte_code_reveler", args=[self.cible.pk])
+        self.url_masquer = reverse("compte_code_masquer", args=[self.cible.pk])
+
+    def test_stockage_chiffre_sans_clair_dans_postgres_ni_audit(self):
+        from .crypto_codes import chiffrer_code, dechiffrer_code
+        from .securite_admin import _CLE_SESSION_RECAP, enregistrer_recapitulatif_session, consommer_recapitulatif_session
+
+        # Le hash Django d'authentification est conservé, jamais le clair.
+        self.assertNotEqual(self.cible.password, self.CODE_CIBLE)
+        self.assertTrue(check_password(self.CODE_CIBLE, self.cible.password))
+
+        secret = SecretCompte.objects.get(user=self.cible)
+        self.assertNotIn(self.CODE_CIBLE, secret.code_acces_chiffre)
+        self.assertTrue(secret.code_acces_chiffre.startswith("gAAAAA"))
+        self.assertEqual(secret.lire_code(), self.CODE_CIBLE)
+
+        # La trace MODIFICATION ne contient aucun secret.
+        trace = JournalConsultationCode.objects.get(
+            action=JournalConsultationCode.Action.MODIFICATION,
+            admin=self.admin, compte_cible=self.cible,
+        )
+        self.assertNotIn(self.CODE_CIBLE, str(trace))
+        for operation in HistoriqueOperation.objects.all():
+            self.assertNotIn(self.CODE_CIBLE, operation.details)
+
+        # Le récapitulatif « une seule fois » est chiffré avant écriture en session.
+        from django.test import RequestFactory
+        from django.contrib.sessions.backends.db import SessionStore
+        req = RequestFactory().get("/")
+        req.session = SessionStore()
+        enregistrer_recapitulatif_session(req, {"secret": self.CODE_CIBLE, "mot_de_passe": self.MDP_ADMIN})
+        brut_session = str(req.session[_CLE_SESSION_RECAP])
+        self.assertNotIn(self.CODE_CIBLE, brut_session)
+        self.assertNotIn(self.MDP_ADMIN, brut_session)
+        recap = consommer_recapitulatif_session(req)
+        self.assertEqual(recap["secret"], self.CODE_CIBLE)
+        self.assertEqual(recap["mot_de_passe"], self.MDP_ADMIN)
+        self.assertIsNone(consommer_recapitulatif_session(req))
+
+        # Clé configurable par SECRET_CODE_FERNET_KEY sans valeur en dur.
+        with self.settings(SECRET_CODE_FERNET_KEY="phrase-secrete-de-test-hmd"):
+            jeton = chiffrer_code(self.CODE_CIBLE)
+            self.assertNotIn(self.CODE_CIBLE, jeton)
+            self.assertEqual(dechiffrer_code(jeton), self.CODE_CIBLE)
+
+    def test_refus_si_mauvais_mot_de_passe_admin(self):
+        self.client.force_login(self.admin)
+        rep = self.client.post(self.url_reveler, {"mot_de_passe": "MauvaisMotDePasse!"})
+        self.assertEqual(rep.status_code, 403)
+        data = rep.json()
+        self.assertNotIn("code", data)
+        self.assertNotIn(self.CODE_CIBLE, rep.content.decode("utf-8"))
+
+        trace = JournalConsultationCode.objects.latest("date_consultation")
+        self.assertEqual(trace.action, JournalConsultationCode.Action.ECHEC_MDP)
+        self.assertEqual(trace.admin, self.admin)
+        self.assertEqual(trace.compte_cible, self.cible)
+        self.assertEqual(trace.adresse_ip, "127.0.0.1")
+        self.assertNotIn(self.CODE_CIBLE, str(trace))
+
+    def test_revelation_si_bon_mot_de_passe_admin(self):
+        self.client.force_login(self.admin)
+        liste = self.client.get(reverse("utilisateur_list"))
+        self.assertEqual(liste.status_code, 200)
+        self.assertContains(liste, "••••••••")
+        self.assertNotContains(liste, self.CODE_CIBLE)
+        self.assertContains(liste, reverse("compte_code_reveler", args=[self.cible.pk]))
+        self.assertContains(liste, reverse("journal_consultation_codes"))
+
+        rep = self.client.post(
+            self.url_reveler,
+            {"mot_de_passe": self.MDP_ADMIN},
+            HTTP_X_FORWARDED_FOR="203.0.113.10, 10.0.0.1",
+            HTTP_USER_AGENT="Mozilla/5.0 " + "X" * 400,
+        )
+        self.assertEqual(rep.status_code, 200)
+        data = rep.json()
+        self.assertEqual(data["code"], self.CODE_CIBLE)
+        self.assertTrue(data["a_code"])
+        self.assertEqual(data["compte"], self.cible.username)
+        self.assertEqual(data["expire_dans"], 45)
+        self.assertIn("no-store", rep.get("Cache-Control", ""))
+
+        trace = JournalConsultationCode.objects.latest("date_consultation")
+        self.assertEqual(trace.action, JournalConsultationCode.Action.REVELATION)
+        self.assertEqual(trace.admin, self.admin)
+        self.assertEqual(trace.compte_cible, self.cible)
+        self.assertEqual(trace.adresse_ip, "203.0.113.10")
+        self.assertEqual(len(trace.user_agent), 255)
+        self.assertNotIn(self.CODE_CIBLE, str(trace))
+
+    def test_expiration_et_masquage_cote_serveur(self):
+        from .securite_admin import (
+            _CLE_SESSION_REVELATION,
+            verifier_autorisation_revelation,
+        )
+
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.post(self.url_reveler, {"mot_de_passe": self.MDP_ADMIN}).status_code, 200)
+        self.assertTrue(verifier_autorisation_revelation(self.client.session, self.admin, self.cible))
+
+        # Masquer révoque la fenêtre côté serveur.
+        self.assertEqual(self.client.post(self.url_masquer).status_code, 200)
+        self.assertFalse(verifier_autorisation_revelation(self.client.session, self.admin, self.cible))
+
+        # Fenêtre expirée : une nouvelle confirmation est obligatoire.
+        self.assertEqual(self.client.post(self.url_reveler, {"mot_de_passe": self.MDP_ADMIN}).status_code, 200)
+        session = self.client.session
+        autorisation = session[_CLE_SESSION_REVELATION]
+        autorisation["expire"] = time.time() - 1
+        session[_CLE_SESSION_REVELATION] = autorisation
+        session.save()
+        self.assertFalse(verifier_autorisation_revelation(self.client.session, self.admin, self.cible))
+        rep = self.client.post(self.url_reveler, {"mot_de_passe": ""})
+        self.assertEqual(rep.status_code, 403)
+        self.assertNotIn("code", rep.json())
+
+    def test_journal_lecture_seule_et_acces_admin_uniquement(self):
+        from django.contrib import admin as django_admin
+
+        qs = JournalConsultationCode.objects.all()
+        self.assertGreaterEqual(qs.count(), 1)
+        self.assertFalse(django_admin.site._registry[JournalConsultationCode].has_add_permission(None))
+        self.assertFalse(django_admin.site._registry[JournalConsultationCode].has_change_permission(None, qs.first()))
+        self.assertFalse(django_admin.site._registry[JournalConsultationCode].has_delete_permission(None, qs.first()))
+        self.assertFalse(django_admin.site._registry[SecretCompte].has_change_permission(None, SecretCompte.objects.first()))
+
+        # Non-admin : ni révélation ni lecture du journal.
+        self.client.force_login(self.cible)
+        self.assertEqual(self.client.post(self.url_reveler, {"mot_de_passe": self.CODE_CIBLE}).status_code, 403)
+        self.assertEqual(self.client.get(reverse("journal_consultation_codes")).status_code, 403)
+
+        # Admin : page lecture seule, aucun secret affiché.
+        self.client.force_login(self.admin)
+        page = self.client.get(reverse("journal_consultation_codes"))
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, "MODIFICATION")
+        self.assertNotContains(page, self.CODE_CIBLE)
+        self.assertContains(page, "ECHEC_MDP", status_code=200)  # filtre disponible
+
+    def test_codes_chiffres_a_creation_et_reinitialisation(self):
+        nouveau_mdp = "NouveauCodeCompte!2026"
+        self.client.force_login(self.admin)
+        rep = self.client.post(reverse("utilisateur_create"), {
+            "username": "nouveau_compte_code",
+            "password1": nouveau_mdp,
+            "password2": nouveau_mdp,
+            "role": ProfilUtilisateur.Role.MEDECIN,
+            "service": "MED-GEN",
+        })
+        self.assertEqual(rep.status_code, 302)
+        compte = get_user_model().objects.get(username="nouveau_compte_code")
+        secret = SecretCompte.objects.get(user=compte)
+        self.assertNotIn(nouveau_mdp, secret.code_acces_chiffre)
+        self.assertEqual(secret.lire_code(), nouveau_mdp)
+        self.assertTrue(JournalConsultationCode.objects.filter(
+            action=JournalConsultationCode.Action.MODIFICATION, compte_cible=compte
+        ).exists())
+
+        # Voie B : réinitialisation par un superutilisateur → code chiffré mis à jour.
+        self.client.force_login(self.admin)
+        rep2 = self.client.post(reverse("utilisateur_reinitialiser_mot_de_passe", args=[compte.pk]), {
+            "password1": "", "password2": "", "reponse_secours": "", "question_secrete": "",
+        })
+        self.assertEqual(rep2.status_code, 302)
+        secret.refresh_from_db()
+        self.assertTrue(secret.lire_code())
+        self.assertNotEqual(secret.lire_code(), nouveau_mdp)
+        self.assertNotIn(secret.lire_code(), secret.code_acces_chiffre)
+        self.assertEqual(JournalConsultationCode.objects.filter(
+            action=JournalConsultationCode.Action.MODIFICATION, compte_cible=compte
+        ).count(), 2)
 
 

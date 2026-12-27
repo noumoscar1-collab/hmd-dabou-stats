@@ -11,6 +11,7 @@ urlpatterns = [
     path("premiere-installation/", views.premiere_installation, name="premiere_installation"),
     path("mot-de-passe-oublie/", views.mot_de_passe_oublie, name="mot_de_passe_oublie"),
     path("securite-admin/recapitulatif/", views.admin_secret_recap, name="admin_secret_recap"),
+    path("securite-admin/journal-codes/", views.journal_consultation_codes, name="journal_consultation_codes"),
 
     path("", views.tableau_de_bord, name="tableau_de_bord"),
 
@@ -24,6 +25,8 @@ urlpatterns = [
     path("utilisateurs/<int:pk>/modifier/", views.utilisateur_update, name="utilisateur_update"),
     path("utilisateurs/<int:pk>/supprimer/", views.utilisateur_delete, name="utilisateur_delete"),
     path("utilisateurs/<int:pk>/reinitialiser-mot-de-passe/", views.utilisateur_reinitialiser_mot_de_passe, name="utilisateur_reinitialiser_mot_de_passe"),
+    path("utilisateurs/<int:pk>/code-acces/reveler/", views.compte_code_reveler, name="compte_code_reveler"),
+    path("utilisateurs/<int:pk>/code-acces/masquer/", views.compte_code_masquer, name="compte_code_masquer"),
     path("apparence/", views.apparence_config, name="apparence_config"),
     path("apparence/images/<str:cle>/televerser/", views.image_upload, name="image_upload"),
     path("apparence/images/<str:cle>/reinitialiser/", views.image_reset, name="image_reset"),

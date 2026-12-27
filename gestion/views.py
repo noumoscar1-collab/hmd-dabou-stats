@@ -3,13 +3,15 @@ from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth import get_user_model, views as auth_views
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.hashers import make_password
+from django.contrib.auth.hashers import check_password, make_password
 from django.core.exceptions import PermissionDenied
 from django.db import models, transaction
 from django.db.models import Q
-from django.http import FileResponse, HttpResponse, Http404
+from django.http import FileResponse, HttpResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_POST
 
 from .forms import (
     CarteKPIForm,
@@ -45,11 +47,13 @@ from .models import (
     HistoriqueOperation,
     ImageApplication,
     IndicateurStatistique,
+    JournalConsultationCode,
     Patient,
     ProfilUtilisateur,
     RapportStatistique,
     ResultatExamen,
     SecuriteAdmin,
+    SecretCompte,
     Service,
     TableauSIG,
 )
@@ -74,15 +78,22 @@ from .permissions import (
     role_utilisateur,
     service_utilisateur,
 )
+from .crypto_codes import DELAI_REVELATION_SECONDES
 from .securite_admin import (
     a_un_superutilisateur,
     consommer_recapitulatif_session,
+    definir_secret_compte,
+    enregistrer_autorisation_revelation,
     enregistrer_recapitulatif_session,
+    est_administrateur_verifiable,
     generer_code_secours,
     generer_mot_de_passe,
     normaliser_secret,
     promouvoir_si_necessaire,
+    revoquer_autorisation_revelation,
     successeurs_potentials,
+    tracer_consultation_code,
+    verifier_autorisation_revelation,
     verifier_passation,
 )
 
@@ -369,6 +380,91 @@ def utilisateur_list(request):
         "profils": profils,
         "roles": ProfilUtilisateur.Role.choices,
         "role": role,
+        "delai_revelation": DELAI_REVELATION_SECONDES,
+    })
+
+
+@never_cache
+@require_POST
+@login_required
+def compte_code_reveler(request, pk):
+    """Révèle le code d'accès chiffré d'un compte après vérification STRICTE.
+
+    Étapes :
+    1. Vérifie que l'acteur est un administrateur actif (`is_staff` / rôle admin).
+    2. Vérifie son PROPRE mot de passe via `check_password` (hash Django).
+    3. Déchiffre le code du compte ciblé, ouvre une fenêtre de 45 s en session
+       (sans jamais stocker le clair en base ni en session) et trace l'action.
+
+    En cas d'échec : JSON d'erreur générique, aucun secret, trace `ECHEC_MDP`.
+    """
+    cible = get_object_or_404(User, pk=pk)
+
+    if not est_administrateur_verifiable(request.user):
+        tracer_consultation_code(
+            request.user, cible, JournalConsultationCode.Action.ECHEC_MDP, request
+        )
+        return JsonResponse(
+            {"erreur": "Accès réservé à un administrateur actif."}, status=403
+        )
+
+    mot_de_passe = request.POST.get("mot_de_passe") or ""
+    if not mot_de_passe or not check_password(mot_de_passe, request.user.password):
+        tracer_consultation_code(
+            request.user, cible, JournalConsultationCode.Action.ECHEC_MDP, request
+        )
+        return JsonResponse(
+            {"erreur": "Mot de passe administrateur incorrect. Aucun code n'a été révélé."},
+            status=403,
+        )
+
+    secret = SecretCompte.objects.filter(user=cible).first()
+    code_en_clair = secret.lire_code() if secret else ""
+    enregistrer_autorisation_revelation(request.session, request.user, cible)
+    tracer_consultation_code(
+        request.user, cible, JournalConsultationCode.Action.REVELATION, request
+    )
+    # Réponse unique et non cacheable ; le client re-masque à expiration.
+    return JsonResponse({
+        "code": code_en_clair,
+        "a_code": bool(code_en_clair),
+        "compte": cible.username,
+        "expire_dans": DELAI_REVELATION_SECONDES,
+    })
+
+
+@never_cache
+@require_POST
+@login_required
+def compte_code_masquer(request, pk):
+    """Referme la fenêtre de révélation côté serveur au clic sur « Masquer »."""
+    cible = get_object_or_404(User, pk=pk)
+    if not est_administrateur_verifiable(request.user):
+        return JsonResponse({"erreur": "Accès réservé à un administrateur actif."}, status=403)
+    revoquer_autorisation_revelation(request.session, admin=request.user, compte=cible)
+    return JsonResponse({"masque": True})
+
+
+@never_cache
+@login_required
+def journal_consultation_codes(request):
+    """Section lecture seule de l'historique des consultations de codes.
+
+    Réservée aux administrateurs ; aucun secret n'est affiché ni modifiable.
+    """
+    if not est_administrateur_verifiable(request.user):
+        raise PermissionDenied("Réservé à un administrateur actif.")
+
+    action = request.GET.get("action") or ""
+    qs = JournalConsultationCode.objects.select_related(
+        "admin", "compte_cible"
+    ).order_by("-date_consultation")
+    if action in JournalConsultationCode.Action.values:
+        qs = qs.filter(action=action)
+    return render(request, "gestion/journal_consultation_code.html", {
+        "entrees": qs[:200],
+        "actions": JournalConsultationCode.Action.choices,
+        "action": action,
     })
 
 
@@ -399,6 +495,9 @@ def utilisateur_create(request):
             if service_cree:
                 # Service saisi librement : on le trace explicitement dans l'audit.
                 _log(request.user, "creation_service_via_compte", d["service"], d["service"].nom)
+            # Le code d'accès consultable est chiffré (Fernet) et tracé ; le hash
+            # Django d'authentification reste seul dans auth_user.password.
+            definir_secret_compte(user, d["password1"], acteur=request.user, request=request)
             _log(
                 request.user,
                 "creation_compte",
@@ -504,6 +603,7 @@ def premiere_installation(request):
             if not d["reponse_secours"]:
                 # Code secours généré : on le stocke aussi (hashé) comme second moyen.
                 securite.definir_code_secours(secret)
+            definir_secret_compte(user, d["password"], acteur=user, request=request)
             _log(None, "creation_premier_admin", user, "Premier superutilisateur créé via première installation")
 
         # Affichage en clair UNE SEULE FOIS via la session (jamais en base).
@@ -564,6 +664,7 @@ def mot_de_passe_oublie(request):
                 securite.definir_secret(code_rotation)
                 securite.definir_code_secours(code_rotation)
                 securite.marquer_utilisation()
+                definir_secret_compte(user, form.cleaned_data["password1"], acteur=None, request=request)
             _log(None, "recuperation_mot_de_passe", user, "Récupération autonome réussie ; secret tourné")
             enregistrer_recapitulatif_session(request, {
                 "contexte": "recuperation",
@@ -634,6 +735,7 @@ def utilisateur_reinitialiser_mot_de_passe(request, pk):
             securite.definir_code_secours(code_rotation)
             securite.derniere_utilisation = None
             securite.save(update_fields=["question_secrete", "derniere_utilisation"])
+            definir_secret_compte(cible, nouveau_mdp, acteur=request.user, request=request)
         _log(
             request.user,
             "reinitialisation_mot_de_passe_admin",

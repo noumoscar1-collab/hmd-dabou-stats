@@ -6,6 +6,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Clé secrète : en production, définir la variable d'environnement SECRET_KEY.
 SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-hmd-a-remplacer-avant-mise-en-production')
+# Clé Fernet réservée aux codes/mots de passe consultables par les administrateurs.
+# À définir sur Render ; à défaut, une clé est dérivée proprement depuis SECRET_KEY.
+SECRET_CODE_FERNET_KEY = os.environ.get('SECRET_CODE_FERNET_KEY', '').strip()
 # DEBUG=True en local par défaut ; mettre DEBUG=False en production.
 DEBUG = os.environ.get('DEBUG', 'True').lower() in ('1', 'true', 'yes')
 # Hôtes autorisés (séparés par des virgules). Exemple : "monapp.onrender.com,localhost"

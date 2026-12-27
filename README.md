@@ -30,6 +30,13 @@ Puis ouvrir http://127.0.0.1:8000/premiere-installation/ pour créer le premier 
 - **Passation obligatoire** : la suppression ou la désactivation du dernier superutilisateur actif est bloquée tant qu'un successeur actif n'est pas nommé (et promu) ; l'auto-suppression sans successeur est interdite.
 - **Conservation des données** : toutes les FK de traçabilité métier vers `User` sont en `SET_NULL, null=True, blank=True` ; supprimer un compte ne supprime aucun dossier, service, statistique, résultat ou rapport.
 
+## Consultation protégée des codes de comptes (administrateur)
+- Le mot de passe d'authentification reste **uniquement haché par Django** dans `auth_user.password`. Un registre distinct `SecretCompte` conserve le code consultable **chiffré de façon réversible** (`cryptography.fernet`, champ `code_acces_chiffre`), renseigné uniquement à la création du compte ou à sa réinitialisation (Voie A / Voie B / première installation).
+- **Clé Fernet à ajouter sur Render** : `SECRET_CODE_FERNET_KEY`, générée avec `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`. Si la variable est absente, une clé est dérivée proprement depuis `SECRET_KEY` (aucune clé codée en dur). Ne pas changer cette clé après coup sans réinitialiser les codes existants.
+- Sur « Comptes & rôles » (`/utilisateurs/`), le code est affiché **masqué** (`••••••••`) avec un bouton « Afficher ». La révélation passe par `POST /utilisateurs/<pk>/code-acces/reveler/` : l'administrateur actif (`is_staff` ou rôle `admin`) doit saisir **son propre mot de passe**, vérifié côté serveur par `check_password`.
+- Une autorisation de **45 secondes** est alors ouverte en session (identifiants + expiration uniquement, aucun clair en base ni en session) ; le client re-masque automatiquement à l'expiration ou au clic sur « Masquer » (`POST .../masquer/`), et toute nouvelle révélation exige une confirmation. Les réponses d'erreur JSON ne contiennent jamais de secret.
+- **Audit lecture seule** `JournalConsultationCode` : enregistre `admin`, `compte_cible`, `action` (`REVELATION`, `MODIFICATION`, `ECHEC_MDP`), `date_consultation`, `adresse_ip` et `user_agent` tronqué. Consultable sur `/securite-admin/journal-codes/` et dans le Django admin (modèles `JournalConsultationCode` et `SecretCompte` en lecture seule). Les secrets du récapitulatif « une seule fois » sont aussi chiffrés avant écriture en session.
+
 ## Services de l'hôpital (23 services HMD)
 - Le référentiel canonique des 23 services est défini dans `gestion/donnees_hmd.py` (`SERVICES_HMD`), partagé par `seed_services_hmd`, `charger_donnees_hmd`, la migration de données `0012_seed_services_hmd` et l'écran « Services de l'hôpital ».
 - Sur Render, `manage.py migrate` insère automatiquement les 23 services dans PostgreSQL (migration `0012`, idempotente). Pour les restaurer à tout moment : `python manage.py seed_services_hmd` ou le bouton « Restaurer les 23 services HMD » de `/services/`.
@@ -74,7 +81,7 @@ GitHub ne fournit qu'un lien vers le code source. Pour partager un **lien utilis
 3. Paramètres :
    - Build Command : `pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate`
    - Start Command : `gunicorn config.wsgi:application`
-   - Variables d'environnement : `SECRET_KEY`, `DEBUG=False`, `ALLOWED_HOSTS=<votre-service>.onrender.com`, `CSRF_TRUSTED_ORIGINS=https://<votre-service>.onrender.com`, `DATABASE_URL=<PostgreSQL Render>`
+   - Variables d'environnement : `SECRET_KEY`, `SECRET_CODE_FERNET_KEY` (clé Fernet pour les codes consultables, voir section dédiée), `DEBUG=False`, `ALLOWED_HOSTS=<votre-service>.onrender.com`, `CSRF_TRUSTED_ORIGINS=https://<votre-service>.onrender.com`, `DATABASE_URL=<PostgreSQL Render>`
    - **Ne pas définir** `DJANGO_SUPERUSER_PASSWORD` ni aucune variable `DJANGO_SUPERUSER_*`
 4. Après déploiement, ouvrir `https://<votre-service>.onrender.com/premiere-installation/` et créer le premier administrateur depuis l'application. Conserver hors ligne la question et le code affichés une seule fois.
 
