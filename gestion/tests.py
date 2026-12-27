@@ -1378,6 +1378,41 @@ class ConsultationCodeAccesTests(TestCase):
         self.assertEqual(len(trace.user_agent), 255)
         self.assertNotIn(self.CODE_CIBLE, str(trace))
 
+    def test_rendu_bouton_et_modale_sans_conflit_daisyui(self):
+        """Le bouton « Afficher » et la modale sont rendus une seule fois, hors conflit CSS daisyUI.
+
+        Régression : la classe Bootstrap `.modal` est redéfinie par daisyUI
+        (opacity:0 / pointer-events:none / display:grid) et son `.modal-content`
+        interceptait les clics même à l'état fermé. La modale utilise donc une
+        classe dédiée `#modalCodeAcces.hmd-code-modal`, un `hidden` initial et
+        une délégation d'événements indépendante de `window.bootstrap`.
+        """
+        self.client.force_login(self.admin)
+        html = self.client.get(reverse("utilisateur_list")).content.decode("utf-8")
+
+        # Un bouton par ligne, avec les URLs de révélation / masquage et le masque par défaut.
+        self.assertGreaterEqual(html.count('class="btn btn-sm btn-outline-warning ms-1 js-code-afficher"'), 2)
+        self.assertIn(f'data-reveler="{reverse("compte_code_reveler", args=[self.cible.pk])}"', html)
+        self.assertIn(f'data-masquer="{reverse("compte_code_masquer", args=[self.cible.pk])}"', html)
+        self.assertIn("••••••••", html)
+        self.assertNotIn(self.CODE_CIBLE, html)
+
+        # IDs uniques (modale hors boucle), jeton CSRF présent, aucune classe `.modal`.
+        self.assertEqual(html.count('id="modalCodeAcces"'), 1)
+        self.assertEqual(html.count('id="formCodeAcces"'), 1)
+        self.assertEqual(html.count('id="inputMdpAdmin"'), 1)
+        self.assertIn('class="hmd-code-modal" id="modalCodeAcces"', html)
+        self.assertIn("hidden>", html)
+        self.assertNotIn('class="modal fade"', html)
+        self.assertIn('name="csrfmiddlewaretoken"', html)
+
+        # Script autonome : délégation, re-masquage à expiration et appel POST .../masquer/.
+        self.assertIn("document.addEventListener('click'", html)
+        self.assertIn("hmd-ouvert", html)
+        self.assertIn("demarrerCompteARebours", html)
+        self.assertIn("getAttribute('data-masquer')", html)
+        self.assertNotIn("window.bootstrap", html)
+
     def test_expiration_et_masquage_cote_serveur(self):
         from .securite_admin import (
             _CLE_SESSION_REVELATION,
@@ -1417,6 +1452,7 @@ class ConsultationCodeAccesTests(TestCase):
         # Non-admin : ni révélation ni lecture du journal.
         self.client.force_login(self.cible)
         self.assertEqual(self.client.post(self.url_reveler, {"mot_de_passe": self.CODE_CIBLE}).status_code, 403)
+        self.assertEqual(self.client.post(self.url_masquer).status_code, 403)
         self.assertEqual(self.client.get(reverse("journal_consultation_codes")).status_code, 403)
 
         # Admin : page lecture seule, aucun secret affiché.

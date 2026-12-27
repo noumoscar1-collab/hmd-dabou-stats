@@ -77,33 +77,60 @@
 </table>
 </div>
 
-{# Modale de confirmation du mot de passe de l'administrateur connecté. #}
-<div class="modal fade" id="modalCodeAcces" tabindex="-1" aria-labelledby="modalCodeAccesTitre" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header bg-amber-600 text-white">
-        <h5 class="modal-title" id="modalCodeAccesTitre"><i class="bi bi-shield-lock-fill me-2"></i>Confirmer votre identité</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
-      </div>
-      <form id="formCodeAcces" method="post" novalidate>
-        {% csrf_token %}
-        <div class="modal-body">
-          <p class="small mb-3">
-            Pour révéler le code du compte <strong id="modalCompteCible"></strong>, saisissez
-            <strong>votre propre mot de passe administrateur</strong>. L'affichage sera masqué
-            automatiquement après {{ delai_revelation }} secondes et cette consultation sera tracée.
-          </p>
-          <label class="form-label fw-semibold" for="inputMdpAdmin">Votre mot de passe administrateur</label>
-          <input type="password" id="inputMdpAdmin" name="mot_de_passe" class="form-control"
-                 autocomplete="current-password" required placeholder="Mot de passe de l'administrateur connecté">
-          <div id="erreurCodeAcces" class="text-danger small mt-2" role="alert"></div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
-          <button type="submit" class="btn btn-warning" id="boutonConfirmerCode"><i class="bi bi-unlock me-1"></i>Confirmer et afficher</button>
-        </div>
-      </form>
+{# Modale autonome : on évite volontairement la classe .modal de Bootstrap, redéfinie
+   par daisyUI (opacity:0 / pointer-events:none / display:grid) et qui intercepte les clics
+   même à l'état fermé via .modal-content { pointer-events: auto }. #}
+<style>
+  #modalCodeAcces {
+    position: fixed;
+    inset: 0;
+    z-index: 2055;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+  }
+  #modalCodeAcces.hmd-ouvert {
+    display: flex;
+    pointer-events: auto;
+  }
+  #modalCodeAcces .hmd-code-modal-dialog {
+    width: 100%;
+    max-width: 28rem;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 0.5rem;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.25);
+    pointer-events: auto;
+  }
+</style>
+<div class="hmd-code-modal" id="modalCodeAcces" role="dialog" aria-modal="true"
+     aria-labelledby="modalCodeAccesTitre" hidden>
+  <div class="hmd-code-modal-dialog bg-white">
+    <div class="bg-amber-600 text-white px-4 py-3 d-flex align-items-center justify-content-between">
+      <h5 class="mb-0 fs-6" id="modalCodeAccesTitre"><i class="bi bi-shield-lock-fill me-2"></i>Confirmer votre identité</h5>
+      <button type="button" class="btn-close btn-close-white" data-hmd-fermer aria-label="Fermer"></button>
     </div>
+    <form id="formCodeAcces" method="post" novalidate>
+      {% csrf_token %}
+      <div class="p-4">
+        <p class="small mb-3">
+          Pour révéler le code du compte <strong id="modalCompteCible"></strong>, saisissez
+          <strong>votre propre mot de passe administrateur</strong>. L'affichage sera masqué
+          automatiquement après {{ delai_revelation }} secondes et cette consultation sera tracée.
+        </p>
+        <label class="form-label fw-semibold" for="inputMdpAdmin">Votre mot de passe administrateur</label>
+        <input type="password" id="inputMdpAdmin" name="mot_de_passe" class="form-control"
+               autocomplete="current-password" required placeholder="Mot de passe de l'administrateur connecté">
+        <div id="erreurCodeAcces" class="text-danger small mt-2" role="alert"></div>
+      </div>
+      <div class="px-4 pb-3 d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-outline-secondary" data-hmd-fermer>Annuler</button>
+        <button type="submit" class="btn btn-warning" id="boutonConfirmerCode"><i class="bi bi-unlock me-1"></i>Confirmer et afficher</button>
+      </div>
+    </form>
   </div>
 </div>
 {% endblock %}
@@ -111,24 +138,44 @@
 {% block scripts %}
 <script>
   // Révélation protégée : confirmation du mot de passe admin + re-masquage automatique.
+  // Délégation d'événements sur le document : robuste même si les lignes sont re-rendues.
   (function () {
     var DELAI = {{ delai_revelation|default:45 }};
     var modalEl = document.getElementById('modalCodeAcces');
-    if (!modalEl || !window.bootstrap) return;
-    var modal = new bootstrap.Modal(modalEl);
     var form = document.getElementById('formCodeAcces');
+    if (!modalEl || !form) return;
     var input = document.getElementById('inputMdpAdmin');
     var erreur = document.getElementById('erreurCodeAcces');
     var cibleLabel = document.getElementById('modalCompteCible');
+    var jetonCsrf = form.querySelector('input[name="csrfmiddlewaretoken"]');
     var ligneActive = null;
     var minuteurs = {};
 
-    function getCookie(nom) {
-      var parties = document.cookie.split('; ');
+    function csrf() {
+      if (jetonCsrf && jetonCsrf.value) return jetonCsrf.value;
+      var parties = document.cookie.split(';');
       for (var i = 0; i < parties.length; i++) {
-        if (parties[i].indexOf(nom + '=') === 0) return decodeURIComponent(parties[i].slice(nom.length + 1));
+        var p = parties[i].trim();
+        if (p.indexOf('csrftoken=') === 0) return decodeURIComponent(p.slice('csrftoken='.length));
       }
       return '';
+    }
+
+    function ouvrirModale(ligne) {
+      ligneActive = ligne;
+      erreur.textContent = '';
+      input.value = '';
+      cibleLabel.textContent = ligne.closest('tr').querySelector('td').textContent.trim();
+      modalEl.hidden = false;
+      modalEl.classList.add('hmd-ouvert');
+      input.focus();
+    }
+
+    function fermerModale() {
+      modalEl.classList.remove('hmd-ouvert');
+      modalEl.hidden = true;
+      input.value = '';
+      erreur.textContent = '';
     }
 
     function remasquer(ligne, notifierServeur) {
@@ -144,9 +191,9 @@
       if (notifierServeur) {
         fetch(ligne.getAttribute('data-masquer'), {
           method: 'POST',
-          headers: {'X-CSRFToken': getCookie('csrftoken')},
+          headers: {'X-CSRFToken': csrf()},
           credentials: 'same-origin'
-        });
+        }).catch(function () {});
       }
     }
 
@@ -165,18 +212,25 @@
       }, 1000);
     }
 
-    document.querySelectorAll('.js-ligne-code').forEach(function (ligne) {
-      ligne.querySelector('.js-code-afficher').addEventListener('click', function () {
-        ligneActive = ligne;
-        erreur.textContent = '';
-        input.value = '';
-        cibleLabel.textContent = ligne.closest('tr').querySelector('td').textContent.trim();
-        modal.show();
-        input.focus();
-      });
-      ligne.querySelector('.js-code-masquer-bouton').addEventListener('click', function () {
-        remasquer(ligne, true);
-      });
+    document.addEventListener('click', function (evt) {
+      var afficher = evt.target.closest('.js-code-afficher');
+      if (afficher) {
+        var ligne = afficher.closest('.js-ligne-code');
+        if (ligne) ouvrirModale(ligne);
+        return;
+      }
+      var masquer = evt.target.closest('.js-code-masquer-bouton');
+      if (masquer) {
+        remasquer(masquer.closest('.js-ligne-code'), true);
+        return;
+      }
+      if (evt.target === modalEl || evt.target.closest('[data-hmd-fermer]')) {
+        fermerModale();
+      }
+    });
+
+    document.addEventListener('keydown', function (evt) {
+      if (evt.key === 'Escape' && !modalEl.hidden) fermerModale();
     });
 
     form.addEventListener('submit', function (evt) {
@@ -187,7 +241,7 @@
       bouton.disabled = true;
       fetch(ligneActive.getAttribute('data-reveler'), {
         method: 'POST',
-        headers: {'X-CSRFToken': getCookie('csrftoken')},
+        headers: {'X-CSRFToken': csrf()},
         body: new FormData(form),
         credentials: 'same-origin'
       })
@@ -213,7 +267,7 @@
         }
         ligne.querySelector('.js-code-afficher').style.display = 'none';
         ligne.querySelector('.js-code-masquer-bouton').style.display = '';
-        modal.hide();
+        fermerModale();
         demarrerCompteARebours(ligne, res.data.expire_dans || DELAI);
       })
       .catch(function () {
