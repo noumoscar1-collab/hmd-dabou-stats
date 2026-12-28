@@ -5,6 +5,7 @@ import subprocess
 import sys
 import time
 from datetime import timedelta
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import check_password
@@ -14,12 +15,15 @@ from gestion.permissions import CapaciteCode
 
 from django.core.files.storage import default_storage
 from django.core.management import call_command
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, OperationalError, transaction
 from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from .apps import GestionConfig
 from .donnees_hmd import synchroniser_services_hmd
+from .referentiel_sig import TABLEAUX_SIG
+from .signaux import charger_referentiel_apres_migration
 from .forms import CalageNumerotationForm, PatientForm, PatientRepriseForm, ServiceForm
 from .models import (
     SEQUENCE_ACCUEIL_AUTO,
@@ -28,6 +32,7 @@ from .models import (
     Consultation,
     DemandeExamen,
     HistoriqueOperation,
+    IndicateurStatistique,
     JournalConsultationCode,
     Patient,
     ProfilUtilisateur,
@@ -2571,6 +2576,111 @@ class DateNaissanceAgeEtPieceTests(TestCase):
         self.assertIn("dateInput.addEventListener('input', synchroniserAge)", html)
         self.assertIn("ageInput.readOnly = true", html)
         self.assertIn("ageInput.readOnly = false", html)
+
+
+class ReferentielSIGDIISTests(TestCase):
+    """Référentiel SIG-DIIS : chargement automatique, idempotence et page /statistiques/sig/."""
+
+    def setUp(self):
+        self.admin = get_user_model().objects.create_superuser(
+            username="admin_sig", email="admin_sig@hmd.ci", password="AdminSig!2026"
+        )
+        ProfilUtilisateur.objects.create(user=self.admin, role=ProfilUtilisateur.Role.ADMIN)
+
+    def test_referentiel_deja_charge_par_migrate_sans_appel_manuel(self):
+        # La base de test est créée uniquement par `migrate` : la migration 0016 et/ou
+        # le hook post_migrate doivent avoir peuplé le référentiel sans commande manuelle.
+        self.assertEqual(TableauSIG.objects.count(), len(TABLEAUX_SIG))
+        self.assertEqual(TableauSIG.objects.count(), 88)
+        self.assertEqual(IndicateurStatistique.objects.count(), 65)
+        self.assertEqual(Service.objects.count(), 23)
+        self.assertEqual(set(TableauSIG.objects.values_list("section", flat=True)),
+                         {code for code, _ in TableauSIG.Section.choices})
+
+    def test_charger_donnees_hmd_idempotent_depuis_table_vide(self):
+        # Repart d'un état vide pour vérifier la création puis l'absence stricte de doublons.
+        IndicateurStatistique.objects.all().delete()
+        TableauSIG.objects.all().delete()
+
+        sortie1 = io.StringIO()
+        call_command("charger_donnees_hmd", verbosity=0, stdout=sortie1)
+        self.assertEqual(TableauSIG.objects.count(), 88)
+        self.assertEqual(IndicateurStatistique.objects.count(), 65)
+        self.assertEqual(Service.objects.count(), 23)
+        tableaux_pks = dict(TableauSIG.objects.values_list("code", "pk"))
+        indicateurs_pks = sorted(IndicateurStatistique.objects.values_list("service_id", "code"))
+        self.assertEqual(TableauSIG.objects.get(code="1").section, "I")
+        self.assertEqual(TableauSIG.objects.get(code="80").section, "VIII")
+        self.assertIsNotNone(TableauSIG.objects.get(code="82").service_cible)
+
+        # Deuxième exécution : aucune création, aucun PK modifié, aucun doublon.
+        sortie2 = io.StringIO()
+        call_command("charger_donnees_hmd", verbosity=0, stdout=sortie2)
+        self.assertIn("0 créés, 88 déjà présents", sortie2.getvalue())
+        self.assertIn("Indicateurs : 0 créés", sortie2.getvalue())
+        self.assertEqual(TableauSIG.objects.count(), 88)
+        self.assertEqual(IndicateurStatistique.objects.count(), 65)
+        self.assertEqual(Service.objects.count(), 23)
+        self.assertEqual(dict(TableauSIG.objects.values_list("code", "pk")), tableaux_pks)
+        self.assertEqual(sorted(IndicateurStatistique.objects.values_list("service_id", "code")), indicateurs_pks)
+
+    def test_chargement_idempotent_preserve_renommage_service(self):
+        cardio = Service.objects.get(code="CARDIO")
+        cardio.nom = "Cardiologie Interventionnelle"
+        cardio.save()
+        self.assertTrue(cardio.nom_personnalise)
+
+        call_command("charger_donnees_hmd", verbosity=0, stdout=io.StringIO())
+        cardio.refresh_from_db()
+        self.assertEqual(cardio.nom, "Cardiologie Interventionnelle")
+        self.assertTrue(cardio.nom_personnalise)
+        self.assertEqual(Service.objects.filter(code="CARDIO").count(), 1)
+
+    def test_hook_post_migrate_non_bloquant_si_base_indisponible(self):
+        # Une erreur DB pendant le hook est journalisée, jamais propagée.
+        with patch("gestion.signaux.charger_referentiel_hmd", side_effect=OperationalError("DB indisponible")):
+            charger_referentiel_apres_migration(sender=GestionConfig, using="default")
+        self.assertEqual(TableauSIG.objects.count(), 88)
+
+        # Le hook ignore les autres applications et les autres alias de base.
+        with patch("gestion.signaux.charger_referentiel_hmd") as mock_charger:
+            charger_referentiel_apres_migration(sender=object, using="default")
+            charger_referentiel_apres_migration(sender=GestionConfig, using="autre")
+            mock_charger.assert_not_called()
+
+    def test_page_plan_sig_affiche_tableaux_8_parties_et_boutons(self):
+        self.client.force_login(self.admin)
+        rep = self.client.get(reverse("sig_tableaux"))
+        self.assertEqual(rep.status_code, 200)
+        html = rep.content.decode("utf-8")
+
+        self.assertContains(rep, "88 tableaux")
+        self.assertContains(rep, "en 8 parties")
+        self.assertNotContains(rep, "0 tableaux")
+        self.assertNotContains(rep, "Aucun tableau pour cette partie")
+        self.assertNotContains(rep, "manage.py charger_donnees_hmd")
+
+        # Les 8 parties du rapport sont toutes rendues, avec des tableaux de début et de fin.
+        for _, libelle in TableauSIG.Section.choices:
+            self.assertIn(libelle, html)
+        for code in ("1", "10a", "39", "67", "72", "82"):
+            self.assertIn(f">T{code}<", html)
+        self.assertEqual(rep.context["total_tableaux"], 88)
+        self.assertEqual(len(rep.context["groupes"]), 8)
+
+        # Boutons « Bilan » et « Indicateurs » présents et accessibles.
+        self.assertContains(rep, f'href="{reverse("bilan_statistique")}"')
+        self.assertContains(rep, f'href="{reverse("indicateur_list")}"')
+        self.assertContains(rep, f'href="{reverse("indicateur_list")}?tableau=1"')
+        self.assertEqual(self.client.get(reverse("bilan_statistique")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("indicateur_list")).status_code, 200)
+
+        # Filtre par partie : seuls les tableaux de la section demandée sont affichés.
+        rep_iv = self.client.get(reverse("sig_tableaux"), {"section": "IV"})
+        self.assertEqual(rep_iv.status_code, 200)
+        self.assertEqual(len(rep_iv.context["groupes"]), 1)
+        self.assertContains(rep_iv, "IV. Hospitalisations")
+        self.assertNotContains(rep_iv, ">T82<")
 
 
 

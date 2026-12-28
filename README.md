@@ -12,9 +12,9 @@ cd "C:\RAP HMD\HMD_APP"
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-python manage.py migrate
+python manage.py migrate                # peuple automatiquement services + 88 tableaux SIG-DIIS (idempotent)
 python manage.py seed_services_hmd      # restaure les 23 services HMD (idempotent)
-python manage.py charger_donnees_hmd    # indicateurs + tableaux SIG-DIIS (optionnel)
+python manage.py charger_donnees_hmd    # indicateurs + tableaux SIG-DIIS (idempotent, optionnel)
 python manage.py runserver
 ```
 Puis ouvrir http://127.0.0.1:8000/premiere-installation/ pour créer le premier compte administrateur.
@@ -44,6 +44,11 @@ Puis ouvrir http://127.0.0.1:8000/premiere-installation/ pour créer le premier 
 - `/services/` affiche la liste complète avec statut actif/inactif, bouton Activer/Désactiver (sans suppression de l'historique), ajout d'un nouveau service et accès direct aux cartes KPI ; le champ `actif` est aussi modifiable dans le Django admin (`list_editable`).
 - `/utilisateurs/nouveau/` propose un **sélecteur `<select>` des services actifs** ; la saisie d'un nouveau service n'est affichée/acceptée que pour les comptes disposant de la capacité `gerer_services`. Règle conservée : service obligatoire pour les rôles non admin/statisticien.
 - Seuls les services actifs apparaissent dans le sélecteur de création de compte et dans « Cartes KPI par service » (`/apparence/#cartes-kpi`), avec un message de repli invitant à restaurer les 23 services si la table est vide.
+
+## Plan SIG-DIIS (88 tableaux en 8 parties)
+- Le référentiel est défini dans `gestion/referentiel_sig.py` (`TABLEAUX_SIG`, `INDICATEURS_*`) et chargé par `gestion/referentiel_sig.charger_referentiel_hmd` (idempotent, `get_or_create` sur colonnes uniques).
+- Il est exécuté automatiquement par `migrate` (migration `0016_seed_tableaux_sig_diis`) et par le hook `post_migrate` sécurisé (`gestion/signaux.py`, qui journalise un avertissement sans bloquer si la base est indisponible), ainsi que par `build.py`.
+- `/statistiques/sig/` affiche donc les 8 parties et les 88 tableaux dès le premier déploiement, avec les boutons « Bilan » et « Indicateurs ».
 
 ## Cartes KPI personnalisables par service
 - Les 6 blocs du tableau de bord (`patients`, `consultations`, `consult_attente`, `demandes_examens`, `examens_attente`, `services_actifs`) ont une configuration **unique par service** (`CarteKPI`, contrainte `(service, cle)`).
@@ -79,7 +84,7 @@ GitHub ne fournit qu'un lien vers le code source. Pour partager un **lien utilis
 1. Pousser ce dépôt sur GitHub.
 2. Sur https://render.com : New + > Web Service > connecter le repo GitHub.
 3. Paramètres :
-   - Build Command : `pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate`
+   - Build Command : `pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate` (la migration `0016` et le hook `post_migrate` chargent automatiquement les 23 services, les 88 tableaux SIG-DIIS et les 65 indicateurs ; `python manage.py charger_donnees_hmd` reste disponible pour une restauration manuelle idempotente)
    - Start Command : `gunicorn config.wsgi:application`
    - Variables d'environnement : `SECRET_KEY`, `SECRET_CODE_FERNET_KEY` (clé Fernet pour les codes consultables, voir section dédiée), `DEBUG=False`, `ALLOWED_HOSTS=<votre-service>.onrender.com`, `CSRF_TRUSTED_ORIGINS=https://<votre-service>.onrender.com`, `DATABASE_URL=<PostgreSQL Render>`
    - **Ne pas définir** `DJANGO_SUPERUSER_PASSWORD` ni aucune variable `DJANGO_SUPERUSER_*`
