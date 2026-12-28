@@ -46,6 +46,8 @@ def synchroniser_services_hmd(modele=None):
     - Idempotent : un service déjà présent n'est pas recréé (son `code` est unique).
     - Le champ `actif` n'est jamais écrasé : la désactivation décidée par un
       administrateur est conservée lors des restaurations suivantes.
+    - Un renommage manuel validé (`nom_personnalise=True`) est préservé : la
+      synchronisation ne réécrit jamais silencieusement le nom choisi par l'admin.
     - Retourne `(nb_crees, nb_mis_a_jour)`.
     """
     modele = modele or Service
@@ -60,9 +62,11 @@ def synchroniser_services_hmd(modele=None):
         if cree:
             crees += 1
             continue
-        # Étape 2 : le service existe ; on aligne nom/type sans toucher à `actif`.
+        # Étape 2 : le service existe ; on aligne le type sans toucher à `actif`
+        # ni au nom personnalisé validé manuellement par l'administrateur.
         champs_a_maj = []
-        if objet.nom != nom:
+        nom_protege = bool(getattr(objet, "nom_personnalise", False))
+        if objet.nom != nom and not nom_protege:
             objet.nom = nom
             champs_a_maj.append("nom")
         if objet.type_service != type_service:

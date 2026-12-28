@@ -4,7 +4,8 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model, views as auth_views
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.hashers import check_password, make_password
-from django.core.exceptions import PermissionDenied
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import models, transaction
 from django.db.models import Q
 from django.http import FileResponse, HttpResponse, Http404, JsonResponse
@@ -14,6 +15,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from .forms import (
+    CalageNumerotationForm,
     CarteKPIForm,
     CompteUtilisateurForm,
     ConfigurationApparenceForm,
@@ -25,6 +27,7 @@ from .forms import (
     ImageApplicationForm,
     IndicateurStatistiqueForm,
     PatientForm,
+    PatientRepriseForm,
     PremiereInstallationAdminForm,
     ProfilUtilisateurForm,
     RapportStatistiqueForm,
@@ -52,10 +55,13 @@ from .models import (
     ProfilUtilisateur,
     RapportStatistique,
     ResultatExamen,
+    SEQUENCE_ACCUEIL_AUTO,
     SecuriteAdmin,
     SecretCompte,
+    SequenceDossier,
     Service,
     TableauSIG,
+    format_numero_dossier,
 )
 from .permissions import (
     AnimationConnexion,
@@ -65,16 +71,20 @@ from .permissions import (
     est_admin_like,
     exiger_capacite,
     peut_acces_multi_services,
+    peut_caler_numerotation,
     peut_gerer_comptes,
     peut_gerer_indicateurs,
     peut_gerer_rapports,
     peut_gerer_services,
     peut_modifier_tous_dossiers,
     peut_ouvrir_tous_dossiers,
+    peut_reprendre_dossier_patient,
     peut_retirer_resultat,
+    peut_saisie_accueil_auto,
     peut_saisir_stats,
     peut_saisir_stats_multi_services,
     peut_voir_stats,
+    reprise_dossier_obligatoire,
     role_utilisateur,
     service_utilisateur,
 )
@@ -333,9 +343,76 @@ def service_seed_hmd(request):
     messages.success(
         request,
         f"Référentiel HMD synchronisé : {crees} service(s) créé(s), {mis_a_jour} mis à jour "
-        f"({len(SERVICES_HMD)} services de référence). Le statut actif/inactif existant est conservé.",
+        f"({len(SERVICES_HMD)} services de référence). Le statut actif/inactif et les noms "
+        f"renommés manuellement sont conservés.",
     )
     return redirect("service_list")
+
+
+@exiger_capacite(CapaciteCode.GERER_SERVICES, message="Seul l'administrateur peut gérer les services.")
+@require_POST
+def service_nom_officiel(request, pk):
+    """Rétablit le nom officiel HMD d'un service renommé (lève l'override manuel)."""
+    service = get_object_or_404(Service, pk=pk)
+    officiel = dict((code, nom) for code, nom, _ in SERVICES_HMD).get(service.code)
+    if not officiel:
+        messages.error(request, "Ce service n'appartient pas au référentiel officiel HMD.")
+    elif Service.objects.filter(nom__iexact=officiel).exclude(pk=service.pk).exists():
+        messages.error(request, "Un autre service porte déjà le nom officiel : rétablissement refusé.")
+    else:
+        service.nom = officiel
+        service.save(update_fields=["nom"])
+        _log(request.user, "retablissement_nom_service", service, f"{service.code} - {service.nom}")
+        messages.success(request, f"Nom officiel « {service.nom} » rétabli.")
+    return redirect("service_list")
+
+
+@login_required
+def numerotation_calage(request):
+    """Réglage de calage du « dernier numéro de dossier » (`ACCUEIL_AUTO`, format XXXXX/AA)."""
+    if not peut_caler_numerotation(request.user):
+        raise PermissionDenied("Le calage de la numérotation est réservé aux administrateurs.")
+
+    annee_courante = timezone.localdate().year
+    if request.method == "POST":
+        form = CalageNumerotationForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                sequence, _ = SequenceDossier.objects.select_for_update().get_or_create(
+                    prefixe=SEQUENCE_ACCUEIL_AUTO,
+                    annee=form.annee_calage,
+                    defaults={"dernier_numero": 0},
+                )
+                sequence.dernier_numero = form.numero_calage
+                sequence.save(update_fields=["dernier_numero"])
+            _log(
+                request.user,
+                "calage_numerotation_dossier",
+                None,
+                f"Calage ACCUEIL_AUTO {form.annee_calage} : dernier numéro = "
+                f"{format_numero_dossier(form.numero_calage, form.annee_calage)}",
+            )
+            prochain = format_numero_dossier(form.numero_calage + 1, form.annee_calage)
+            messages.success(
+                request,
+                f"Calage enregistré : dernier numéro {form.cleaned_data['dernier_numero']}. "
+                f"Prochain numéro Accueil attribué : {prochain} (sauf collision déjà occupée, qui sera sautée).",
+            )
+            return redirect("numerotation_calage")
+    else:
+        sequence = SequenceDossier.objects.filter(prefixe=SEQUENCE_ACCUEIL_AUTO, annee=annee_courante).first()
+        form = CalageNumerotationForm(
+            initial={"dernier_numero": format_numero_dossier(sequence.dernier_numero, annee_courante) if sequence and sequence.dernier_numero else ""}
+        )
+
+    sequence = SequenceDossier.objects.filter(prefixe=SEQUENCE_ACCUEIL_AUTO, annee=annee_courante).first()
+    dernier = sequence.dernier_numero if sequence else 0
+    return render(request, "gestion/numerotation_calage.html", {
+        "form": form,
+        "annee_courante": annee_courante,
+        "dernier_numero_actuel": format_numero_dossier(dernier, annee_courante) if dernier else "—",
+        "prochain_numero_estime": format_numero_dossier(dernier + 1, annee_courante) if dernier < 99999 else "Capacité annuelle atteinte",
+    })
 
 
 @exiger_capacite(CapaciteCode.GERER_SERVICES, message="Seul l'administrateur peut gérer les services.")
@@ -346,7 +423,10 @@ def service_form(request, pk=None):
         if form.is_valid():
             service = form.save()
             action = "modification_service" if instance else "creation_service"
-            _log(request.user, action, service, f"{service.code} - {service.nom}")
+            details = f"{service.code} - {service.nom}"
+            if service.nom_personnalise:
+                details += " (nom personnalisé protégé lors des restaurations HMD)"
+            _log(request.user, action, service, details)
             messages.success(request, f"Service « {service.nom} » enregistré.")
             return redirect("service_list")
     else:
@@ -430,6 +510,75 @@ def compte_code_reveler(request, pk):
         "a_code": bool(code_en_clair),
         "compte": cible.username,
         "expire_dans": DELAI_REVELATION_SECONDES,
+    })
+
+
+@never_cache
+@require_POST
+@login_required
+def compte_mdp_reinitialiser(request, pk):
+    """Modification/réinitialisation du mot de passe protégée comme « Afficher ».
+
+    - Contrôle admin/staff actif (`403` sinon) et CSRF (middleware Django).
+    - Vérification du mot de passe de l'administrateur connecté via `check_password`.
+    - Échec : `403` + message clair + trace `ECHEC_MDP` (admin, cible, IP, user_agent).
+    - Succès : hash Django mis à jour + `SecretCompte` re-chiffré + trace `MODIFICATION`.
+    """
+    cible = get_object_or_404(User, pk=pk)
+
+    if not est_administrateur_verifiable(request.user):
+        tracer_consultation_code(
+            request.user, cible, JournalConsultationCode.Action.ECHEC_MDP, request
+        )
+        return JsonResponse(
+            {"erreur": "Accès réservé à un administrateur actif."}, status=403
+        )
+
+    mot_de_passe_admin = request.POST.get("mot_de_passe_admin") or request.POST.get("mot_de_passe") or ""
+    if not mot_de_passe_admin or not check_password(mot_de_passe_admin, request.user.password):
+        tracer_consultation_code(
+            request.user, cible, JournalConsultationCode.Action.ECHEC_MDP, request
+        )
+        return JsonResponse(
+            {"erreur": "Mot de passe administrateur incorrect. Aucun mot de passe n'a été modifié."},
+            status=403,
+        )
+
+    nouveau_mdp = (request.POST.get("nouveau_mot_de_passe") or "").strip() or generer_mot_de_passe()
+    try:
+        validate_password(nouveau_mdp, user=cible)
+    except ValidationError as exc:
+        details_erreurs = getattr(exc, "messages", None) or [str(exc)]
+        return JsonResponse(
+            {"erreur": "Nouveau mot de passe refusé : " + " ".join(str(m) for m in details_erreurs)},
+            status=400,
+        )
+
+    code_rotation = generer_code_secours()
+    with transaction.atomic():
+        cible.set_password(nouveau_mdp)
+        cible.save(update_fields=["password"])
+        # Tourne aussi le secret de récupération éventuel (Voie B sécurisée).
+        securite = SecuriteAdmin.objects.filter(user=cible).first()
+        if securite:
+            securite.definir_secret(code_rotation)
+            securite.definir_code_secours(code_rotation)
+            securite.derniere_utilisation = None
+            securite.save(update_fields=["derniere_utilisation"])
+        # Met à jour SecretCompte (Fernet) et trace MODIFICATION avec admin, cible, IP, user_agent.
+        definir_secret_compte(cible, nouveau_mdp, acteur=request.user, request=request)
+    _log(
+        request.user,
+        "modification_mdp_protegee",
+        cible,
+        f"Mot de passe modifié via la modale MDP protégée pour {cible.username} (aucun secret journalisé)",
+    )
+    return JsonResponse({
+        "ok": True,
+        "compte": cible.username,
+        "mot_de_passe": nouveau_mdp,
+        "code_recuperation": code_rotation if securite else "",
+        "message": f"Mot de passe du compte « {cible.username} » mis à jour.",
     })
 
 
@@ -1203,30 +1352,104 @@ def patient_list(request):
             | Q(nom_affichage__icontains=q)
             | Q(telephone__icontains=q)
         )
-    return render(request, "gestion/patient_list.html", {"patients": patients[:300], "q": q})
+    return render(request, "gestion/patient_list.html", {
+        "patients": patients[:300],
+        "q": q,
+        "peut_saisie_accueil_auto": peut_saisie_accueil_auto(request.user),
+        "peut_reprendre_dossier_patient": peut_reprendre_dossier_patient(request.user),
+    })
+
+
+def _appliquer_cloisonnement_patient(request, patient):
+    """Applique la traçabilité agent et le cloisonnement par service à un dossier."""
+    patient.cree_par = patient.cree_par or request.user
+    patient.modifie_par = request.user
+    if not (peut_modifier_tous_dossiers(request.user) or peut_acces_multi_services(request.user)):
+        service = _service_user(request.user)
+        if service:
+            patient.service = service
 
 
 @login_required
 def patient_create(request):
+    """Saisie Accueil : numéro généré automatiquement (`ACCUEIL_AUTO`, format XXXXX/AA)."""
+    if reprise_dossier_obligatoire(request.user):
+        # Un compte non-Accueil muni de la capacité de reprise doit saisir le numéro du carnet.
+        messages.info(
+            request,
+            "Votre compte est habilité à la reprise de dossier : veuillez saisir manuellement "
+            "le numéro du carnet papier.",
+        )
+        return redirect("patient_reprise_create")
+    if not peut_saisie_accueil_auto(request.user):
+        raise PermissionDenied("La création de dossier avec numéro automatique est réservée à l'Accueil.")
+
     if request.method == "POST":
         form = PatientForm(request.POST, user=request.user)
         if form.is_valid():
             patient = form.save(commit=False)
-            # Traçabilité : auteur de la création.
-            patient.cree_par = request.user
-            patient.modifie_par = request.user
-            # Si l'utilisateur est rattaché à un service, on force le cloisonnement.
-            if not (peut_modifier_tous_dossiers(request.user) or peut_acces_multi_services(request.user)):
-                service = _service_user(request.user)
-                if service:
-                    patient.service = service
+            patient.origine = Patient.OrigineDossier.ACCUEIL_AUTO
+            _appliquer_cloisonnement_patient(request, patient)
             patient.save()
-            _log(request.user, "creation_patient", patient, f"Patient {patient.identifiant_interne} créé")
+            _log(
+                request.user,
+                "creation_patient",
+                patient,
+                f"Patient {patient.identifiant_interne} créé (origine ACCUEIL_AUTO, agent {request.user.username})",
+            )
             messages.success(request, f"Patient enregistré. Numéro de dossier : {patient.identifiant_interne}")
             return redirect("patient_detail", pk=patient.pk)
     else:
         form = PatientForm(user=request.user)
-    return render(request, "gestion/patient_form.html", {"form": form, "titre": "Nouveau patient"})
+    return render(request, "gestion/patient_form.html", {
+        "form": form,
+        "titre": "Nouveau patient",
+        "mode_reprise": False,
+    })
+
+
+@login_required
+def patient_reprise_create(request):
+    """Reprise d'ancien patient : formulaire identique à l'Accueil, numéro carnet obligatoire.
+
+    Réservée à l'Accueil/admin et aux comptes non-Accueil disposant de la capacité
+    `CREER_DOSSIER_PATIENT`. Le numéro est saisi manuellement (jamais généré) et
+    contrôlé contre les doublons ; l'origine `REPRISE_CARNET` est tracée.
+    """
+    if not peut_reprendre_dossier_patient(request.user):
+        raise PermissionDenied(
+            "Vous ne disposez pas de la capacité requise pour reprendre un ancien dossier patient."
+        )
+
+    if request.method == "POST":
+        form = PatientRepriseForm(request.POST, user=request.user)
+        if form.is_valid():
+            with transaction.atomic():
+                patient = form.save(commit=False)
+                patient.identifiant_interne = form.cleaned_data["identifiant_interne"]
+                patient.origine = Patient.OrigineDossier.REPRISE_CARNET
+                _appliquer_cloisonnement_patient(request, patient)
+                patient.save()
+            service_code = patient.service.code if patient.service else "sans service"
+            _log(
+                request.user,
+                "reprise_dossier_patient",
+                patient,
+                f"Reprise carnet papier du dossier {patient.identifiant_interne} ; service={service_code} ; "
+                f"agent={request.user.username}",
+            )
+            messages.success(
+                request,
+                f"Reprise du dossier {patient.identifiant_interne} enregistrée (numéro du carnet conservé).",
+            )
+            return redirect("patient_detail", pk=patient.pk)
+    else:
+        form = PatientRepriseForm(user=request.user)
+    return render(request, "gestion/patient_form.html", {
+        "form": form,
+        "titre": "Reprise d'un ancien dossier patient (carnet papier)",
+        "mode_reprise": True,
+    })
 
 
 @login_required
@@ -1255,13 +1478,18 @@ def patient_update(request, pk):
                 if service:
                     updated.service = service
             updated.identifiant_interne = patient.identifiant_interne  # garde-fou serveur
+            updated.origine = patient.origine
             updated.save()
             _log(request.user, "modification_patient", updated, f"Dossier {updated.identifiant_interne} modifié")
             messages.success(request, f"Dossier {updated.identifiant_interne} mis à jour (numéro inchangé).")
             return redirect("patient_detail", pk=updated.pk)
     else:
         form = PatientForm(instance=patient, user=request.user)
-    return render(request, "gestion/patient_form.html", {"form": form, "titre": f"Modifier le dossier {patient.identifiant_interne}"})
+    return render(request, "gestion/patient_form.html", {
+        "form": form,
+        "titre": f"Modifier le dossier {patient.identifiant_interne}",
+        "mode_reprise": patient.origine == Patient.OrigineDossier.REPRISE_CARNET,
+    })
 
 
 @login_required

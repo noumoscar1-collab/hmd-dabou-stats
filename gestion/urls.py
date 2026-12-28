@@ -20,6 +20,7 @@ urlpatterns = [
     path("services/<int:pk>/modifier/", views.service_form, name="service_update"),
     path("services/<int:pk>/actif/", views.service_toggle_actif, name="service_toggle_actif"),
     path("services/restaurer-hmd/", views.service_seed_hmd, name="service_seed_hmd"),
+    path("services/<int:pk>/nom-officiel/", views.service_nom_officiel, name="service_nom_officiel"),
     path("utilisateurs/", views.utilisateur_list, name="utilisateur_list"),
     path("utilisateurs/nouveau/", views.utilisateur_create, name="utilisateur_create"),
     path("utilisateurs/<int:pk>/modifier/", views.utilisateur_update, name="utilisateur_update"),
@@ -27,6 +28,8 @@ urlpatterns = [
     path("utilisateurs/<int:pk>/reinitialiser-mot-de-passe/", views.utilisateur_reinitialiser_mot_de_passe, name="utilisateur_reinitialiser_mot_de_passe"),
     path("utilisateurs/<int:pk>/code-acces/reveler/", views.compte_code_reveler, name="compte_code_reveler"),
     path("utilisateurs/<int:pk>/code-acces/masquer/", views.compte_code_masquer, name="compte_code_masquer"),
+    path("utilisateurs/<int:pk>/mot-de-passe/modifier/", views.compte_mdp_reinitialiser, name="compte_mdp_reinitialiser"),
+    path("parametres/numerotation/", views.numerotation_calage, name="numerotation_calage"),
     path("apparence/", views.apparence_config, name="apparence_config"),
     path("apparence/images/<str:cle>/televerser/", views.image_upload, name="image_upload"),
     path("apparence/images/<str:cle>/reinitialiser/", views.image_reset, name="image_reset"),
@@ -47,6 +50,7 @@ urlpatterns = [
 
     path("patients/", views.patient_list, name="patient_list"),
     path("patients/nouveau/", views.patient_create, name="patient_create"),
+    path("patients/reprise/", views.patient_reprise_create, name="patient_reprise_create"),
     path("patients/<int:pk>/", views.patient_detail, name="patient_detail"),
     path("patients/<int:pk>/modifier/", views.patient_update, name="patient_update"),
 

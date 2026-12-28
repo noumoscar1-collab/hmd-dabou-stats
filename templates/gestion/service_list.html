@@ -13,7 +13,8 @@
     <i class="bi bi-hospital me-1"></i>
     <strong>Référentiel HMD : {{ nb_services_hmd }} services officiels</strong> —
     {{ nb_actifs }} actif(s), {{ nb_inactifs }} inactif(s).
-    La désactivation conserve tout l'historique (dossiers, examens, statistiques, cartes KPI).
+    La désactivation conserve tout l'historique (dossiers, examens, statistiques, cartes KPI),
+    et un <strong>renommage manuel</strong> est préservé lors des restaurations HMD.
   </div>
   <form method="post" action="{% url 'service_seed_hmd' %}" class="d-inline">
     {% csrf_token %}
@@ -44,7 +45,12 @@
   {% for s in services %}
     <tr>
       <td><span class="badge text-bg-dark">{{ s.code }}</span></td>
-      <td>{{ s.nom }}</td>
+      <td>
+        {{ s.nom }}
+        {% if s.nom_personnalise %}
+          <span class="badge text-bg-warning text-dark ms-1" title="Nom renommé manuellement : protégé lors de la synchronisation HMD">Nom personnalisé</span>
+        {% endif %}
+      </td>
       <td>{{ s.get_type_service_display }}</td>
       <td><span class="badge text-bg-light border">{{ s.get_animation_connexion_display }}</span></td>
       <td>{{ s.nb_utilisateurs }}</td>
@@ -53,6 +59,12 @@
       <td>{% if s.actif %}<span class="badge text-bg-success">Oui</span>{% else %}<span class="badge text-bg-secondary">Non</span>{% endif %}</td>
       <td class="text-nowrap">
         <a class="btn btn-sm btn-outline-primary" href="{% url 'service_update' s.pk %}">Modifier</a>
+        {% if s.nom_personnalise %}
+          <form method="post" action="{% url 'service_nom_officiel' s.pk %}" class="d-inline">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-outline-secondary" type="submit" title="Rétablir le nom officiel du référentiel HMD">Nom officiel</button>
+          </form>
+        {% endif %}
         {% if s.actif %}<a class="btn btn-sm btn-outline-info" href="{% url 'carte_kpi_liste' s.pk %}"><i class="bi bi-palette2"></i>KPI</a>{% endif %}
         <form method="post" action="{% url 'service_toggle_actif' s.pk %}" class="d-inline">
           {% csrf_token %}

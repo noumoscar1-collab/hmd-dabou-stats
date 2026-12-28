@@ -1,8 +1,10 @@
 import io
 import os
+import re
 import subprocess
 import sys
 import time
+from datetime import timedelta
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import check_password
@@ -13,11 +15,14 @@ from gestion.permissions import CapaciteCode
 from django.core.files.storage import default_storage
 from django.core.management import call_command
 from django.db import IntegrityError, transaction
-from django.test import TestCase
+from django.test import Client, TestCase
 from django.urls import reverse
+from django.utils import timezone
 
-from .forms import PatientForm
+from .donnees_hmd import synchroniser_services_hmd
+from .forms import CalageNumerotationForm, PatientForm, PatientRepriseForm, ServiceForm
 from .models import (
+    SEQUENCE_ACCUEIL_AUTO,
     Capacite,
     CarteKPI,
     Consultation,
@@ -29,8 +34,11 @@ from .models import (
     ResultatExamen,
     SecuriteAdmin,
     SecretCompte,
+    SequenceDossier,
     Service,
     TableauSIG,
+    calculer_age,
+    format_numero_dossier,
     generer_numero_dossier,
 )
 
@@ -42,32 +50,33 @@ class GenerationCodeDossierTests(TestCase):
 
     def test_format_code_dossier_par_defaut(self):
         code = generer_numero_dossier(annee=2026)
-        self.assertEqual(code, "1-00001/26")
+        self.assertEqual(code, "00001/26")
 
-    def test_prefixe_personnalisable(self):
+    def test_serie_parametrable_sans_prefixe_dans_le_numero(self):
         code = generer_numero_dossier(prefixe="2", annee=2026)
-        self.assertEqual(code, "2-00001/26")
+        self.assertRegex(code, r"^\d{5}/26$")
+        self.assertFalse(code.startswith("1-"))
 
     def test_increment_sequentiel_meme_annee(self):
         c1 = generer_numero_dossier(annee=2026)
         c2 = generer_numero_dossier(annee=2026)
         c3 = generer_numero_dossier(annee=2026)
-        self.assertEqual(c1, "1-00001/26")
-        self.assertEqual(c2, "1-00002/26")
-        self.assertEqual(c3, "1-00003/26")
+        self.assertEqual(c1, "00001/26")
+        self.assertEqual(c2, "00002/26")
+        self.assertEqual(c3, "00003/26")
 
     def test_reset_sequence_par_annee(self):
         c2025 = generer_numero_dossier(annee=2025)
         c2026 = generer_numero_dossier(annee=2026)
-        self.assertEqual(c2025, "1-00001/25")
-        self.assertEqual(c2026, "1-00001/26")
+        self.assertEqual(c2025, "00001/25")
+        self.assertEqual(c2026, "00001/26")
 
     def test_unicite_creation_multiple_patients(self):
         p1 = Patient.objects.create(nom="DIALLO", prenoms="Awa", service=self.service, cree_par=self.user)
         p2 = Patient.objects.create(nom="KONE", prenoms="Moussa", service=self.service, cree_par=self.user)
         p3 = Patient.objects.create(nom="YAO", prenoms="Koffi", service=self.service, cree_par=self.user)
         codes = [p1.identifiant_interne, p2.identifiant_interne, p3.identifiant_interne]
-        self.assertEqual(codes, ["1-00001/26", "1-00002/26", "1-00003/26"])
+        self.assertEqual(codes, ["00001/26", "00002/26", "00003/26"])
         self.assertEqual(len(codes), len(set(codes)))
 
     def test_code_immuable_apres_creation(self):
@@ -84,7 +93,7 @@ class GenerationCodeDossierTests(TestCase):
         ancien = Patient.objects.create(identifiant_interne="MED-GEN-2026-0001", nom="ANCIEN", prenoms="Dossier")
         self.assertEqual(ancien.identifiant_interne, "MED-GEN-2026-0001")
         nouveau = Patient.objects.create(nom="NOUVEAU", prenoms="Dossier")
-        self.assertEqual(nouveau.identifiant_interne, "1-00001/26")
+        self.assertEqual(nouveau.identifiant_interne, "00001/26")
 
     def test_unicite_contrainte_base(self):
         Patient.objects.create(identifiant_interne="1-00001/26", nom="A", prenoms="Un")
@@ -108,7 +117,7 @@ class GenerationCodeDossierTests(TestCase):
         patient = form.save(commit=False)
         patient.cree_par = self.user
         patient.save()
-        self.assertEqual(patient.identifiant_interne, "1-00001/26")
+        self.assertEqual(patient.identifiant_interne, "00001/26")
 
     def test_formulaire_modification_code_lecture_seule(self):
         patient = Patient.objects.create(nom="BAMBA", prenoms="Aïcha", service=self.service, cree_par=self.user)
@@ -317,7 +326,7 @@ class GestionServicesEtComptesTests(TestCase):
         self.assertEqual(rep.status_code, 302)
         patient = Patient.objects.get(nom="BAMBA")
         self.assertEqual(patient.service.nom, "Ophtalmologie")
-        self.assertTrue(patient.identifiant_interne.startswith("1-"))
+        self.assertRegex(patient.identifiant_interne, r"^\d{5}/\d{2}$")
 
 
 class ModificationCompteTests(TestCase):
@@ -1310,7 +1319,9 @@ class ServicesHMDTests(TestCase):
         med.refresh_from_db()
         ped.refresh_from_db()
         self.assertFalse(med.actif)  # le choix de l'administrateur est conservé
-        self.assertEqual(ped.nom, "Pédiatrie")
+        # Le renommage manuel validé est également conservé (override protégé).
+        self.assertEqual(ped.nom, "Pédiatrie temporaire")
+        self.assertTrue(ped.nom_personnalise)
         self.assertEqual(Command().help.count("23"), 1)
 
     def test_selecteur_creation_compte_affiche_les_23_services_actifs(self):
@@ -1699,5 +1710,867 @@ class ConsultationCodeAccesTests(TestCase):
         self.assertEqual(JournalConsultationCode.objects.filter(
             action=JournalConsultationCode.Action.MODIFICATION, compte_cible=compte
         ).count(), 2)
+
+
+class ModaleMotDePasseProtegeeTests(TestCase):
+    """Volet 1 : modale MDP protégée comme « Afficher », nettoyage `{# ... #}` et audit."""
+
+    MDP_ADMIN = "MotDePasseAdmin!2026"
+    ANCIEN_MDP = "AncienMotDePasse!2026"
+    NOUVEAU_MDP = "NouveauMotDePasse!2026"
+
+    def setUp(self):
+        self.admin = get_user_model().objects.create_superuser(
+            username="admin_mdp_modal", email="admin_mdp@hmd.ci", password=self.MDP_ADMIN
+        )
+        ProfilUtilisateur.objects.create(user=self.admin, role=ProfilUtilisateur.Role.ADMIN)
+        self.cible = get_user_model().objects.create_user(
+            username="agent_mdp_cible", password=self.ANCIEN_MDP
+        )
+        ProfilUtilisateur.objects.create(
+            user=self.cible, role=ProfilUtilisateur.Role.MEDECIN
+        )
+        from .securite_admin import definir_secret_compte
+        definir_secret_compte(self.cible, self.ANCIEN_MDP, acteur=self.admin)
+        self.url_mdp = reverse("compte_mdp_reinitialiser", args=[self.cible.pk])
+
+    def test_absence_commentaires_django_et_modale_autonome(self):
+        self.client.force_login(self.admin)
+        rep = self.client.get(reverse("utilisateur_list"))
+        self.assertEqual(rep.status_code, 200)
+        html = rep.content.decode("utf-8")
+
+        # Aucun commentaire de template non fermé ni balise `{#` rendue dans le HTML.
+        self.assertNotIn("{# ", html)
+        self.assertNotIn("{#", html)
+
+        # Bouton « Afficher » conservé à l'identique (non-régression).
+        self.assertIn('class="btn btn-sm btn-outline-warning ms-1 js-code-afficher"', html)
+
+        # Bouton MDP et modale autonome hors boucle, sans classe `.modal` ni window.bootstrap.
+        self.assertIn("js-mdp-bouton", html)
+        self.assertIn(f'data-mdp="{self.url_mdp}"', html)
+        self.assertEqual(html.count('id="modalMdp"'), 1)
+        self.assertEqual(html.count('id="formMdp"'), 1)
+        self.assertEqual(html.count('id="inputMdpAdminModif"'), 1)
+        self.assertIn('class="hmd-code-modal" id="modalMdp"', html)
+        self.assertNotIn('class="modal fade"', html)
+        self.assertNotIn('class="modal"', html)
+        self.assertNotIn("window.bootstrap", html)
+        self.assertIn('name="csrfmiddlewaretoken"', html)
+        self.assertIn("document.addEventListener('click'", html)
+
+    def test_masquage_ui_et_refus_serveur_pour_non_admin(self):
+        # Un gestionnaire de comptes non-admin (ni staff ni rôle admin) accède à la liste,
+        # mais ne voit pas les boutons MDP et reçoit 403 s'il appelle l'endpoint.
+        cap_comptes = Capacite.objects.get(code=CapaciteCode.GERER_COMPTES)
+        gestionnaire = get_user_model().objects.create_user(
+            username="gestionnaire_comptes", password="Gestionnaire!2026"
+        )
+        profil = ProfilUtilisateur.objects.create(
+            user=gestionnaire, role=ProfilUtilisateur.Role.MEDECIN
+        )
+        profil.capacites.add(cap_comptes)
+
+        self.client.force_login(gestionnaire)
+        page = self.client.get(reverse("utilisateur_list"))
+        self.assertEqual(page.status_code, 200)
+        self.assertNotIn('class="btn btn-sm btn-outline-warning js-mdp-bouton"', page.content.decode("utf-8"))
+        self.assertNotIn("data-mdp=", page.content.decode("utf-8"))
+
+        avant = JournalConsultationCode.objects.count()
+        rep = self.client.post(
+            self.url_mdp,
+            {"mot_de_passe_admin": "Gestionnaire!2026", "nouveau_mot_de_passe": self.NOUVEAU_MDP},
+            HTTP_USER_AGENT="AgentTest/1.0",
+        )
+        self.assertEqual(rep.status_code, 403)
+        self.assertIn("erreur", rep.json())
+        self.assertNotIn("mot_de_passe", rep.json())
+        self.assertNotIn("Gestionnaire!2026", rep.content.decode("utf-8"))
+
+        trace = JournalConsultationCode.objects.latest("date_consultation")
+        self.assertEqual(JournalConsultationCode.objects.count(), avant + 1)
+        self.assertEqual(trace.action, JournalConsultationCode.Action.ECHEC_MDP)
+        self.assertEqual(trace.admin, gestionnaire)
+        self.assertEqual(trace.compte_cible, self.cible)
+        self.assertEqual(trace.user_agent, "AgentTest/1.0")
+        self.cible.refresh_from_db()
+        self.assertTrue(check_password(self.ANCIEN_MDP, self.cible.password))
+
+    def test_mauvais_mot_de_passe_admin_403_echec_mdp_sans_modification(self):
+        self.client.force_login(self.admin)
+        nb_modif_avant = JournalConsultationCode.objects.filter(
+            action=JournalConsultationCode.Action.MODIFICATION, compte_cible=self.cible
+        ).count()
+
+        rep = self.client.post(
+            self.url_mdp,
+            {"mot_de_passe_admin": "MauvaisMotDePasseAdmin!", "nouveau_mot_de_passe": self.NOUVEAU_MDP},
+            HTTP_X_FORWARDED_FOR="198.51.100.77, 10.0.0.2",
+            HTTP_USER_AGENT="Mozilla/5.0 " + "Z" * 300,
+        )
+        self.assertEqual(rep.status_code, 403)
+        data = rep.json()
+        self.assertIn("erreur", data)
+        self.assertTrue(data["erreur"])
+        self.assertNotIn("mot_de_passe", data)
+        corps = rep.content.decode("utf-8")
+        self.assertNotIn(self.NOUVEAU_MDP, corps)
+        self.assertNotIn("MauvaisMotDePasseAdmin!", corps)
+        self.assertIn("no-store", rep.get("Cache-Control", ""))
+
+        # Aucune modification effective.
+        self.cible.refresh_from_db()
+        self.assertTrue(check_password(self.ANCIEN_MDP, self.cible.password))
+        self.assertFalse(check_password(self.NOUVEAU_MDP, self.cible.password))
+        secret = SecretCompte.objects.get(user=self.cible)
+        self.assertEqual(secret.lire_code(), self.ANCIEN_MDP)
+        self.assertEqual(
+            JournalConsultationCode.objects.filter(
+                action=JournalConsultationCode.Action.MODIFICATION, compte_cible=self.cible
+            ).count(),
+            nb_modif_avant,
+        )
+
+        # Trace ECHEC_MDP complète (admin, compte_cible, IP, user_agent tronqué à 255) et sans secret.
+        trace = JournalConsultationCode.objects.latest("date_consultation")
+        self.assertEqual(trace.action, JournalConsultationCode.Action.ECHEC_MDP)
+        self.assertEqual(trace.admin, self.admin)
+        self.assertEqual(trace.compte_cible, self.cible)
+        self.assertEqual(trace.adresse_ip, "198.51.100.77")
+        self.assertEqual(len(trace.user_agent), 255)
+        self.assertNotIn("MauvaisMotDePasseAdmin!", str(trace))
+        for op in HistoriqueOperation.objects.all():
+            self.assertNotIn(self.NOUVEAU_MDP, op.details)
+
+    def test_csrf_obligatoire_avec_client_verifiant_csrf(self):
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.admin)
+
+        # Sans jeton CSRF : rejet par le middleware (403), aucun changement ni trace MODIFICATION.
+        nb_traces = JournalConsultationCode.objects.count()
+        rep = client.post(self.url_mdp, {
+            "mot_de_passe_admin": self.MDP_ADMIN,
+            "nouveau_mot_de_passe": self.NOUVEAU_MDP,
+        })
+        self.assertEqual(rep.status_code, 403)
+        self.assertEqual(JournalConsultationCode.objects.count(), nb_traces)
+        self.cible.refresh_from_db()
+        self.assertTrue(check_password(self.ANCIEN_MDP, self.cible.password))
+
+        # Avec jeton CSRF valide : succès.
+        client.get(reverse("utilisateur_list"))
+        jeton = client.cookies["csrftoken"].value
+        rep_ok = client.post(
+            self.url_mdp,
+            {
+                "csrfmiddlewaretoken": jeton,
+                "mot_de_passe_admin": self.MDP_ADMIN,
+                "nouveau_mot_de_passe": self.NOUVEAU_MDP,
+            },
+            HTTP_X_CSRFTOKEN=jeton,
+        )
+        self.assertEqual(rep_ok.status_code, 200)
+        self.cible.refresh_from_db()
+        self.assertTrue(check_password(self.NOUVEAU_MDP, self.cible.password))
+
+    def test_succes_met_a_jour_mot_de_passe_secret_compte_et_trace_modification(self):
+        self.client.force_login(self.admin)
+        rep = self.client.post(
+            self.url_mdp,
+            {"mot_de_passe_admin": self.MDP_ADMIN, "nouveau_mot_de_passe": self.NOUVEAU_MDP},
+            HTTP_X_FORWARDED_FOR="203.0.113.55, 172.16.0.1",
+            HTTP_USER_AGENT="Mozilla/5.0 " + "Y" * 300,
+        )
+        self.assertEqual(rep.status_code, 200)
+        data = rep.json()
+        self.assertTrue(data["ok"])
+        self.assertEqual(data["mot_de_passe"], self.NOUVEAU_MDP)
+        self.assertEqual(data["compte"], self.cible.username)
+        self.assertIn("no-store", rep.get("Cache-Control", ""))
+
+        # Hash Django et code chiffré synchronisés.
+        self.cible.refresh_from_db()
+        self.assertTrue(check_password(self.NOUVEAU_MDP, self.cible.password))
+        self.assertFalse(check_password(self.ANCIEN_MDP, self.cible.password))
+        secret = SecretCompte.objects.get(user=self.cible)
+        self.assertEqual(secret.lire_code(), self.NOUVEAU_MDP)
+        self.assertNotIn(self.NOUVEAU_MDP, secret.code_acces_chiffre)
+
+        # Trace MODIFICATION avec admin, compte_cible, IP et user_agent.
+        trace = JournalConsultationCode.objects.filter(
+            action=JournalConsultationCode.Action.MODIFICATION,
+            admin=self.admin,
+            compte_cible=self.cible,
+        ).latest("date_consultation")
+        self.assertEqual(trace.adresse_ip, "203.0.113.55")
+        self.assertEqual(len(trace.user_agent), 255)
+        self.assertNotIn(self.NOUVEAU_MDP, str(trace))
+        for op in HistoriqueOperation.objects.all():
+            self.assertNotIn(self.NOUVEAU_MDP, op.details)
+            self.assertNotIn(self.MDP_ADMIN, op.details)
+
+        # Le bouton « Afficher » révèle désormais le nouveau mot de passe chiffré.
+        rep_rev = self.client.post(
+            reverse("compte_code_reveler", args=[self.cible.pk]),
+            {"mot_de_passe": self.MDP_ADMIN},
+        )
+        self.assertEqual(rep_rev.status_code, 200)
+        self.assertEqual(rep_rev.json()["code"], self.NOUVEAU_MDP)
+
+    def test_generation_automatique_si_nouveau_mot_de_passe_vide(self):
+        self.client.force_login(self.admin)
+        rep = self.client.post(self.url_mdp, {
+            "mot_de_passe_admin": self.MDP_ADMIN,
+            "nouveau_mot_de_passe": "",
+        })
+        self.assertEqual(rep.status_code, 200)
+        genere = rep.json()["mot_de_passe"]
+        self.assertTrue(genere)
+        self.cible.refresh_from_db()
+        self.assertTrue(check_password(genere, self.cible.password))
+        self.assertEqual(SecretCompte.objects.get(user=self.cible).lire_code(), genere)
+
+    def test_get_non_autorise_sur_endpoint_mdp(self):
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.get(self.url_mdp).status_code, 405)
+
+
+class RenommageServiceDurableTests(TestCase):
+    """Volet 2 : renommage durable des services sans doublon ni rupture de FK."""
+
+    def setUp(self):
+        self.admin = get_user_model().objects.create_superuser(
+            username="admin_services", password="AdminServices!2026"
+        )
+        ProfilUtilisateur.objects.create(user=self.admin, role=ProfilUtilisateur.Role.ADMIN)
+        self.service = Service.objects.get(code="CARDIO")
+        self.autre_service = Service.objects.get(code="MED-GEN")
+        self.compte = get_user_model().objects.create_user(
+            username="medecin_cardio", password="Medecin!2026"
+        )
+        self.profil = ProfilUtilisateur.objects.create(
+            user=self.compte, role=ProfilUtilisateur.Role.MEDECIN, service=self.service
+        )
+        self.patient = Patient.objects.create(
+            nom="KOUASSI", prenoms="Jean", service=self.service, cree_par=self.compte
+        )
+        self.nb_services_avant = Service.objects.count()
+
+    def test_renommage_conserve_fk_et_survit_a_la_synchronisation_hmd(self):
+        self.client.force_login(self.admin)
+        rep = self.client.post(reverse("service_update", args=[self.service.pk]), {
+            "code": self.service.code,
+            "nom": "Cardiologie Interventionnelle",
+            "type_service": self.service.type_service,
+            "actif": "on",
+            "animation_connexion": self.service.animation_connexion,
+        })
+        self.assertEqual(rep.status_code, 302)
+
+        # Aucun doublon créé : même PK, même code, liaisons intactes.
+        self.assertEqual(Service.objects.count(), self.nb_services_avant)
+        self.assertEqual(Service.objects.filter(nom="Cardiologie Interventionnelle").count(), 1)
+        self.service.refresh_from_db()
+        self.assertEqual(self.service.code, "CARDIO")
+        self.assertEqual(self.service.nom, "Cardiologie Interventionnelle")
+        self.assertTrue(self.service.nom_personnalise)
+        self.profil.refresh_from_db()
+        self.patient.refresh_from_db()
+        self.assertEqual(self.profil.service_id, self.service.pk)
+        self.assertEqual(self.patient.service_id, self.service.pk)
+        self.assertEqual(self.profil.service.nom, "Cardiologie Interventionnelle")
+
+        # La synchronisation HMD (fonction, commande et bouton UI) n'écrase pas le renommage.
+        crees, _ = synchroniser_services_hmd()
+        self.assertEqual(crees, 0)
+        call_command("seed_services_hmd", verbosity=0)
+        self.assertEqual(self.client.post(reverse("service_seed_hmd")).status_code, 302)
+
+        self.service.refresh_from_db()
+        self.assertEqual(self.service.nom, "Cardiologie Interventionnelle")
+        self.assertTrue(self.service.nom_personnalise)
+        self.assertEqual(Service.objects.filter(code="CARDIO").count(), 1)
+        self.assertEqual(Service.objects.count(), self.nb_services_avant)
+
+        # Le badge UI « Nom personnalisé » est visible sur la liste des services.
+        page = self.client.get(reverse("service_list"))
+        self.assertContains(page, "Nom personnalisé")
+
+    def test_restauration_nom_officiel_et_levee_automatique_protection(self):
+        # Renommage manuel puis saisie à nouveau du nom officiel via le formulaire.
+        self.service.nom = "Cardio Sud"
+        self.service.save()
+        self.assertTrue(self.service.nom_personnalise)
+
+        form = ServiceForm(data={
+            "code": self.service.code,
+            "nom": "Cardiologie",
+            "type_service": self.service.type_service,
+            "actif": True,
+            "animation_connexion": self.service.animation_connexion,
+        }, instance=self.service)
+        self.assertTrue(form.is_valid(), form.errors)
+        form.save()
+        self.service.refresh_from_db()
+        self.assertFalse(self.service.nom_personnalise)
+        synchroniser_services_hmd()
+        self.service.refresh_from_db()
+        self.assertEqual(self.service.nom, "Cardiologie")
+
+        # Le bouton « Nom officiel » rétablit aussi le nom officiel et lève la protection.
+        self.service.nom = "Cardio Est"
+        self.service.save(update_fields=["nom"])
+        self.assertTrue(self.service.nom_personnalise)
+        self.client.force_login(self.admin)
+        rep = self.client.post(reverse("service_nom_officiel", args=[self.service.pk]))
+        self.assertEqual(rep.status_code, 302)
+        self.service.refresh_from_db()
+        self.assertEqual(self.service.nom, "Cardiologie")
+        self.assertFalse(self.service.nom_personnalise)
+
+    def test_anti_doublon_de_nom_de_service(self):
+        # Refus via formulaire (casse différente incluse).
+        form = ServiceForm(data={
+            "code": self.service.code,
+            "nom": "médecine générale",
+            "type_service": self.service.type_service,
+            "actif": True,
+        }, instance=self.service)
+        self.assertFalse(form.is_valid())
+        self.assertIn("nom", form.errors)
+
+        # Refus via clean() du modèle et endpoint HTTP.
+        doublon = Service(code="AUTRE", nom="  Médecine Générale  ")
+        with self.assertRaises(ValidationError):
+            doublon.full_clean()
+
+        self.client.force_login(self.admin)
+        rep = self.client.post(reverse("service_update", args=[self.service.pk]), {
+            "code": self.service.code,
+            "nom": self.autre_service.nom,
+            "type_service": self.service.type_service,
+            "actif": "on",
+        })
+        self.assertEqual(rep.status_code, 200)  # formulaire ré-affiché avec erreur
+        self.assertEqual(Service.objects.count(), self.nb_services_avant)
+        self.assertEqual(Service.objects.filter(nom=self.autre_service.nom).count(), 1)
+
+
+class RepriseDossierPatientTests(TestCase):
+    """Volet 3 : capacité CREER_DOSSIER_PATIENT, parité du formulaire, reprise carnet et doublons."""
+
+    def setUp(self):
+        self.service_a = Service.objects.get(code="MED-GEN")
+        self.service_b = Service.objects.get(code="CARDIO")
+        self.admin = get_user_model().objects.create_superuser(
+            username="admin_reprise", password="AdminReprise!2026"
+        )
+        ProfilUtilisateur.objects.create(user=self.admin, role=ProfilUtilisateur.Role.ADMIN)
+
+        self.agent_accueil = get_user_model().objects.create_user(
+            username="accueil_reprise", password="Accueil!2026"
+        )
+        ProfilUtilisateur.objects.create(
+            user=self.agent_accueil,
+            role=ProfilUtilisateur.Role.AGENT_ACCUEIL,
+            service=self.service_a,
+        )
+        self.medecin_simple = get_user_model().objects.create_user(
+            username="medecin_sans_cap", password="Medecin!2026"
+        )
+        ProfilUtilisateur.objects.create(
+            user=self.medecin_simple, role=ProfilUtilisateur.Role.MEDECIN, service=self.service_b
+        )
+        self.medecin_reprise = get_user_model().objects.create_user(
+            username="medecin_avec_cap", password="Medecin!2026"
+        )
+        self.profil_med_reprise = ProfilUtilisateur.objects.create(
+            user=self.medecin_reprise, role=ProfilUtilisateur.Role.MEDECIN, service=self.service_b
+        )
+        self.cap_reprise = Capacite.objects.get(code=CapaciteCode.CREER_DOSSIER_PATIENT)
+        self.profil_med_reprise.capacites.add(self.cap_reprise)
+
+    def _donnees_reprise(self, numero, **extra):
+        donnees = {
+            "identifiant_interne": numero,
+            "nom": "NGUESSAN",
+            "prenoms": "Aya",
+            "sexe": Patient.Sexe.FEMININ,
+            "date_naissance": "",
+            "age_approx": "28",
+            "telephone": "0708091011",
+            "adresse": "Dabou",
+            "type_couverture": "",
+            "statut_dossier": Patient.StatutDossier.ACTIF,
+            "service": str(self.service_b.pk),
+        }
+        donnees.update(extra)
+        return donnees
+
+    def test_migration_seed_capacite_cases_a_cocher_et_badges(self):
+        self.assertIsNotNone(self.cap_reprise)
+        self.assertEqual(self.cap_reprise.get_code_display(), "Enregistrer un ancien dossier patient (reprise carnet papier)")
+
+        self.client.force_login(self.admin)
+        url_modif = reverse("utilisateur_update", args=[self.profil_med_reprise.pk])
+        html = self.client.get(url_modif).content.decode("utf-8")
+        self.assertRegex(html, rf'name="capacites" value="{self.cap_reprise.pk}"[^>]*checked')
+
+        # La case à cocher (décochée par défaut) pilote l'ajout puis le retrait de la capacité en base.
+        profil_sans = ProfilUtilisateur.objects.get(user=self.medecin_simple)
+        url_sans = reverse("utilisateur_update", args=[profil_sans.pk])
+        html_avant = self.client.get(url_sans).content.decode("utf-8")
+        self.assertNotRegex(html_avant, rf'name="capacites" value="{self.cap_reprise.pk}"[^>]*checked')
+        rep = self.client.post(url_sans, {
+            "role": ProfilUtilisateur.Role.MEDECIN,
+            "service": self.service_b.nom,
+            "is_active": "on",
+            "capacites": [str(self.cap_reprise.pk)],
+        })
+        self.assertEqual(rep.status_code, 302)
+        self.assertTrue(profil_sans.capacites.filter(code=CapaciteCode.CREER_DOSSIER_PATIENT).exists())
+
+        # Badge affiché dans la ligne du compte sur /utilisateurs/.
+        html_liste = self.client.get(reverse("utilisateur_list")).content.decode("utf-8")
+        ligne = [m.split("</tr>")[0] for m in html_liste.split("<tr>") if ">medecin_sans_cap<" in m][0]
+        self.assertIn("Enregistrer un ancien dossier patient", ligne)
+
+    def test_parite_exacte_des_champs_formulaire_accueil_et_reprise(self):
+        self.assertEqual(list(PatientForm().fields), list(PatientRepriseForm().fields))
+        self.assertNotIn("numero_piece", PatientRepriseForm().fields)
+
+        # Même comparaison sur le HTML réellement rendu pour un profil Accueil et un profil reprise.
+        self.client.force_login(self.agent_accueil)
+        html_accueil = self.client.get(reverse("patient_create")).content.decode("utf-8")
+        self.client.force_login(self.medecin_reprise)
+        html_reprise = self.client.get(reverse("patient_reprise_create")).content.decode("utf-8")
+
+        def noms_champs(html):
+            noms = re.findall(r'name="([^"]+)"', html)
+            return sorted(n for n in noms if n != "csrfmiddlewaretoken" and not n.endswith("_nouveau"))
+
+        self.assertEqual(noms_champs(html_accueil), noms_champs(html_reprise))
+
+    def test_non_accueil_sans_capacite_refuse_sur_reprise_et_accueil(self):
+        self.client.force_login(self.medecin_simple)
+        self.assertEqual(self.client.get(reverse("patient_reprise_create")).status_code, 403)
+        rep = self.client.post(reverse("patient_reprise_create"), self._donnees_reprise("77001/26"))
+        self.assertEqual(rep.status_code, 403)
+        # Saisie Accueil automatique également interdite à un non-Accueil sans capacité.
+        self.assertEqual(self.client.get(reverse("patient_create")).status_code, 403)
+        self.assertFalse(Patient.objects.filter(nom="NGUESSAN").exists())
+
+    def test_non_accueil_avec_capacite_numero_manuel_obligatoire_jamais_genere(self):
+        self.client.force_login(self.medecin_reprise)
+
+        # La route /patients/nouveau/ redirige vers la reprise : jamais de numéro auto pour ce compte.
+        redir = self.client.get(reverse("patient_create"))
+        self.assertEqual(redir.status_code, 302)
+        self.assertEqual(redir.url, reverse("patient_reprise_create"))
+
+        page = self.client.get(reverse("patient_reprise_create"))
+        self.assertEqual(page.status_code, 200)
+        self.assertTrue(page.context["mode_reprise"])
+
+        # POST sans numéro : refusé, aucun dossier créé, séquence automatique intacte.
+        nb_patients = Patient.objects.count()
+        seq_avant = SequenceDossier.objects.filter(prefixe=SEQUENCE_ACCUEIL_AUTO).first()
+        dernier_avant = seq_avant.dernier_numero if seq_avant else 0
+
+        rep_vide = self.client.post(reverse("patient_reprise_create"), self._donnees_reprise("   "))
+        self.assertEqual(rep_vide.status_code, 200)
+        self.assertEqual(Patient.objects.count(), nb_patients)
+        self.assertContains(rep_vide, "obligatoire")
+
+        rep_blanc = self.client.post(reverse("patient_reprise_create"), self._donnees_reprise(""))
+        self.assertEqual(rep_blanc.status_code, 200)
+        self.assertEqual(Patient.objects.count(), nb_patients)
+
+        # POST avec numéro manuscrit du carnet : enregistré tel quel, origine REPRISE_CARNET.
+        rep_ok = self.client.post(reverse("patient_reprise_create"), self._donnees_reprise("carnet-0042/25"))
+        self.assertEqual(rep_ok.status_code, 302, getattr(rep_ok, "context", None) and rep_ok.context["form"].errors)
+        p = Patient.objects.get(identifiant_interne="CARNET-0042/25")
+        self.assertEqual(rep_ok.url, reverse("patient_detail", args=[p.pk]))
+        self.assertEqual(p.origine, Patient.OrigineDossier.REPRISE_CARNET)
+        self.assertEqual(p.service_id, self.service_b.pk)  # cloisonnement service imposé
+        self.assertEqual(p.cree_par, self.medecin_reprise)
+        self.assertEqual(p.modifie_par, self.medecin_reprise)
+        self.assertEqual(p.age_approx, 28)
+        self.assertIsNone(p.date_naissance)
+
+        # La séquence automatique n'a pas été incrémentée par la reprise.
+        seq_apres = SequenceDossier.objects.filter(prefixe=SEQUENCE_ACCUEIL_AUTO).first()
+        self.assertEqual(seq_apres.dernier_numero if seq_apres else 0, dernier_avant)
+
+        # Traçabilité service/agent dans l'historique.
+        trace = HistoriqueOperation.objects.filter(action="reprise_dossier_patient", objet_id=str(p.pk)).latest("id")
+        self.assertIn(self.service_b.code, trace.details)
+        self.assertIn(self.medecin_reprise.username, trace.details)
+        self.assertEqual(trace.acteur, self.medecin_reprise)
+
+        # Immutabilité du numéro du carnet après création (même par POST forgé).
+        rep_modif = self.client.post(reverse("patient_update", args=[p.pk]), self._donnees_reprise("99999/99", nom="NouveauNom"))
+        self.assertEqual(rep_modif.status_code, 302)
+        p.refresh_from_db()
+        self.assertEqual(p.identifiant_interne, "CARNET-0042/25")
+        self.assertEqual(p.nom, "NOUVEAUNOM")
+
+        # Le modèle refuse également une reprise sans numéro en création directe.
+        with self.assertRaises(ValidationError):
+            Patient.objects.create(
+                nom="SANSNUM", prenoms="Test", origine=Patient.OrigineDossier.REPRISE_CARNET, service=self.service_b
+            )
+
+    def test_anti_doublon_numero_bloquant_avec_lien_vers_fiche(self):
+        existant = Patient.objects.create(
+            identifiant_interne="0042/26", nom="YAPI", prenoms="Paul", service=self.service_b, cree_par=self.admin
+        )
+        self.client.force_login(self.medecin_reprise)
+        nb = Patient.objects.count()
+
+        rep = self.client.post(reverse("patient_reprise_create"), self._donnees_reprise("0042/26"))
+        self.assertEqual(rep.status_code, 200)  # refusé sans redirection
+        self.assertEqual(Patient.objects.count(), nb)
+        self.assertContains(rep, "Ce numéro de dossier existe déjà")
+        self.assertContains(rep, f'href="{reverse("patient_detail", args=[existant.pk])}"')
+
+        # Doublon d'un autre service : toujours bloquant, sans exposer de lien non autorisé.
+        autre_svc = Patient.objects.create(
+            identifiant_interne="0088/26", nom="BAMBA", prenoms="Sira", service=self.service_a, cree_par=self.admin
+        )
+        nb = Patient.objects.count()
+        rep2 = self.client.post(reverse("patient_reprise_create"), self._donnees_reprise("0088/26"))
+        self.assertEqual(rep2.status_code, 200)
+        self.assertEqual(Patient.objects.count(), nb)
+        self.assertContains(rep2, "Ce numéro de dossier existe déjà")
+        self.assertNotContains(rep2, f'href="{reverse("patient_detail", args=[autre_svc.pk])}"')
+
+        # Pour un admin, le lien vers la fiche existante d'un autre service est affiché.
+        self.client.force_login(self.admin)
+        rep3 = self.client.post(reverse("patient_reprise_create"), self._donnees_reprise("0088/26"))
+        self.assertEqual(rep3.status_code, 200)
+        self.assertContains(rep3, f'href="{reverse("patient_detail", args=[autre_svc.pk])}"')
+
+    def test_alerte_doublon_nom_ou_telephone_non_bloquante_avec_lien(self):
+        existant = Patient.objects.create(
+            identifiant_interne="0010/26", nom="DIALLO", prenoms="Awa",
+            telephone="0700112233", service=self.service_b, cree_par=self.admin,
+        )
+        self.client.force_login(self.medecin_reprise)
+        lien_fiche = f'href="{reverse("patient_detail", args=[existant.pk])}"'
+
+        # Même nom seul (téléphone différent) : formulaire valide + alerte calculée avec lien.
+        form_nom = PatientRepriseForm(
+            data=self._donnees_reprise("0011/26", nom="diallo", telephone="0799999999"),
+            user=self.medecin_reprise,
+        )
+        self.assertTrue(form_nom.is_valid(), form_nom.errors)
+        self.assertEqual([d["patient"] for d in form_nom.doublons_potentials], [existant])
+        self.assertIn("même nom", form_nom.doublons_potentials[0]["motifs"])
+
+        # Même téléphone seul (nom différent) : alerte aussi calculée.
+        form_tel = PatientRepriseForm(
+            data=self._donnees_reprise("0011/26", nom="KOUADIO", telephone="0700112233"),
+            user=self.medecin_reprise,
+        )
+        self.assertTrue(form_tel.is_valid(), form_tel.errors)
+        self.assertEqual([d["patient"] for d in form_tel.doublons_potentials], [existant])
+        self.assertIn("même téléphone", form_tel.doublons_potentials[0]["motifs"])
+
+        # L'alerte et le lien sont rendus dans le template (POST re-soumis avec un autre champ invalide).
+        rep_alerte = self.client.post(
+            reverse("patient_reprise_create"),
+            self._donnees_reprise("", nom="DIALLO", telephone="0700112233"),
+        )
+        self.assertEqual(rep_alerte.status_code, 200)
+        self.assertContains(rep_alerte, "un dossier correspondant existe peut-être déjà")
+        self.assertContains(rep_alerte, lien_fiche)
+
+        # Non-bloquant : un numéro de carnet distinct aboutit à la création malgré nom/téléphone identiques.
+        rep_ok = self.client.post(
+            reverse("patient_reprise_create"),
+            self._donnees_reprise("0013/26", nom="DIALLO", telephone="0700112233"),
+        )
+        self.assertEqual(rep_ok.status_code, 302, rep_ok.context["form"].errors if rep_ok.context else None)
+        self.assertTrue(Patient.objects.filter(identifiant_interne="0013/26").exists())
+
+        # L'alerte existe aussi à l'Accueil (même comportement sur PatientForm).
+        self.client.force_login(self.agent_accueil)
+        rep_accueil = self.client.post(
+            reverse("patient_create"),
+            {
+                "nom": "DIALLO", "prenoms": "Awa", "sexe": "F", "telephone": "0700112233",
+                "date_naissance": "", "age_approx": "31", "identifiant_interne": "",
+            },
+        )
+        self.assertEqual(rep_accueil.status_code, 302)  # numéro auto : aucun doublon de numéro
+
+    def test_accueil_peut_reprendre_et_receptionne_numero_manuel(self):
+        self.client.force_login(self.agent_accueil)
+        rep = self.client.post(reverse("patient_reprise_create"), {
+            "identifiant_interne": "0099/24",
+            "nom": "FALL", "prenoms": "Mariam", "sexe": "F",
+            "date_naissance": "", "age_approx": "51",
+        })
+        self.assertEqual(rep.status_code, 302, rep.context["form"].errors if rep.context else None)
+        p = Patient.objects.get(identifiant_interne="0099/24")
+        self.assertEqual(p.origine, Patient.OrigineDossier.REPRISE_CARNET)
+        self.assertEqual(p.service, self.service_a)
+
+
+class NumerotationDossierTests(TestCase):
+    """Volet 4 : format XXXXX/AA, séquences séparées, calage et immutabilité."""
+
+    def setUp(self):
+        self.annee = timezone.localdate().year
+        self.annee_2 = self.annee % 100
+        self.service = Service.objects.get(code="MED-GEN")
+        self.admin = get_user_model().objects.create_superuser(
+            username="admin_num", password="AdminNum!2026"
+        )
+        ProfilUtilisateur.objects.create(user=self.admin, role=ProfilUtilisateur.Role.ADMIN)
+        self.agent = get_user_model().objects.create_user(
+            username="agent_num", password="AgentNum!2026"
+        )
+        ProfilUtilisateur.objects.create(
+            user=self.agent, role=ProfilUtilisateur.Role.AGENT_ACCUEIL, service=self.service
+        )
+
+    def test_format_xxxxx_aa_via_creation_accueil(self):
+        self.client.force_login(self.agent)
+        rep = self.client.post(reverse("patient_create"), {
+            "nom": "KONE", "prenoms": "Ibrahim", "sexe": "M", "age_approx": "30", "date_naissance": "",
+        })
+        self.assertEqual(rep.status_code, 302)
+        p = Patient.objects.get(nom="KONE")
+        self.assertRegex(p.identifiant_interne, r"^\d{5}/\d{2}$")
+        self.assertTrue(p.identifiant_interne.endswith(f"/{self.annee_2:02d}"))
+        self.assertFalse(p.identifiant_interne.startswith("1-"))
+        self.assertEqual(p.origine, Patient.OrigineDossier.ACCUEIL_AUTO)
+
+    def test_sequences_separees_reprise_n_alimente_pas_accueil_et_ignore_ses_numero(self):
+        # Reprises manuscrites : n'incrémentent jamais la séquence automatique.
+        SequenceDossier.objects.filter(prefixe=SEQUENCE_ACCUEIL_AUTO).delete()
+        for num in ("0500/" + f"{self.annee_2:02d}", "0600/" + f"{self.annee_2:02d}"):
+            Patient.objects.create(
+                identifiant_interne=num, nom="MANUEL", prenoms="Carnet",
+                origine=Patient.OrigineDossier.REPRISE_CARNET, service=self.service,
+            )
+        self.assertFalse(
+            SequenceDossier.objects.filter(prefixe=SEQUENCE_ACCUEIL_AUTO, dernier_numero__gt=0).exists()
+        )
+
+        # Le prochain numéro Accueil ignore les numéros manuscrits hauts (retombe à 00001).
+        p1 = Patient.objects.create(nom="AUTO", prenoms="Un", service=self.service)
+        self.assertEqual(p1.identifiant_interne, format_numero_dossier(1, self.annee))
+        p2 = Patient.objects.create(nom="AUTO", prenoms="Deux", service=self.service)
+        self.assertEqual(p2.identifiant_interne, format_numero_dossier(2, self.annee))
+
+        # Une reprise avec un numéro déjà dans la plage automatique provoque un simple saut anti-collision.
+        Patient.objects.create(
+            identifiant_interne=format_numero_dossier(3, self.annee), nom="CHOC", prenoms="Carnet",
+            origine=Patient.OrigineDossier.REPRISE_CARNET, service=self.service,
+        )
+        seq = SequenceDossier.objects.get(prefixe=SEQUENCE_ACCUEIL_AUTO, annee=self.annee)
+        compteur_avant = seq.dernier_numero
+        p3 = Patient.objects.create(nom="AUTO", prenoms="Trois", service=self.service)
+        self.assertEqual(p3.identifiant_interne, format_numero_dossier(4, self.annee))
+        seq.refresh_from_db()
+        self.assertEqual(seq.dernier_numero, 4)
+        self.assertGreater(seq.dernier_numero, compteur_avant)
+
+    def test_immutabilite_numero_apres_creation(self):
+        p = Patient.objects.create(nom="FIXE", prenoms="Num", service=self.service)
+        original = p.identifiant_interne
+        p.identifiant_interne = "99999/99"
+        p.save()
+        p.refresh_from_db()
+        self.assertEqual(p.identifiant_interne, original)
+
+    def test_collision_concurrente_a_l_insertion_regenere_un_numero_libre(self):
+        from unittest.mock import patch
+
+        occupe = format_numero_dossier(1, self.annee)
+        Patient.objects.create(identifiant_interne=occupe, nom="PRIS", prenoms="X", service=self.service)
+        libre = format_numero_dossier(2, self.annee)
+
+        # Simule un candidat pris entre la génération et l'INSERT (course concurrente).
+        with patch("gestion.models.generer_numero_dossier", side_effect=[occupe, libre]) as mock_gen:
+            p = Patient(nom="CONCOURANT", prenoms="Test", service=self.service)
+            p.save()
+        self.assertEqual(mock_gen.call_count, 2)
+        self.assertEqual(p.identifiant_interne, libre)
+
+    def test_calage_numero_reserve_admin_validation_et_anti_collision(self):
+        url_calage = reverse("numerotation_calage")
+        self.client.force_login(self.agent)
+        self.assertEqual(self.client.get(url_calage).status_code, 403)
+        self.assertEqual(self.client.post(url_calage, {"dernier_numero": "00150/26"}).status_code, 403)
+
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.get(url_calage).status_code, 200)
+
+        annee_txt = f"{self.annee_2:02d}"
+        # Formats invalides rejetés.
+        for brut in ("1-00150/26", "00150-26", "150/" + annee_txt, "00150/2", "AB150/" + annee_txt, "00000/" + annee_txt):
+            rep = self.client.post(url_calage, {"dernier_numero": brut})
+            self.assertEqual(rep.status_code, 200)
+            self.assertTrue(rep.context["form"].errors, f"Format accepté à tort : {brut}")
+
+        # Année future refusée (99 → 2099).
+        rep_futur = self.client.post(url_calage, {"dernier_numero": "00150/99"})
+        self.assertEqual(rep_futur.status_code, 200)
+        self.assertIn("dernier_numero", rep_futur.context["form"].errors)
+
+        # Calage valide : la séquence est alignée et le prochain numéro Accueil suit le calage.
+        rep_ok = self.client.post(url_calage, {"dernier_numero": f"00150/{annee_txt}"})
+        self.assertEqual(rep_ok.status_code, 302)
+        seq = SequenceDossier.objects.get(prefixe=SEQUENCE_ACCUEIL_AUTO, annee=self.annee)
+        self.assertEqual(seq.dernier_numero, 150)
+        suivant = generer_numero_dossier(annee=self.annee)
+        self.assertEqual(suivant, f"00151/{annee_txt}")
+        Patient.objects.create(identifiant_interne=suivant, nom="APRESCAL", prenoms="Un", service=self.service)
+
+        # Anti-collision : impossible de caler en dessous du dernier numéro auto attribué.
+        rep_retour = self.client.post(url_calage, {"dernier_numero": f"00150/{annee_txt}"})
+        self.assertEqual(rep_retour.status_code, 200)
+        self.assertIn("Anti-collision", str(rep_retour.context["form"].errors["dernier_numero"]))
+        seq.refresh_from_db()
+        self.assertEqual(seq.dernier_numero, 151)
+
+        # Calage supérieur autorisé même si des numéros de reprise carnet existent plus bas.
+        Patient.objects.create(
+            identifiant_interne=f"00999/{annee_txt}", nom="CARNETHAUT", prenoms="X",
+            origine=Patient.OrigineDossier.REPRISE_CARNET, service=self.service,
+        )
+        rep_haut = self.client.post(url_calage, {"dernier_numero": f"00200/{annee_txt}"})
+        self.assertEqual(rep_haut.status_code, 302)
+        seq.refresh_from_db()
+        self.assertEqual(seq.dernier_numero, 200)
+        # Prochain Accueil = 00201 (n'est pas influencé par le numéro manuel 00999).
+        self.assertEqual(generer_numero_dossier(annee=self.annee), f"00201/{annee_txt}")
+
+
+class DateNaissanceAgeEtPieceTests(TestCase):
+    """Volet 5 : date_naissance facultative, âge auto/serveur et retrait « Numéro de pièce »."""
+
+    def setUp(self):
+        self.service = Service.objects.get(code="MED-GEN")
+        self.agent = get_user_model().objects.create_user(
+            username="agent_age", password="AgentAge!2026"
+        )
+        ProfilUtilisateur.objects.create(
+            user=self.agent, role=ProfilUtilisateur.Role.AGENT_ACCUEIL, service=self.service
+        )
+        self.admin = get_user_model().objects.create_superuser(
+            username="admin_age", password="AdminAge!2026"
+        )
+        ProfilUtilisateur.objects.create(user=self.admin, role=ProfilUtilisateur.Role.ADMIN)
+
+    def test_date_naissance_facultative_age_saisi_directement(self):
+        self.client.force_login(self.agent)
+        rep = self.client.post(reverse("patient_create"), {
+            "nom": "SANOGO", "prenoms": "Aminata", "sexe": "F",
+            "date_naissance": "", "age_approx": "34",
+        })
+        self.assertEqual(rep.status_code, 302, rep.context["form"].errors if rep.context else None)
+        p = Patient.objects.get(nom="SANOGO")
+        self.assertIsNone(p.date_naissance)
+        self.assertEqual(p.age_approx, 34)
+        self.assertEqual(p.age, 34)
+
+    def test_age_recalcule_cote_serveur_si_date_fournie(self):
+        aujourd_hui = timezone.localdate()
+        # Anniversaire déjà passé cette année : âge exact connu.
+        naissance = aujourd_hui.replace(year=aujourd_hui.year - 25) - timedelta(days=10)
+        age_attendu = calculer_age(naissance)
+        self.assertEqual(age_attendu, 25)
+
+        self.client.force_login(self.agent)
+        # Même si l'utilisateur force une valeur différente dans le champ caché/JS, le serveur recalcule.
+        rep = self.client.post(reverse("patient_create"), {
+            "nom": "KEITA", "prenoms": "Mamadou", "sexe": "M",
+            "date_naissance": naissance.isoformat(), "age_approx": "99",
+        })
+        self.assertEqual(rep.status_code, 302, rep.context["form"].errors if rep.context else None)
+        p = Patient.objects.get(nom="KEITA")
+        self.assertEqual(p.date_naissance, naissance)
+        self.assertEqual(p.age_approx, age_attendu)
+        self.assertEqual(p.age, age_attendu)
+
+        # Modification avec nouvelle date : recalcul également appliqué.
+        nouvelle_date = (aujourd_hui - timedelta(days=365 * 10 + 20)).isoformat()
+        rep2 = self.client.post(reverse("patient_update", args=[p.pk]), {
+            "nom": "KEITA", "prenoms": "Mamadou", "sexe": "M",
+            "date_naissance": nouvelle_date, "age_approx": "12",
+        })
+        self.assertEqual(rep2.status_code, 302, rep2.context["form"].errors if rep2.context else None)
+        p.refresh_from_db()
+        self.assertEqual(p.age_approx, calculer_age(p.date_naissance))
+
+    def test_validations_age_superieur_130_et_date_future(self):
+        self.client.force_login(self.agent)
+        rep_age = self.client.post(reverse("patient_create"), {
+            "nom": "AGEHAUT", "prenoms": "Test", "date_naissance": "", "age_approx": "150",
+        })
+        self.assertEqual(rep_age.status_code, 200)
+        self.assertFalse(Patient.objects.filter(nom="AGEHAUT").exists())
+
+        demain = (timezone.localdate() + timedelta(days=5)).isoformat()
+        rep_date = self.client.post(reverse("patient_create"), {
+            "nom": "DATEFUTURE", "prenoms": "Test", "date_naissance": demain, "age_approx": "",
+        })
+        self.assertEqual(rep_date.status_code, 200)
+        self.assertFalse(Patient.objects.filter(nom="DATEFUTURE").exists())
+
+    def test_retrait_numero_piece_des_formulaires_templates_et_colonne_nullable_conservee(self):
+        self.assertNotIn("numero_piece", PatientForm().fields)
+        self.assertNotIn("numero_piece", PatientRepriseForm().fields)
+        champ = Patient._meta.get_field("numero_piece")
+        self.assertTrue(champ.null)
+
+        self.client.force_login(self.admin)
+        for url in (
+            reverse("patient_create"),
+            reverse("patient_reprise_create"),
+        ):
+            html = self.client.get(url).content.decode("utf-8")
+            self.assertNotIn("numero_piece", html)
+            self.assertNotIn("Numéro de pièce", html)
+            self.assertNotIn("Numéro de pièce (optionnel)", html)
+
+        # La colonne existe toujours en base et conserve les valeurs historiques.
+        ancien = Patient.objects.create(
+            nom="ANCIEN", prenoms="Piece", service=self.service, numero_piece="CNI-123456"
+        )
+        self.assertIsNone(ancien.date_naissance)
+        ancien.refresh_from_db()
+        self.assertEqual(ancien.numero_piece, "CNI-123456")
+
+        html_detail = self.client.get(reverse("patient_detail", args=[ancien.pk])).content.decode("utf-8")
+        self.assertNotIn("N° de pièce", html_detail)
+        self.assertNotIn("CNI-123456", html_detail)
+
+        # POST forgé avec numero_piece : ignoré par le formulaire (colonnes historiques non écrasées).
+        self.client.force_login(self.agent)
+        rep = self.client.post(reverse("patient_create"), {
+            "nom": "FORGE", "prenoms": "Piece", "age_approx": "20", "date_naissance": "",
+            "numero_piece": "NE-DOIT-PAS-ETRE-PRIS",
+        })
+        self.assertEqual(rep.status_code, 302)
+        self.assertIsNone(Patient.objects.get(nom="FORGE").numero_piece)
+
+    def test_script_js_calcul_age_present_et_branche_au_champ_date(self):
+        self.client.force_login(self.agent)
+        html = self.client.get(reverse("patient_create")).content.decode("utf-8")
+        self.assertIn('id="id_date_naissance"', html)
+        self.assertIn('id="id_age_approx"', html)
+        self.assertIn("function synchroniserAge()", html)
+        self.assertIn("dateInput.addEventListener('input', synchroniserAge)", html)
+        self.assertIn("ageInput.readOnly = true", html)
+        self.assertIn("ageInput.readOnly = false", html)
+
 
 

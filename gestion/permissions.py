@@ -42,6 +42,10 @@ class AnimationConnexion(models.TextChoices):
 class CapaciteCode(models.TextChoices):
     """Capacités additionnelles combinables avec un rôle principal."""
 
+    CREER_DOSSIER_PATIENT = (
+        "creer_dossier_patient",
+        "Enregistrer un ancien dossier patient (reprise carnet papier)",
+    )
     OUVRIR_DOSSIER_PATIENT = (
         "ouvrir_dossier_patient",
         "Ouvrir / rechercher tout dossier patient existant (lecture)",
@@ -120,6 +124,30 @@ def a_capacite(user, code):
     return profil.capacites.filter(code=code).exists()
 
 
+def peut_saisie_accueil_auto(user):
+    """Peut créer un dossier avec numéro généré automatiquement (Accueil / admin)."""
+    return est_admin_like(user) or role_utilisateur(user) == "agent_accueil"
+
+
+def peut_reprendre_dossier_patient(user):
+    """Peut enregistrer un ancien dossier à partir d'un numéro de carnet papier."""
+    return peut_saisie_accueil_auto(user) or a_capacite(user, CapaciteCode.CREER_DOSSIER_PATIENT)
+
+
+def reprise_dossier_obligatoire(user):
+    """Vrai pour un compte non-Accueil muni de la capacité de reprise : numéro manuel obligatoire."""
+    return (
+        bool(user and user.is_authenticated)
+        and not peut_saisie_accueil_auto(user)
+        and a_capacite(user, CapaciteCode.CREER_DOSSIER_PATIENT)
+    )
+
+
+def peut_caler_numerotation(user):
+    """Calage du dernier numéro de dossier : réservé aux administrateurs."""
+    return est_admin_like(user)
+
+
 def peut_ouvrir_tous_dossiers(user):
     """Peut ouvrir/rechercher n'importe quel dossier patient (lecture).
 
@@ -196,6 +224,10 @@ def contexte_permissions(user):
     if not user or not user.is_authenticated:
         return {}
     return {
+        "saisie_accueil_auto": peut_saisie_accueil_auto(user),
+        "reprendre_dossier_patient": peut_reprendre_dossier_patient(user),
+        "reprise_dossier_obligatoire": reprise_dossier_obligatoire(user),
+        "caler_numerotation": peut_caler_numerotation(user),
         "ouvrir_tous_dossiers": peut_ouvrir_tous_dossiers(user),
         "modifier_tous_dossiers": peut_modifier_tous_dossiers(user),
         "acces_multi_services": peut_acces_multi_services(user),

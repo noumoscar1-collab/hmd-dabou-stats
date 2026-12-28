@@ -10,6 +10,10 @@
       <form method="post" novalidate>
         {% csrf_token %}
         {{ form.as_p }}
+        <p class="small text-muted"><i class="bi bi-link-45deg me-1"></i>Le code et l'identifiant interne du service ne changent pas : les comptes, dossiers patients et statistiques rattachés restent liés sans doublon.</p>
+        {% if service.nom_personnalise %}
+          <p class="small text-warning-emphasis"><i class="bi bi-shield-check me-1"></i>Nom personnalisé actif : le rétablissement de « Restaurer les services HMD » ne l'écrasera pas. Saisissez à nouveau le nom officiel pour lever cette protection.</p>
+        {% endif %}
         <p class="small text-muted"><i class="bi bi-magic me-1"></i>L'animation choisie sera jouée lors de la connexion/transition d'entrée pour ce service (ou la valeur globale si « Hériter »).</p>
         <button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle me-1"></i>Enregistrer</button>
         <a class="btn btn-outline-secondary" href="{% url 'service_list' %}"><i class="bi bi-arrow-left me-1"></i>Annuler</a>

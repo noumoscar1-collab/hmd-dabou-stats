@@ -2,17 +2,109 @@
 {% block title %}{{ titre }} - HMD{% endblock %}
 {% block content %}
 <div class="section-kicker">Dossiers patients</div>
-<h2 class="page-title mb-4"><i class="bi bi-person-plus me-2 text-success"></i>{{ titre }}</h2>
-<div class="card"><div class="card-header"><i class="bi bi-card-list me-2"></i>Identité & prise en charge</div><div class="card-body">
-  <div class="alert alert-info">
-    Le numéro de dossier est <strong>généré automatiquement</strong> à l’enregistrement (format <code>1-00001/26</code>)
-    et reste <strong>immuable</strong> ensuite : il ne peut être ni saisi ni modifié.
-  </div>
-  <form method="post" novalidate>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+  <h2 class="page-title mb-0"><i class="bi bi-person-plus me-2 text-success"></i>{{ titre }}</h2>
+  {% if mode_reprise and hmd_perms.saisie_accueil_auto %}
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'patient_create' %}"><i class="bi bi-person-plus me-1"></i>Saisie Accueil (numéro automatique)</a>
+  {% elif not mode_reprise and hmd_perms.reprendre_dossier_patient %}
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'patient_reprise_create' %}"><i class="bi bi-journal-bookmark me-1"></i>Reprise carnet papier</a>
+  {% endif %}
+</div>
+
+<div class="card mb-3"><div class="card-header"><i class="bi bi-card-list me-2"></i>Identité & prise en charge</div><div class="card-body">
+  {% if mode_reprise %}
+    <div class="alert alert-warning">
+      <strong>Reprise d'ancien dossier :</strong> le numéro du <strong>carnet papier</strong> est
+      <strong>obligatoire</strong> et saisi manuellement (ex. <code>00042/26</code>).
+      Aucun numéro n'est généré automatiquement pour une reprise (<code>REPRISE_CARNET</code>) et ce numéro
+      reste ensuite <strong>immuable</strong>. Les autres champs sont identiques à la saisie de l'Accueil.
+    </div>
+  {% else %}
+    <div class="alert alert-info">
+      À l'Accueil, le numéro de dossier est <strong>généré automatiquement</strong> à l'enregistrement
+      (format <code>XXXXX/AA</code>, ex. <code>00001/26</code>, origine <code>ACCUEIL_AUTO</code>)
+      et reste <strong>immuable</strong> ensuite : il ne peut être ni saisi ni modifié.
+    </div>
+  {% endif %}
+
+  {% if form.doublon_numero %}
+    <div class="alert alert-danger" role="alert">
+      <i class="bi bi-exclamation-octagon me-1"></i>
+      <strong>Numéro de dossier déjà attribué</strong> à
+      <strong>{{ form.doublon_numero.nom_complet|default:form.doublon_numero.nom_affichage }}</strong> :
+      <strong>{{ form.doublon_numero.identifiant_interne }}</strong>.
+      {% if form.doublon_numero_visible %}
+        <a class="alert-link" href="{% url 'patient_detail' form.doublon_numero.pk %}">Ouvrir la fiche existante</a>.
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% if form.doublons_potentials %}
+    <div class="alert alert-warning" role="alert">
+      <i class="bi bi-people-fill me-1"></i><strong>Attention : un dossier correspondant existe peut-être déjà.</strong>
+      Vérifiez la fiche ci-dessous avant d'enregistrer un nouveau dossier (l'enregistrement reste possible si le numéro du carnet est différent).
+      <ul class="mb-0 mt-2">
+        {% for item in form.doublons_potentials %}
+          <li>
+            <a href="{% url 'patient_detail' item.patient.pk %}">{{ item.patient.identifiant_interne }} — {{ item.patient.nom_complet }}</a>
+            <span class="text-muted">({{ item.motifs }}{% if item.patient.telephone %}, tél. {{ item.patient.telephone }}{% endif %})</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <form method="post" novalidate id="formPatient">
     {% csrf_token %}
     {{ form.as_p }}
+    <div class="small text-muted mb-3">
+      <i class="bi bi-info-circle me-1"></i>Renseignez la date de naissance <em>ou</em> l'âge directement.
+      Si la date de naissance est saisie, l'âge est calculé automatiquement et vérifié à l'enregistrement.
+    </div>
     <button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle me-1"></i>Enregistrer</button>
     <a class="btn btn-outline-secondary" href="{% url 'patient_list' %}"><i class="bi bi-arrow-left me-1"></i>Annuler</a>
   </form>
 </div></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Date de naissance facultative : calcul automatique de l'âge côté navigateur,
+  // édition directe de l'âge lorsque la date est vide. Le serveur recalcule aussi l'âge.
+  (function () {
+    var dateInput = document.getElementById('id_date_naissance');
+    var ageInput = document.getElementById('id_age_approx');
+    if (!dateInput || !ageInput) return;
+
+    function calculerAge(dateStr) {
+      var morceaux = dateStr.split('-');
+      if (morceaux.length !== 3) return null;
+      var annee = parseInt(morceaux[0], 10), mois = parseInt(morceaux[1], 10), jour = parseInt(morceaux[2], 10);
+      if (!annee || !mois || !jour) return null;
+      var maintenant = new Date();
+      var age = maintenant.getFullYear() - annee;
+      if ((maintenant.getMonth() + 1) < mois || ((maintenant.getMonth() + 1) === mois && maintenant.getDate() < jour)) {
+        age -= 1;
+      }
+      return age >= 0 ? age : null;
+    }
+
+    function synchroniserAge() {
+      var valeurDate = (dateInput.value || '').trim();
+      if (valeurDate) {
+        var age = calculerAge(valeurDate);
+        if (age !== null) ageInput.value = String(age);
+        ageInput.readOnly = true;
+        ageInput.classList.add('bg-light');
+      } else {
+        ageInput.readOnly = false;
+        ageInput.classList.remove('bg-light');
+      }
+    }
+
+    dateInput.addEventListener('input', synchroniserAge);
+    dateInput.addEventListener('change', synchroniserAge);
+    synchroniserAge();
+  })();
+</script>
 {% endblock %}

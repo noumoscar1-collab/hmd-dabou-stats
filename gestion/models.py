@@ -65,6 +65,12 @@ class Service(models.Model):
 
     code = models.CharField("Code", max_length=20, unique=True)
     nom = models.CharField("Nom du service", max_length=150)
+    nom_personnalise = models.BooleanField(
+        "Nom personnalisé (protégé lors des restaurations HMD)",
+        default=False,
+        help_text="Positionné automatiquement lorsqu'un administrateur renomme un service officiel : "
+                  "la synchronisation du référentiel HMD ne réécrit pas ce nom.",
+    )
     type_service = models.CharField(
         "Type de service",
         max_length=30,
@@ -87,6 +93,27 @@ class Service(models.Model):
 
     def __str__(self):
         return f"{self.code} - {self.nom}"
+
+    def clean(self):
+        super().clean()
+        nom = (self.nom or "").strip()
+        self.nom = nom
+        if nom and Service.objects.filter(nom__iexact=nom).exclude(pk=self.pk).exists():
+            raise ValidationError({"nom": "Ce nom de service est déjà utilisé par un autre service."})
+
+    def save(self, *args, **kwargs):
+        # Un renommage manuel d'un service du référentiel HMD est durable : on le
+        # marque pour que synchroniser_services_hmd() ne l'écrase pas silencieusement.
+        # Rétablir le nom officiel remet le drapeau à False.
+        from .donnees_hmd import SERVICES_HMD
+
+        noms_officiels = {code: nom for code, nom, _ in SERVICES_HMD}
+        if self.code in noms_officiels:
+            self.nom_personnalise = self.nom != noms_officiels[self.code]
+        update_fields = kwargs.get("update_fields")
+        if update_fields is not None and "nom" in update_fields:
+            kwargs["update_fields"] = list(update_fields) + ["nom_personnalise"]
+        super().save(*args, **kwargs)
 
     def animation_effective(self):
         """Animation appliquée à ce service (héritage du défaut global si demandé)."""
@@ -305,15 +332,20 @@ class JournalConsultationCode(models.Model):
         return f"[{self.date_consultation:%Y-%m-%d %H:%M}] {acteur} → {cible} ({self.action})"
 
 
-class SequenceDossier(models.Model):
-    """Compteur séquentiel pour la génération des numéros de dossier.
+SEQUENCE_ACCUEIL_AUTO = "ACCUEIL_AUTO"
 
-    Le compteur est isolé par (prefixe, annee) pour permettre :
-    - une remise à zéro naturelle chaque année,
-    - un préfixe de série paramétrable (« 1 » par défaut pour l'HMD).
+
+class SequenceDossier(models.Model):
+    """Compteur séquentiel réservé aux numéros générés automatiquement à l'Accueil.
+
+    Le compteur est isolé par (prefixe, annee) :
+    - remise à zéro naturelle chaque année,
+    - séparation stricte entre `ACCUEIL_AUTO` (généré) et `REPRISE_CARNET`
+      (numéros manuscrits saisis manuellement, qui n'alimentent jamais ce compteur),
+    - calage possible par l'administrateur via « Dernier numéro de dossier ».
     """
 
-    prefixe = models.CharField("Préfixe", max_length=20)
+    prefixe = models.CharField("Série de séquence", max_length=20, default=SEQUENCE_ACCUEIL_AUTO)
     annee = models.PositiveIntegerField("Année")
     dernier_numero = models.PositiveIntegerField("Dernier numéro attribué", default=0)
 
@@ -325,51 +357,74 @@ class SequenceDossier(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.prefixe}-{self.annee}: {self.dernier_numero}"
+        return f"{self.prefixe} {self.annee}: {self.dernier_numero:05d}/{self.annee % 100:02d}"
+
+
+def calculer_age(date_naissance, reference=None):
+    """Calcule l'âge entier en années à partir d'une date de naissance."""
+    if not date_naissance:
+        return None
+    today = reference or timezone.localdate()
+    return max(
+        today.year - date_naissance.year
+        - ((today.month, today.day) < (date_naissance.month, date_naissance.day)),
+        0,
+    )
+
+
+def format_numero_dossier(numero, annee):
+    """Format officiel HMD : 5 chiffres + année sur 2 chiffres (ex. 00001/26)."""
+    return f"{numero:05d}/{annee % 100:02d}"
 
 
 def generer_numero_dossier(service=None, annee=None, prefixe=None):
-    """Génère un numéro de dossier unique, sûr en cas d'accès simultanés.
+    """Génère un numéro de dossier unique, réservé à la saisie Accueil (`ACCUEIL_AUTO`).
 
-    Format retenu par l'HMD : 1-00001/26
-    - « 1 » : préfixe fixe (série du registre patient, paramétrable via `prefixe`).
-    - 00001 : compteur séquentiel sur 5 chiffres, par (prefixe, annee), remis à zéro chaque année.
+    Format retenu par l'HMD : 00001/26
+    - 00001 : compteur séquentiel sur 5 chiffres, remis à zéro chaque année.
     - /26 : année sur 2 chiffres.
     - atomicité : transaction + select_for_update() pour sérialiser les créations concurrentes.
-    - unicité : contrainte unique en base + nouvelle tentative bornée en cas d'IntegrityError.
-    - rétrocompatibilité : les anciens numéros (ex. MED-GEN-2026-0001) ne sont jamais réécrits.
+    - séparation : les numéros saisis manuellement (`REPRISE_CARNET`) n'incrémentent
+      jamais cette séquence ; un candidat déjà utilisé est simplement sauté (anti-collision).
+    - rétrocompatibilité : les anciens numéros (ex. 1-00001/26, MED-GEN-2026-0001)
+      ne sont jamais réécrits.
     """
     annee = annee or timezone.now().year
-    prefixe_norm = (prefixe.strip() if prefixe else "1") or "1"
+    cle_sequence = (prefixe.strip() if prefixe else SEQUENCE_ACCUEIL_AUTO) or SEQUENCE_ACCUEIL_AUTO
 
-    dernier_code = None
-    for _ in range(5):
+    for _ in range(1000):
         try:
             with transaction.atomic():
                 # Verrouillage de la ligne de séquence pour sérialiser les créations concurrentes.
                 sequence, _created = SequenceDossier.objects.select_for_update().get_or_create(
-                    prefixe=prefixe_norm,
+                    prefixe=cle_sequence,
                     annee=annee,
                     defaults={"dernier_numero": 0},
                 )
                 sequence.dernier_numero += 1
                 sequence.save(update_fields=["dernier_numero"])
-                candidat = f"{prefixe_norm}-{sequence.dernier_numero:05d}/{annee % 100:02d}"
+                candidat = format_numero_dossier(sequence.dernier_numero, annee)
 
-                # Sécurité supplémentaire : ne jamais réutiliser un code déjà présent
-                # (rétrocompatibilité avec d'anciens dossiers importés/manuels).
+                # Anti-collision : un numéro manuscrit identique est sauté sans mélanger les séries.
                 if Patient.objects.filter(identifiant_interne=candidat).exists():
-                    dernier_code = candidat
                     continue
-
-                dernier_code = candidat
-                return dernier_code
+                return candidat
         except IntegrityError:
-            # Collision rare (conflit de contrainte) : on retente avec la séquence suivante.
             continue
 
-    # Dernier recours : suffixe UUID pour garantir une issue sans doublon.
-    return f"{prefixe_norm}-{uuid.uuid4().hex[:5].upper()}/{annee % 100:02d}"
+    # Dernier recours (concurrence extrême) : on cherche un numéro numérique libre au-delà du compteur.
+    depart = (
+        SequenceDossier.objects.filter(prefixe=cle_sequence, annee=annee)
+        .values_list("dernier_numero", flat=True)
+        .first()
+        or 0
+    )
+    for decalage in range(1, 100000):
+        numero = ((depart + decalage - 1) % 99999) + 1
+        candidat = format_numero_dossier(numero, annee)
+        if not Patient.objects.filter(identifiant_interne=candidat).exists():
+            return candidat
+    raise ValidationError("Capacité annuelle de numérotation des dossiers atteinte (99 999).")
 
 
 class Patient(models.Model):
@@ -386,14 +441,25 @@ class Patient(models.Model):
         CLOTURE = "cloture", "Clôturé"
         ARCHIVE = "archive", "Archivé"
 
-    # --- Identifiant / code dossier (généré automatiquement, immuable) ---
+    class OrigineDossier(models.TextChoices):
+        ACCUEIL_AUTO = "accueil_auto", "Accueil (numéro généré)"
+        REPRISE_CARNET = "reprise_carnet", "Reprise carnet papier (numéro saisi)"
+
+    # --- Identifiant / code dossier (généré à l'Accueil ou saisi en reprise, immuable) ---
     identifiant_interne = models.CharField(
         "Numéro de dossier",
         max_length=40,
         unique=True,
-        blank=True,  # autorisé vide en saisie : il sera généré automatiquement au save()
+        blank=True,  # autorisé vide en saisie Accueil : il sera généré automatiquement au save()
         editable=True,
-        help_text="Généré automatiquement (ex. 1-00001/26). Ne pas modifier après création.",
+        help_text="Généré automatiquement à l'Accueil (ex. 00001/26) ou saisi depuis le carnet papier. "
+                  "Immuable après création.",
+    )
+    origine = models.CharField(
+        "Origine du numéro de dossier",
+        max_length=20,
+        choices=OrigineDossier.choices,
+        default=OrigineDossier.ACCUEIL_AUTO,
     )
 
     # --- Identité & état civil (nom et prénoms obligatoires) ---
@@ -418,7 +484,10 @@ class Patient(models.Model):
 
     # --- Couverture / administratif ---
     type_couverture = models.CharField("Type de couverture / assurance", max_length=100, blank=True)
-    numero_piece = models.CharField("Numéro de pièce (optionnel)", max_length=80, blank=True)
+    # Colonne conservée pour les dossiers historiques ; retirée des formulaires HMD.
+    numero_piece = models.CharField(
+        "Numéro de pièce (ancien champ)", max_length=80, blank=True, null=True
+    )
     statut_dossier = models.CharField(
         "Statut du dossier",
         max_length=20,
@@ -469,13 +538,9 @@ class Patient(models.Model):
 
     @property
     def age(self):
-        """Âge calculé à partir de la date de naissance, sinon âge approximatif."""
+        """Âge calculé à partir de la date de naissance, sinon âge saisi directement."""
         if self.date_naissance:
-            today = timezone.localdate()
-            annees = today.year - self.date_naissance.year - (
-                (today.month, today.day) < (self.date_naissance.month, self.date_naissance.day)
-            )
-            return max(annees, 0)
+            return calculer_age(self.date_naissance)
         return self.age_approx
 
     def clean(self):
@@ -489,13 +554,24 @@ class Patient(models.Model):
             self.telephone = self.telephone.strip()
         if self.contact_urgence_telephone:
             self.contact_urgence_telephone = self.contact_urgence_telephone.strip()
+        if self.identifiant_interne:
+            self.identifiant_interne = self.identifiant_interne.strip()
 
         # Contrôle de cohérence : date de naissance non future.
         if self.date_naissance and self.date_naissance > timezone.localdate():
             raise ValidationError({"date_naissance": "La date de naissance ne peut pas être dans le futur."})
 
-        # Au moins un repère d'âge si la date de naissance est absente (souplesse terrain).
-        # (on ne bloque pas strictement pour ne pas empêcher les dossiers urgents)
+        # Confirmation / recalcul serveur de l'âge dès qu'une date de naissance est fournie.
+        if self.date_naissance:
+            self.age_approx = calculer_age(self.date_naissance)
+        elif self.age_approx is not None and self.age_approx > 130:
+            raise ValidationError({"age_approx": "L'âge saisi doit être compris entre 0 et 130 ans."})
+
+        # Une reprise de carnet ne peut jamais recevoir de numéro généré automatiquement.
+        if self.origine == self.OrigineDossier.REPRISE_CARNET and not self.identifiant_interne:
+            raise ValidationError(
+                {"identifiant_interne": "Le numéro du carnet papier est obligatoire pour une reprise de dossier."}
+            )
 
     def save(self, *args, **kwargs):
         # Immutabilité du code dossier : une fois attribué, il ne peut plus être modifié.
@@ -504,16 +580,33 @@ class Patient(models.Model):
             if ancien:
                 self.identifiant_interne = ancien
 
-        # Génération automatique si nouveau dossier sans code.
-        if not self.identifiant_interne:
-            self.identifiant_interne = generer_numero_dossier(service=self.service)
-
         # Alimente nom_affichage pour compatibilité d'affichage existante.
         if not self.nom_affichage and self.nom_complet:
             self.nom_affichage = self.nom_complet
 
-        self.full_clean(exclude=None)
-        super().save(*args, **kwargs)
+        # Génération automatique réservée à l'Accueil (jamais pour une reprise carnet).
+        # L'attribution du numéro et l'écriture sont atomiques : si une création concurrente
+        # vient de prendre le candidat entre-temps, on régénère un numéro libre.
+        auto_genere = not self.identifiant_interne and self.origine != self.OrigineDossier.REPRISE_CARNET
+        for tentative in range(5):
+            if auto_genere or not self.identifiant_interne:
+                if self.origine != self.OrigineDossier.REPRISE_CARNET:
+                    self.identifiant_interne = generer_numero_dossier(service=self.service)
+            try:
+                with transaction.atomic():
+                    self.full_clean(exclude=None)
+                    super().save(*args, **kwargs)
+                return
+            except IntegrityError:
+                if not auto_genere or tentative == 4:
+                    raise
+                self.identifiant_interne = ""
+            except ValidationError as exc:
+                erreurs = getattr(exc, "error_dict", {}) or {}
+                collision = auto_genere and set(erreurs) <= {"identifiant_interne"} and "identifiant_interne" in erreurs
+                if not collision or tentative == 4:
+                    raise
+                self.identifiant_interne = ""
 
 
 class Consultation(models.Model):

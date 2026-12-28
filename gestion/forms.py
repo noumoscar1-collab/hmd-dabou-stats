@@ -22,7 +22,11 @@ from .models import (
     ProfilUtilisateur,
     RapportStatistique,
     ResultatExamen,
+    SEQUENCE_ACCUEIL_AUTO,
+    SequenceDossier,
     Service,
+    calculer_age,
+    format_numero_dossier,
 )
 from .securite_admin import normaliser_secret
 from .permissions import (
@@ -220,10 +224,13 @@ def _activer_selection_dynamique(form, champs, user=None):
 
 
 class PatientForm(forms.ModelForm):
-    """Formulaire de saisie / modification d'un dossier patient.
+    """Formulaire commun de saisie / modification d'un dossier patient (Accueil et reprise).
 
-    - Le numéro de dossier est généré automatiquement à la création.
+    - Accueil : le numéro de dossier est généré automatiquement (`ACCUEIL_AUTO`).
+    - Reprise (`PatientRepriseForm`) : mêmes champs, mais numéro du carnet papier obligatoire.
     - En modification, le numéro de dossier est affiché en lecture seule (immuable).
+    - Date de naissance facultative : si saisie, l'âge est calculé automatiquement côté
+      client et recalculé/confirmé côté serveur ; sinon l'âge est saisi directement.
     - L'isolation par rôle/service est appliquée via l'argument `user`.
     """
 
@@ -241,18 +248,21 @@ class PatientForm(forms.ModelForm):
             "contact_urgence_nom",
             "contact_urgence_telephone",
             "type_couverture",
-            "numero_piece",
             "statut_dossier",
             "service",
         ]
         widgets = {
-            "date_naissance": forms.DateInput(attrs={"type": "date"}),
+            "date_naissance": forms.DateInput(attrs={"type": "date", "class": "js-date-naissance"}),
+            "age_approx": forms.NumberInput(attrs={"min": 0, "max": 130, "class": "js-age-approx"}),
             "adresse": forms.TextInput(),
         }
 
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.user = user
+        self.doublons_potentials = []
+        self.doublon_numero = None
+        self.doublon_numero_visible = False
 
         # Champs ayant une valeur par défaut au modèle : optionnels en saisie.
         self.fields["sexe"].required = False
@@ -262,17 +272,21 @@ class PatientForm(forms.ModelForm):
         if not self.fields["statut_dossier"].initial:
             self.fields["statut_dossier"].initial = Patient.StatutDossier.ACTIF
 
-        # Numéro de dossier : généré automatiquement, jamais modifiable manuellement.
+        # Date de naissance facultative ; âge saisi directement si elle est vide.
+        self.fields["date_naissance"].required = False
+        self.fields["date_naissance"].help_text = "Facultative. Si renseignée, l'âge est calculé automatiquement."
+        self.fields["age_approx"].required = False
+        self.fields["age_approx"].help_text = "Âge en années, à saisir directement si la date de naissance est inconnue."
+
+        # Numéro de dossier : généré automatiquement à l'Accueil, jamais modifiable en édition.
         self.fields["identifiant_interne"].required = False
-        self.fields["identifiant_interne"].widget.attrs["placeholder"] = "Généré automatiquement (ex. 1-00001/26)"
+        self.fields["identifiant_interne"].widget.attrs["placeholder"] = "Généré automatiquement (ex. 00001/26)"
         if self.instance and self.instance.pk:
-            # Édition : code immuable, affiché en lecture seule.
             self.fields["identifiant_interne"].disabled = True
             self.fields["identifiant_interne"].help_text = "Numéro de dossier immuable (non modifiable)."
         else:
-            # Création : on laisse le champ vide et non éditable pour éviter une saisie incohérente.
             self.fields["identifiant_interne"].disabled = True
-            self.fields["identifiant_interne"].help_text = "Sera généré automatiquement à l'enregistrement."
+            self.fields["identifiant_interne"].help_text = "Sera généré automatiquement à l'enregistrement (format 00001/26)."
 
         # Isolation par rôle/service : un utilisateur non-admin ne voit que son service,
         # sauf capacité explicite « modifier_dossier_patient ».
@@ -285,7 +299,6 @@ class PatientForm(forms.ModelForm):
             if profil and profil.service_id:
                 self.fields["service"].queryset = Service.objects.filter(pk=profil.service_id)
                 self.fields["service"].initial = profil.service
-                # Service imposé pour garantir le cloisonnement.
                 self.fields["service"].disabled = True
         _activer_selection_dynamique(self, ["service"], user)
 
@@ -320,7 +333,142 @@ class PatientForm(forms.ModelForm):
             self.add_error("nom", "Le nom du patient est obligatoire.")
         if not prenoms:
             self.add_error("prenoms", "Les prénoms du patient sont obligatoires.")
+
+        # Confirmation / recalcul serveur de l'âge (cohérent avec le calcul JS).
+        date_naissance = cleaned.get("date_naissance")
+        if date_naissance:
+            cleaned["age_approx"] = calculer_age(date_naissance)
+        elif cleaned.get("age_approx") is not None and cleaned["age_approx"] > 130:
+            self.add_error("age_approx", "L'âge saisi doit être compris entre 0 et 130 ans.")
+
+        # Alerte non bloquante sur un dossier existant portant le même nom ou téléphone.
+        self.doublons_potentials = []
+        if nom:
+            criteres = Q(nom__iexact=nom)
+            telephone = (cleaned.get("telephone") or "").strip()
+            if telephone:
+                criteres |= Q(telephone=telephone)
+            visibles = Patient.objects.all()
+            if self.user is not None and not peut_ouvrir_tous_dossiers(self.user):
+                profil = getattr(self.user, "profil", None)
+                service_id = profil.service_id if profil else None
+                if service_id:
+                    visibles = visibles.filter(
+                        Q(service_id=service_id) | Q(consultations__service_id=service_id) | Q(cree_par=self.user)
+                    )
+                else:
+                    visibles = visibles.filter(cree_par=self.user)
+            doublons = visibles.filter(criteres).exclude(pk=self.instance.pk).distinct().order_by("-date_creation")[:8]
+            for existant in doublons:
+                motifs = []
+                if existant.nom.upper() == nom.upper():
+                    motifs.append("même nom")
+                if telephone and existant.telephone == telephone:
+                    motifs.append("même téléphone")
+                self.doublons_potentials.append({"patient": existant, "motifs": ", ".join(motifs)})
         return cleaned
+
+
+class PatientRepriseForm(PatientForm):
+    """Reprise d'un ancien dossier : parité complète avec la saisie Accueil.
+
+    Seule différence : le numéro de dossier du carnet papier est saisi manuellement,
+    obligatoire, contrôlé contre les doublons et n'alimente jamais la séquence
+    automatique `ACCUEIL_AUTO`.
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.doublon_numero = None
+        if not (self.instance and self.instance.pk):
+            champ = self.fields["identifiant_interne"]
+            champ.disabled = False
+            champ.required = True
+            champ.label = "Numéro de dossier (carnet papier)"
+            champ.widget.attrs.pop("placeholder", None)
+            champ.widget.attrs["placeholder"] = "Ex. 00042/26 ou ancien numéro du carnet"
+            champ.help_text = (
+                "Obligatoire : saisissez le numéro du carnet papier. "
+                "Aucun numéro n'est généré automatiquement en reprise."
+            )
+
+    def clean_identifiant_interne(self):
+        if self.instance and self.instance.pk:
+            return self.instance.identifiant_interne
+        numero = " ".join((self.cleaned_data.get("identifiant_interne") or "").split()).upper()
+        if not numero:
+            raise forms.ValidationError("Le numéro de dossier du carnet papier est obligatoire.")
+        if not re.fullmatch(r"[A-Z0-9][A-Z0-9._/-]{2,39}", numero):
+            raise forms.ValidationError(
+                "Format de numéro invalide : utilisez le numéro du carnet (ex. 00042/26), "
+                "sans espace ni caractère spécial."
+            )
+        existant = Patient.objects.filter(identifiant_interne__iexact=numero).exclude(pk=self.instance.pk).first()
+        if existant:
+            self.doublon_numero = existant
+            self.doublon_numero_visible = True
+            if self.user is not None and not peut_ouvrir_tous_dossiers(self.user):
+                profil = getattr(self.user, "profil", None)
+                service_id = profil.service_id if profil else None
+                qs_visibles = Patient.objects.filter(pk=existant.pk)
+                if service_id:
+                    qs_visibles = qs_visibles.filter(
+                        Q(service_id=service_id) | Q(consultations__service_id=service_id) | Q(cree_par=self.user)
+                    )
+                else:
+                    qs_visibles = qs_visibles.filter(cree_par=self.user)
+                self.doublon_numero_visible = qs_visibles.exists()
+            raise forms.ValidationError("Ce numéro de dossier existe déjà : la reprise est refusée.")
+        return numero
+
+
+class CalageNumerotationForm(forms.Form):
+    """Calage du dernier numéro de dossier attribué (format officiel XXXXX/AA)."""
+
+    dernier_numero = forms.CharField(
+        label="Dernier numéro de dossier attribué (format XXXXX/AA)",
+        max_length=10,
+        widget=forms.TextInput(attrs={"placeholder": "00150/26"}),
+        help_text="Saisissez le dernier numéro du registre courant pour aligner la séquence "
+                  "automatique de l'Accueil sur le carnet papier.",
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.annee_calage = None
+        self.numero_calage = None
+
+    def clean_dernier_numero(self):
+        brut = (self.cleaned_data.get("dernier_numero") or "").strip().upper()
+        match = re.fullmatch(r"(\d{5})/(\d{2})", brut)
+        if not match:
+            raise forms.ValidationError("Format attendu : 5 chiffres, barre oblique, 2 chiffres d'année (ex. 00150/26).")
+        numero, annee_2 = int(match.group(1)), 2000 + int(match.group(2))
+        annee_courante = timezone.localdate().year
+        if annee_2 > annee_courante:
+            raise forms.ValidationError("L'année du numéro ne peut pas être dans le futur.")
+        if numero < 1:
+            raise forms.ValidationError("Le dernier numéro attribué doit être au moins 00001.")
+
+        # Anti-collision : on ne peut pas reculer sous le dernier numéro automatique
+        # déjà attribué ni sous un numéro ACCUEIL_AUTO existant en base.
+        sequence = SequenceDossier.objects.filter(prefixe=SEQUENCE_ACCUEIL_AUTO, annee=annee_2).first()
+        plancher = sequence.dernier_numero if sequence else 0
+        suffixe = f"/{annee_2 % 100:02d}"
+        for identifiant in Patient.objects.filter(
+            origine=Patient.OrigineDossier.ACCUEIL_AUTO, identifiant_interne__endswith=suffixe
+        ).values_list("identifiant_interne", flat=True):
+            corps = identifiant.split("/")[0]
+            if corps.isdigit():
+                plancher = max(plancher, int(corps))
+        if numero < plancher:
+            raise forms.ValidationError(
+                f"Anti-collision : le calage ne peut pas être inférieur au dernier numéro "
+                f"automatique attribué ({format_numero_dossier(plancher, annee_2) if plancher else 'aucun'})."
+            )
+        self.annee_calage = annee_2
+        self.numero_calage = numero
+        return brut
 
 
 def _patients_autorises(user, service_id):
@@ -524,7 +672,10 @@ class ServiceForm(forms.ModelForm):
         return code
 
     def clean_nom(self):
-        return (self.cleaned_data.get("nom") or "").strip()
+        nom = (self.cleaned_data.get("nom") or "").strip()
+        if nom and Service.objects.filter(nom__iexact=nom).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError("Ce nom de service existe déjà sur un autre service.")
+        return nom
 
 
 def _champ_capacites():

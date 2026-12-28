@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Numérotation des dossiers - HMD{% endblock %}
+{% block content %}
+{% include "gestion/entete_hmd.html" %}
+<div class="section-kicker">Administration</div>
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h2 class="page-title mb-0"><i class="bi bi-sliders2-vertical me-2 text-success"></i>Numérotation des dossiers</h2>
+  <a class="btn btn-outline-secondary" href="{% url 'patient_list' %}"><i class="bi bi-arrow-left me-1"></i>Retour aux dossiers</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card shadow-sm"><div class="card-header"><i class="bi bi-123 me-2"></i>Calage « dernier numéro de dossier »</div>
+      <div class="card-body">
+        <p class="small text-muted">
+          Format officiel : <code>XXXXX/AA</code> (5 chiffres, barre oblique, année sur 2 chiffres, ex. <code>00001/26</code>).
+          La séquence automatique de l'Accueil (<code>ACCUEIL_AUTO</code>) est remise à zéro chaque année et
+          <strong>indépendante</strong> des numéros saisis manuellement lors des reprises de carnet (<code>REPRISE_CARNET</code>).
+        </p>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% for field in form %}
+            <div class="mb-3">
+              <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+              {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-primary"><i class="bi bi-check2-circle me-1"></i>Enregistrer le calage</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm"><div class="card-header bg-light"><i class="bi bi-info-circle me-2"></i>État de la séquence {{ annee_courante }}</div>
+      <div class="card-body small">
+        <p><strong>Dernier numéro automatique attribué :</strong> <code>{{ dernier_numero_actuel }}</code></p>
+        <p><strong>Prochain numéro Accueil estimé :</strong> <code>{{ prochain_numero_estime }}</code></p>
+        <hr>
+        <ul class="mb-0 ps-3">
+          <li>Le prochain numéro Accueil ignore les numéros saisis manuellement pour son compteur (aucun mélange des deux séries).</li>
+          <li>Si un numéro candidat est déjà occupé par une reprise carnet, il est automatiquement sauté pour garantir l'unicité.</li>
+          <li>L'anti-collision empêche tout calage inférieur au dernier numéro automatique déjà attribué.</li>
+          <li>Chaque numéro de dossier reste <strong>immuable</strong> après création.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

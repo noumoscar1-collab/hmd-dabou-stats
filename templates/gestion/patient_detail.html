@@ -18,7 +18,9 @@
   <div class="col-md-5">
     <div class="card"><div class="card-header">Identité & état civil</div>
       <div class="card-body">
-        <p><strong>Numéro de dossier :</strong> <span class="badge text-bg-dark">{{ patient.identifiant_interne }}</span></p>
+        <p><strong>Numéro de dossier :</strong> <span class="badge text-bg-dark">{{ patient.identifiant_interne }}</span>
+          {% if patient.origine == "reprise_carnet" %}<span class="badge text-bg-warning text-dark">Reprise carnet</span>{% else %}<span class="badge text-bg-light border text-dark">Accueil auto</span>{% endif %}
+        </p>
         <p><strong>Nom :</strong> {{ patient.nom|default:"-" }}</p>
         <p><strong>Prénoms :</strong> {{ patient.prenoms|default:"-" }}</p>
         <p><strong>Nom d'affichage (ancien) :</strong> {{ patient.nom_affichage|default:"-" }}</p>
@@ -34,7 +36,6 @@
         <p><strong>Adresse / quartier / ville :</strong> {{ patient.adresse|default:"-" }}</p>
         <p><strong>Contact d'urgence :</strong> {{ patient.contact_urgence_nom|default:"-" }} {% if patient.contact_urgence_telephone %}({{ patient.contact_urgence_telephone }}){% endif %}</p>
         <p><strong>Couverture / assurance :</strong> {{ patient.type_couverture|default:"-" }}</p>
-        <p><strong>N° de pièce :</strong> {{ patient.numero_piece|default:"-" }}</p>
       </div>
     </div>
     <div class="card mt-3"><div class="card-header">Traçabilité</div>

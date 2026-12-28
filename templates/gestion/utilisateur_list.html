@@ -71,8 +71,13 @@
       <td>{% if p.user.is_active %}<span class="badge text-bg-success">Oui</span>{% else %}<span class="badge text-bg-danger">Non</span>{% endif %}</td>
       <td class="text-nowrap">
         <a class="btn btn-sm btn-outline-primary" href="{% url 'utilisateur_update' p.pk %}"><i class="bi bi-pencil"></i> Modifier</a>
+        {% if user.is_superuser or user.is_staff or profil_utilisateur.role == "admin" %}
+          <button type="button" class="btn btn-sm btn-outline-warning js-mdp-bouton"
+                  data-mdp="{% url 'compte_mdp_reinitialiser' p.user.pk %}"
+                  data-username="{{ p.user.username|escapejs }}"
+                  title="Modifier le mot de passe après confirmation de votre propre mot de passe administrateur"><i class="bi bi-key"></i> MDP</button>
+        {% endif %}
         {% if user.is_superuser %}
-          <a class="btn btn-sm btn-outline-warning" href="{% url 'utilisateur_reinitialiser_mot_de_passe' p.pk %}" title="Réinitialiser le mot de passe et tourner le secret de récupération"><i class="bi bi-key"></i> MDP</a>
           <a class="btn btn-sm btn-outline-danger" href="{% url 'utilisateur_delete' p.pk %}" title="Supprimer avec règle de passation"><i class="bi bi-trash"></i></a>
         {% endif %}
       </td>
@@ -82,11 +87,11 @@
 </table>
 </div>
 
-{# Modale autonome : on évite volontairement la classe .modal de Bootstrap, redéfinie
-   par daisyUI (opacity:0 / pointer-events:none / display:grid) et qui intercepte les clics
-   même à l'état fermé via .modal-content { pointer-events: auto }. #}
+<!-- Modales autonomes : on évite volontairement la classe .modal de Bootstrap, redéfinie
+     par daisyUI (opacity:0 / pointer-events:none / display:grid) et qui intercepte les clics
+     même à l'état fermé via .modal-content { pointer-events: auto }. -->
 <style>
-  #modalCodeAcces {
+  #modalCodeAcces, #modalMdp {
     position: fixed;
     inset: 0;
     z-index: 2055;
@@ -97,11 +102,11 @@
     background: rgba(0, 0, 0, 0.55);
     pointer-events: none;
   }
-  #modalCodeAcces.hmd-ouvert {
+  #modalCodeAcces.hmd-ouvert, #modalMdp.hmd-ouvert {
     display: flex;
     pointer-events: auto;
   }
-  #modalCodeAcces .hmd-code-modal-dialog {
+  #modalCodeAcces .hmd-code-modal-dialog, #modalMdp .hmd-code-modal-dialog {
     width: 100%;
     max-width: 28rem;
     max-height: 90vh;
@@ -136,6 +141,52 @@
         <button type="submit" class="btn btn-warning" id="boutonConfirmerCode"><i class="bi bi-unlock me-1"></i>Confirmer et afficher</button>
       </div>
     </form>
+  </div>
+</div>
+
+<div class="hmd-code-modal" id="modalMdp" role="dialog" aria-modal="true"
+     aria-labelledby="modalMdpTitre" hidden>
+  <div class="hmd-code-modal-dialog bg-white">
+    <div class="bg-amber-600 text-white px-4 py-3 d-flex align-items-center justify-content-between">
+      <h5 class="mb-0 fs-6" id="modalMdpTitre"><i class="bi bi-key-fill me-2"></i>Modifier le mot de passe</h5>
+      <button type="button" class="btn-close btn-close-white" data-mdp-fermer aria-label="Fermer"></button>
+    </div>
+    <div id="mdpEtapeSaisie">
+      <form id="formMdp" method="post" novalidate>
+        {% csrf_token %}
+        <div class="p-4">
+          <p class="small mb-3">
+            Pour modifier le mot de passe du compte <strong id="modalMdpCompteCible"></strong>, saisissez
+            <strong>votre propre mot de passe administrateur</strong>. Cette action est journalisée et le
+            code d'accès chiffré du compte sera mis à jour.
+          </p>
+          <label class="form-label fw-semibold" for="inputMdpAdminModif">Votre mot de passe administrateur</label>
+          <input type="password" id="inputMdpAdminModif" name="mot_de_passe_admin" class="form-control"
+                 autocomplete="current-password" required placeholder="Mot de passe de l'administrateur connecté">
+          <label class="form-label fw-semibold mt-3" for="inputNouveauMdpCible">
+            Nouveau mot de passe du compte <span class="fw-normal text-muted">(facultatif)</span>
+          </label>
+          <input type="password" id="inputNouveauMdpCible" name="nouveau_mot_de_passe" class="form-control"
+                 autocomplete="new-password" placeholder="Laisser vide pour générer automatiquement">
+          <div id="erreurMdp" class="text-danger small mt-2" role="alert"></div>
+        </div>
+        <div class="px-4 pb-3 d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-outline-secondary" data-mdp-fermer>Annuler</button>
+          <button type="submit" class="btn btn-warning" id="boutonConfirmerMdp"><i class="bi bi-shield-lock me-1"></i>Confirmer et modifier</button>
+        </div>
+      </form>
+    </div>
+    <div id="mdpEtapeRecap" style="display:none;">
+      <div class="p-4">
+        <div class="alert alert-success py-2 small mb-3" id="messageSuccesMdp"></div>
+        <p class="small text-muted">Ces informations ne sont affichées qu'une seule fois. Transmettez-les au titulaire par un canal sûr.</p>
+        <div class="mb-2"><strong>Nouveau mot de passe :</strong> <code class="user-select-all" id="recapNouveauMdp"></code></div>
+        <div id="blocCodeRecuperation" style="display:none;"><strong>Code de récupération :</strong> <code class="user-select-all" id="recapCodeRecuperation"></code></div>
+      </div>
+      <div class="px-4 pb-3 d-flex justify-content-end">
+        <button type="button" class="btn btn-primary" data-mdp-fermer>Fermer</button>
+      </div>
+    </div>
   </div>
 </div>
 {% endblock %}
@@ -281,6 +332,109 @@
       .finally(function () {
         bouton.disabled = false;
         input.value = '';
+      });
+    });
+  })();
+
+  // Modification du mot de passe : même protection que la révélation du code d'accès.
+  (function () {
+    var modalMdp = document.getElementById('modalMdp');
+    var formMdp = document.getElementById('formMdp');
+    if (!modalMdp || !formMdp) return;
+    var inputAdmin = document.getElementById('inputMdpAdminModif');
+    var inputNouveau = document.getElementById('inputNouveauMdpCible');
+    var erreurMdp = document.getElementById('erreurMdp');
+    var labelCible = document.getElementById('modalMdpCompteCible');
+    var etapeSaisie = document.getElementById('mdpEtapeSaisie');
+    var etapeRecap = document.getElementById('mdpEtapeRecap');
+    var jetonCsrf = formMdp.querySelector('input[name="csrfmiddlewaretoken"]');
+    var urlAction = '';
+    var nomCible = '';
+
+    function csrfMdp() {
+      if (jetonCsrf && jetonCsrf.value) return jetonCsrf.value;
+      var parties = document.cookie.split(';');
+      for (var i = 0; i < parties.length; i++) {
+        var p = parties[i].trim();
+        if (p.indexOf('csrftoken=') === 0) return decodeURIComponent(p.slice('csrftoken='.length));
+      }
+      return '';
+    }
+
+    function ouvrirModalMdp(bouton) {
+      urlAction = bouton.getAttribute('data-mdp');
+      nomCible = bouton.getAttribute('data-username') || '';
+      labelCible.textContent = nomCible;
+      inputAdmin.value = '';
+      inputNouveau.value = '';
+      erreurMdp.textContent = '';
+      etapeSaisie.style.display = '';
+      etapeRecap.style.display = 'none';
+      modalMdp.hidden = false;
+      modalMdp.classList.add('hmd-ouvert');
+      inputAdmin.focus();
+    }
+
+    function fermerModalMdp() {
+      modalMdp.classList.remove('hmd-ouvert');
+      modalMdp.hidden = true;
+      inputAdmin.value = '';
+      inputNouveau.value = '';
+      document.getElementById('recapNouveauMdp').textContent = '';
+      document.getElementById('recapCodeRecuperation').textContent = '';
+    }
+
+    document.addEventListener('click', function (evt) {
+      var boutonMdp = evt.target.closest('.js-mdp-bouton');
+      if (boutonMdp) {
+        ouvrirModalMdp(boutonMdp);
+        return;
+      }
+      if (evt.target === modalMdp || evt.target.closest('[data-mdp-fermer]')) {
+        fermerModalMdp();
+      }
+    });
+
+    document.addEventListener('keydown', function (evt) {
+      if (evt.key === 'Escape' && !modalMdp.hidden) fermerModalMdp();
+    });
+
+    formMdp.addEventListener('submit', function (evt) {
+      evt.preventDefault();
+      if (!urlAction) return;
+      erreurMdp.textContent = '';
+      var boutonConfirmer = document.getElementById('boutonConfirmerMdp');
+      boutonConfirmer.disabled = true;
+      fetch(urlAction, {
+        method: 'POST',
+        headers: {'X-CSRFToken': csrfMdp()},
+        body: new FormData(formMdp),
+        credentials: 'same-origin'
+      })
+      .then(function (rep) { return rep.json().then(function (data) { return {ok: rep.ok, data: data}; }); })
+      .then(function (res) {
+        if (!res.ok) {
+          erreurMdp.textContent = res.data.erreur || 'Mot de passe administrateur incorrect. Aucune modification effectuée.';
+          return;
+        }
+        document.getElementById('messageSuccesMdp').textContent = res.data.message || ('Mot de passe mis à jour pour ' + nomCible);
+        document.getElementById('recapNouveauMdp').textContent = res.data.mot_de_passe || '';
+        var blocRecup = document.getElementById('blocCodeRecuperation');
+        if (res.data.code_recuperation) {
+          document.getElementById('recapCodeRecuperation').textContent = res.data.code_recuperation;
+          blocRecup.style.display = '';
+        } else {
+          blocRecup.style.display = 'none';
+        }
+        etapeSaisie.style.display = 'none';
+        etapeRecap.style.display = '';
+      })
+      .catch(function () {
+        erreurMdp.textContent = 'Erreur réseau : aucune modification effectuée.';
+      })
+      .finally(function () {
+        boutonConfirmer.disabled = false;
+        inputAdmin.value = '';
       });
     });
   })();
