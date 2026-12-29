@@ -1,0 +1,3951 @@
+[
+  {
+    "code_tableau": "35",
+    "pages_pdf": [
+      28,
+      29,
+      30
+    ],
+    "zones_pdf": [
+      {
+        "page": 28,
+        "y_min": 400,
+        "y_max": 3100,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Titre/en-tête sombre puis lignes CIM (Maladies du sang → I10/I11/I25) ; en-tête y~511-660."
+      },
+      {
+        "page": 29,
+        "y_min": 320,
+        "y_max": 3450,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Continuation I11 → O00 (en-tête répété y~355-480 ; valeurs 0.41, 5.95 à y~355)."
+      },
+      {
+        "page": 30,
+        "y_min": 270,
+        "y_max": 1450,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Fin O14/O15, V99, T14, T30, W69/W67/W65/W74, Autres maladies non infectieuses ; borne avant T36 y=1588."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 35 (titre non lu textuellement ; identifié par position après T34 et avant T36 y=1588)",
+      "pages": "P28-P30",
+      "colonnes_detectees": [
+        "CIM",
+        "Maladies",
+        "0-4 ans M/F",
+        "5-9 ans M/F",
+        "10-14 ans M/F",
+        "15-19 ans M/F",
+        "20-24 ans M/F",
+        "25-49 ans M/F",
+        "50 ans et + M/F",
+        "Total M/F",
+        "Cas référés M/F"
+      ],
+      "codes_cim_lus": [
+        "D57",
+        "D56",
+        "R03.0",
+        "R73.9",
+        "O24",
+        "E01",
+        "I21",
+        "E90",
+        "G04",
+        "G64",
+        "G40",
+        "G81",
+        "G82.2",
+        "G82.5",
+        "R40.2",
+        "G98",
+        "I26",
+        "I51",
+        "I10",
+        "I11",
+        "I25",
+        "I64",
+        "I67",
+        "I98",
+        "J45",
+        "J67",
+        "J96",
+        "J98",
+        "K30",
+        "K31",
+        "K64",
+        "K74",
+        "K76",
+        "K92",
+        "N17",
+        "N18",
+        "N28",
+        "N36",
+        "N43",
+        "N44",
+        "C61",
+        "N50",
+        "N80",
+        "N81",
+        "N82",
+        "N83",
+        "C57",
+        "D25",
+        "N60",
+        "O00",
+        "O14",
+        "O15",
+        "V99",
+        "T14",
+        "T30",
+        "W69",
+        "W67",
+        "W65",
+        "W74"
+      ],
+      "indices_visuels": [
+        "Bandeau d’en-tête sombre P28 y~511-660 : fragments « 10-14 15-19 20-24 25-49 50 ans et plus », « Cas référés » et « CHOHCHCHCHCHCHCH » (M/F bruités).",
+        "P29 y~355 : 0.41 et 5.95 visibles, colonne exacte non certaine.",
+        "P30 y=300-400 : en-tête répété avec tranches 0-4..50 ans et +, « Cas référés »."
+      ]
+    },
+    "structure_html": {
+      "titre_html": "Tableau 35 : Maladies non infectieuses et facteurs de risque cardiovasculaire",
+      "paragraphe_html": "Couvre les maladies du sang (D57, D56), endocriniennes (R03.0, R73.9, O24, E01, I21, E90), neurologiques (G04, G64, G40, G81, G82.2, G82.5, R40.2, G98), cardiovasculaires (I26, I51, I10, I11, I25, I64, I67, I98), respiratoires (J45, J67, J96, J98), digestives (K30, K31, K64, K74, K76, K92), génito-urinaires (N17, N18, N28, N36, N43, N44, C61, N50), gynéco-obstétriques (N80–O00, O14, O15), traumatismes (V99, T14) et maladies diverses (T30, W69, W67, W65, W74).",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée ; titre + paragraphe de périmètre CIM uniquement."
+    },
+    "colonnes_sig": [
+      "CIM",
+      "Maladies",
+      "Tranches 0-4/5-9/10-14/15-19/20-24/25-49/50+ en M/F",
+      "Total M/F",
+      "Cas référés M/F"
+    ],
+    "lignes_sig": [
+      "Maladies du sang, endocriniennes, neurologiques, cardio-vasculaires, respiratoires, digestives, génito-urinaires, gynéco-obstétriques, traumatismes et maladies diverses (codes CIM détaillés)"
+    ],
+    "lignes_html": [
+      "Aucune ligne tabulaire HTML ; paragraphe listant les familles et codes CIM (N80–O00 en plage)."
+    ],
+    "ecarts": [
+      "HTML ne fournit aucune table dédiée pour T35, seulement un paragraphe de périmètre ; PDF détaille ~59 codes CIM ligne par ligne sur 3 pages.",
+      "HTML résume « N80–O00 » en plage ; PDF liste explicitement N80, N81, N82, N83, C57, D25, N60, O00.",
+      "Sous-colonnes M/F non lisibles en OCR texte (déduites du motif « MF/MF » de l’en-tête)."
+    ],
+    "statut": "a_confirmer_visuellement",
+    "limites": [
+      "Titre « Tableau 35 » non lu textuellement dans le cache OCR (en-tête sombre).",
+      "Sous-colonnes M/F et libellés d’âge partiellement bruités (« CHOHCHCHCHCHCHCH »).",
+      "Valeurs numériques quasi absentes de l’OCR (seuls 0.41 et 5.95 repérés)."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer le titre exact et la structure M/F des tranches d’âge sur P28-P30.",
+      "Confirmer la séquence gynéco-obstétrique N80/N81/N82/N83/C57/D25/N60/O00.",
+      "Confirmer la colonne des valeurs 0.41 et 5.95 (P29 y~355)."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "36",
+    "pages_pdf": [
+      30
+    ],
+    "zones_pdf": [
+      {
+        "page": 30,
+        "y_min": 1588,
+        "y_max": 2910,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre « Tableau 36 : Affections bucco-dentaires » y=1588, consigne, en-tête y=1713-1760, 19 indicateurs jusqu’à « Nombre de D » y=2844."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 36 : Affections bucco-dentaires",
+      "pages": "P30",
+      "colonnes_detectees": [
+        "Indicateurs",
+        "0-4",
+        "5-9",
+        "10-14",
+        "15-19",
+        "20-24",
+        "25-49",
+        "50+",
+        "TOTAL",
+        "Référés",
+        "Cas référés"
+      ],
+      "lignes_detectees": [
+        "Trouble de l'ATM",
+        "Trouble du frein lingual",
+        "Carie",
+        "Malocclusion",
+        "Gingivite",
+        "Bruxisme/ usure dentaire",
+        "Poches parodontales",
+        "Parodontolyses",
+        "Infection apicale",
+        "Cellulite",
+        "Plague dentaire",
+        "Tartre",
+        "Halitose",
+        "Noma",
+        "Burkit",
+        "Traumatisme bucco - dentaire",
+        "Candidoses buccales",
+        "Autres affections dentaires",
+        "Nombre de D"
+      ]
+    },
+    "structure_html": {
+      "titre_html": "Tableau 36 : Affections bucco-dentaires",
+      "paragraphe_html": "",
+      "colonnes_html": [
+        "Indicateurs",
+        "0-4",
+        "5-9",
+        "10-14",
+        "15-19",
+        "20-24",
+        "25-49",
+        "50+",
+        "TOTAL",
+        "Référés"
+      ],
+      "lignes_html": [
+        [
+          "Trouble ATM, frein lingual, Carie, Malocclusion, Gingivite, Bruxisme",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "Poches parodontales, Parodontolyses, Infection apicale, Cellulite",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "Plaque dentaire, Tartre, Halitose, Noma, Burkit, Traumatisme, Candidoses, Nombre de D",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ]
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Tranches d’âge 0-4/5-9/10-14/15-19/20-24/25-49/50+",
+      "TOTAL",
+      "Cas référés"
+    ],
+    "lignes_sig": [
+      "Affections bucco-dentaires (19 indicateurs + « Nombre de D »)"
+    ],
+    "lignes_html": [
+      [
+        "Trouble ATM, frein lingual, Carie, Malocclusion, Gingivite, Bruxisme",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "Poches parodontales, Parodontolyses, Infection apicale, Cellulite",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "Plaque dentaire, Tartre, Halitose, Noma, Burkit, Traumatisme, Candidoses, Nombre de D",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    ],
+    "ecarts": [
+      "HTML condense les 20 items en 3 lignes séparées par « / » ; PDF les détaille ligne par ligne.",
+      "Libellé « Nombre de D » identique dans le PDF et dans la 3e ligne HTML (tronqué dans les deux sources ; « Nombre de dents extraites » non confirmé).",
+      "PDF utilise « Cas référés » en 10e colonne, HTML « Référés »."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "Dernier libellé « Nombre de D » tronqué dans les deux sources (sens complet non confirmé).",
+      "Aucune valeur numérique lue dans les cellules (préparation structure uniquement)."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le libellé complet de la dernière ligne (« Nombre de D... »).",
+      "Confirmer l’intitulé exact de la dernière colonne (« Cas référés » vs « Référés »)."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "38",
+    "pages_pdf": [
+      31
+    ],
+    "zones_pdf": [
+      {
+        "page": 31,
+        "y_min": 1348,
+        "y_max": 2260,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Question « Si oui, renseigner le tableau 38 » y=1348 ; ancre T38 y=1502, sous-titre y=1559, en-tête y=1690, 9 lignes jusqu’à Coronaropathie y=2212. T37 (exclu) occupe le haut de P31."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 38 : Activités de prise en charge de malades diabétiques",
+      "pages": "P31",
+      "colonnes_detectees": [
+        "Nouveaux Cas de diabète",
+        "Nombre"
+      ],
+      "lignes_detectees": [
+        "Cas de diabetes de type 1",
+        "Cas de diabetes de type 2",
+        "Diabetiques atteints d'HTA",
+        "Diabétiques obeses",
+        "Cas de diabete hospitalisés pour pied diabétique",
+        "Cas de diabete hospitalises pour Coma Acidocétosique",
+        "Cas de diabete hospitalisées pour Coma Hypoglycémique",
+        "Cas de diabete hospitalises pour Accident Cardio Vasculaire",
+        "Cas de diabete hospitalises pour Coronaropathie"
+      ]
+    },
+    "structure_html": {
+      "titre_html": "Tableau 38 : Activités de prise en charge de malades diabétiques",
+      "paragraphe_html": "Sections couvertes : IV.1 Médecine (Tableaux 39–42), IV.2 Gynécologie-Obstétrique (Tableaux 43–46), IV.3 Pédiatrie (Tableaux 47–50), IV.4 Chirurgie (Tableaux 51–54), IV.5 ORL (Tableaux 55–58), IV.6 Dermatologie (Tableaux 59–62), IV.7 Ophtalmologie (Tableaux 63–66). Chaque service comprend : activité (lits ouverts, admissions, anciennes admissions, journées d'hospitalisation, DMS, TO), mode d'admission, mode de sortie (vers domicile, décès, mutations, contre avis médical) et transfusion sanguine (sang total adulte/pédiatrique, concentré érythrocytaire, plasma, plaquettes, cryoprécipité).",
+      "colonnes_html": [
+        "Indicateurs",
+        "Nombre"
+      ],
+      "lignes_html": [
+        [
+          "Nouveaux Cas de diabète",
+          ""
+        ],
+        [
+          "Cas de diabètes de type 1 / type 2",
+          ""
+        ],
+        [
+          "Diabétiques atteints d'HTA / obèses",
+          ""
+        ],
+        [
+          "Hospitalisés : pied diabétique / Coma Acidocétosique / Coma Hypoglycémique",
+          ""
+        ],
+        [
+          "Hospitalisés : Accident Cardio Vasculaire / Coronaropathie",
+          ""
+        ]
+      ]
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Nombre"
+    ],
+    "lignes_sig": [
+      "Nouveaux Cas de diabète",
+      "Cas de diabètes de type 1 / type 2",
+      "Diabétiques atteints d’HTA / obèses",
+      "Hospitalisés : pied diabétique / Coma Acidocétosique / Coma Hypoglycémique",
+      "Hospitalisés : Accident Cardio Vasculaire / Coronaropathie"
+    ],
+    "lignes_html": [
+      [
+        "Nouveaux Cas de diabète",
+        ""
+      ],
+      [
+        "Cas de diabètes de type 1 / type 2",
+        ""
+      ],
+      [
+        "Diabétiques atteints d'HTA / obèses",
+        ""
+      ],
+      [
+        "Hospitalisés : pied diabétique / Coma Acidocétosique / Coma Hypoglycémique",
+        ""
+      ],
+      [
+        "Hospitalisés : Accident Cardio Vasculaire / Coronaropathie",
+        ""
+      ]
+    ],
+    "ecarts": [
+      "PDF détaille 9 lignes distinctes ; HTML condense en 5 lignes (1ère ligne « Nouveaux Cas de diabète » + 4 lignes en « / »).",
+      "PDF affiche « Nouveaux Cas de diabète » comme libellé d’en-tête de la colonne gauche ; HTML « Indicateurs »."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "Pas de ligne Total visible après « Coronaropathie » (y=2212, fin de page).",
+      "Aucune valeur numérique lue."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer l’absence d’une ligne Total / de lignes supplémentaires sous « Coronaropathie ».",
+      "Confirmer le libellé exact de l’en-tête de colonne gauche sur P31."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "39",
+    "pages_pdf": [
+      32,
+      33
+    ],
+    "zones_pdf": [
+      {
+        "page": 32,
+        "y_min": 758,
+        "y_max": 1468,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T39 y=758 ; lits ouverts, DMS, TO, anciennes admissions, journées, formules."
+      },
+      {
+        "page": 33,
+        "y_min": 0,
+        "y_max": 230,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Borne basse estimée avant T42 y=230 (P33 ne montre pas de lignes T39 dans l’OCR)."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 39 — Activité d'hospitalisation (lits ouverts, admissions, journées, DMS, TO) (Médecine, IV.1)",
+      "service_pdf": "Médecine",
+      "sous_section_pdf": "IV.1",
+      "modele": "activite",
+      "colonnes_detectees": [
+        "Indicateurs",
+        "Valeurs",
+        "DMS : ... Jours",
+        "TO : ... %"
+      ],
+      "lignes_detectees": [
+        "Nombre de lits ouverts",
+        "Nombre d’admissions au cours du mois",
+        "Nombre d’anciennes admissions encore hospitalisées au début du mois",
+        "Nombre total de journées d’hospitalisations du mois",
+        "DMS = nombre de journées d’hospitalisations / nombre d’admissions",
+        "TO = nombre de journées d’hospitalisations / nombre potentiel de journées (lits ouverts x 30 ou 31 jours)"
+      ],
+      "indices_visuels": [
+        "Ancre « Tableau 39 » détectée dans le cache OCR positionnel.",
+        "Structure conforme au modèle récurrent du bloc IV."
+      ]
+    },
+    "structure_html": {
+      "titre_html": null,
+      "paragraphe_html_descriptif": "Sections couvertes : IV.1 Médecine (Tableaux 39–42), IV.2 Gynécologie-Obstétrique (Tableaux 43–46), IV.3 Pédiatrie (Tableaux 47–50), IV.4 Chirurgie (Tableaux 51–54), IV.5 ORL (Tableaux 55–58), IV.6 Dermatologie (Tableaux 59–62), IV.7 Ophtalmologie (Tableaux 63–66). Chaque service comprend : activité (lits ouverts, admissions, anciennes admissions, journées d'hospitalisation, DMS, TO), mode d'admission, mode de sortie (vers domicile, décès, mutations, contre avis médical) et transfusion sanguine (sang total adulte/pédiatrique, concentré érythrocytaire, plasma, plaquettes, cryoprécipité).",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée pour T39-T66 dans le HTML ; le paragraphe sous « Tableau 38 » décrit le modèle commun des 7 services (activité, admission, sortie, transfusion)."
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Valeurs / Nombre / Unités",
+      "DMS",
+      "TO"
+    ],
+    "lignes_sig": [
+      "Nombre de lits ouverts",
+      "Nombre d’admissions au cours du mois",
+      "Nombre d’anciennes admissions encore hospitalisées au début du mois",
+      "Nombre total de journées d’hospitalisations du mois",
+      "DMS = nombre de journées d’hospitalisations / nombre d’admissions",
+      "TO = nombre de journées d’hospitalisations / nombre potentiel de journées (lits ouverts x 30 ou 31 jours)"
+    ],
+    "lignes_html": [
+      "Modèle décrit en prose (pas de lignes tabulaires HTML dédiées pour ce code)."
+    ],
+    "ecarts": [
+      "HTML ne contient pas de table dédiée par code : comparaison effectuée contre le modèle commun décrit dans le paragraphe HTML de la section III/IV.",
+      "Variantes mineures de libellés entre services (« Mutation » vs « Transféré » vers un autre établissement ; « note décès » formulée différemment)."
+    ],
+    "statut": "a_confirmer_visuellement",
+    "limites": [
+      "Mise en page composite (indicateurs à gauche + DMS/TO à droite) partiellement captée en OCR texte ; formules lues mais champs numériques absents."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le titre complet et les libellés exacts du tableau 39 (Médecine, IV.1).",
+      "Confirmer la variante locale de libellé pour la mutation/transfersion vers un autre établissement et la note décès."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "40",
+    "pages_pdf": [
+      32
+    ],
+    "zones_pdf": [
+      {
+        "page": 32,
+        "y_min": 1468,
+        "y_max": 2052,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T40 y=1468 ; Mode admission (6 lignes) + Nombre."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 40 — Mode d'admission (Médecine, IV.1)",
+      "service_pdf": "Médecine",
+      "sous_section_pdf": "IV.1",
+      "modele": "admission",
+      "colonnes_detectees": [
+        "Mode admission",
+        "Nombre"
+      ],
+      "lignes_detectees": [
+        "Consultation",
+        "Urgences",
+        "Mutation d’un autre service",
+        "Mutation / Transféré d’un autre établissement",
+        "Autre mode d’admission",
+        "Total"
+      ],
+      "indices_visuels": [
+        "Ancre « Tableau 40 » détectée dans le cache OCR positionnel.",
+        "Structure conforme au modèle récurrent du bloc IV.",
+        "P32 : « Consultation / Urgences / Mutation d’un autre service / Transféré d’un autre établissement / Autre mode d’admission / Total » lus en clair."
+      ]
+    },
+    "structure_html": {
+      "titre_html": null,
+      "paragraphe_html_descriptif": "Sections couvertes : IV.1 Médecine (Tableaux 39–42), IV.2 Gynécologie-Obstétrique (Tableaux 43–46), IV.3 Pédiatrie (Tableaux 47–50), IV.4 Chirurgie (Tableaux 51–54), IV.5 ORL (Tableaux 55–58), IV.6 Dermatologie (Tableaux 59–62), IV.7 Ophtalmologie (Tableaux 63–66). Chaque service comprend : activité (lits ouverts, admissions, anciennes admissions, journées d'hospitalisation, DMS, TO), mode d'admission, mode de sortie (vers domicile, décès, mutations, contre avis médical) et transfusion sanguine (sang total adulte/pédiatrique, concentré érythrocytaire, plasma, plaquettes, cryoprécipité).",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée pour T39-T66 dans le HTML ; le paragraphe sous « Tableau 38 » décrit le modèle commun des 7 services (activité, admission, sortie, transfusion)."
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Valeurs / Nombre / Unités"
+    ],
+    "lignes_sig": [
+      "Consultation",
+      "Urgences",
+      "Mutation d’un autre service",
+      "Mutation / Transféré d’un autre établissement",
+      "Autre mode d’admission",
+      "Total"
+    ],
+    "lignes_html": [
+      "Modèle décrit en prose (pas de lignes tabulaires HTML dédiées pour ce code)."
+    ],
+    "ecarts": [
+      "HTML ne contient pas de table dédiée par code : comparaison effectuée contre le modèle commun décrit dans le paragraphe HTML de la section III/IV.",
+      "Variantes mineures de libellés entre services (« Mutation » vs « Transféré » vers un autre établissement ; « note décès » formulée différemment)."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "Comparaison HTML fondée sur le modèle commun en prose, non sur une table HTML par code.",
+      "Valeurs numériques non relevées (préparation structure uniquement)."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le titre complet et les libellés exacts du tableau 40 (Médecine, IV.1).",
+      "Confirmer la variante locale de libellé pour la mutation/transfersion vers un autre établissement et la note décès."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "41",
+    "pages_pdf": [
+      32
+    ],
+    "zones_pdf": [
+      {
+        "page": 32,
+        "y_min": 2052,
+        "y_max": 2867,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T41 y=2052 ; Mode de sortie (7 lignes) + Nombre + note décès."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 41 — Mode de sortie (domicile, décès, mutations, contre avis médical) (Médecine, IV.1)",
+      "service_pdf": "Médecine",
+      "sous_section_pdf": "IV.1",
+      "modele": "sortie",
+      "colonnes_detectees": [
+        "Mode de sortie",
+        "Nombre"
+      ],
+      "lignes_detectees": [
+        "Vers le domicile",
+        "Décès",
+        "Mutation vers un autre service",
+        "Mutation / Transféré vers un autre établissement",
+        "Contre avis médical",
+        "Autre mode de sortie",
+        "Total",
+        "Note : ne pas oublier de notifier les décès dans la section V. Mortalité / tableau des maladies"
+      ],
+      "indices_visuels": [
+        "Ancre « Tableau 41 » détectée dans le cache OCR positionnel.",
+        "Structure conforme au modèle récurrent du bloc IV.",
+        "P32 : « Vers le domicile / Décès / Mutation vers un autre service / Transferé vers un autre établissement / Contre avis médical / Autre mode de sortie / Total » lus en clair."
+      ]
+    },
+    "structure_html": {
+      "titre_html": null,
+      "paragraphe_html_descriptif": "Sections couvertes : IV.1 Médecine (Tableaux 39–42), IV.2 Gynécologie-Obstétrique (Tableaux 43–46), IV.3 Pédiatrie (Tableaux 47–50), IV.4 Chirurgie (Tableaux 51–54), IV.5 ORL (Tableaux 55–58), IV.6 Dermatologie (Tableaux 59–62), IV.7 Ophtalmologie (Tableaux 63–66). Chaque service comprend : activité (lits ouverts, admissions, anciennes admissions, journées d'hospitalisation, DMS, TO), mode d'admission, mode de sortie (vers domicile, décès, mutations, contre avis médical) et transfusion sanguine (sang total adulte/pédiatrique, concentré érythrocytaire, plasma, plaquettes, cryoprécipité).",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée pour T39-T66 dans le HTML ; le paragraphe sous « Tableau 38 » décrit le modèle commun des 7 services (activité, admission, sortie, transfusion)."
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Valeurs / Nombre / Unités"
+    ],
+    "lignes_sig": [
+      "Vers le domicile",
+      "Décès",
+      "Mutation vers un autre service",
+      "Mutation / Transféré vers un autre établissement",
+      "Contre avis médical",
+      "Autre mode de sortie",
+      "Total",
+      "Note : ne pas oublier de notifier les décès dans la section V. Mortalité / tableau des maladies"
+    ],
+    "lignes_html": [
+      "Modèle décrit en prose (pas de lignes tabulaires HTML dédiées pour ce code)."
+    ],
+    "ecarts": [
+      "HTML ne contient pas de table dédiée par code : comparaison effectuée contre le modèle commun décrit dans le paragraphe HTML de la section III/IV.",
+      "Variantes mineures de libellés entre services (« Mutation » vs « Transféré » vers un autre établissement ; « note décès » formulée différemment)."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "Comparaison HTML fondée sur le modèle commun en prose, non sur une table HTML par code.",
+      "Valeurs numériques non relevées (préparation structure uniquement)."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le titre complet et les libellés exacts du tableau 41 (Médecine, IV.1).",
+      "Confirmer la variante locale de libellé pour la mutation/transfersion vers un autre établissement et la note décès."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "42",
+    "pages_pdf": [
+      33
+    ],
+    "zones_pdf": [
+      {
+        "page": 33,
+        "y_min": 230,
+        "y_max": 1286,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T42 y=230 ; Nature / Nombre d’unités reçues / Nombre d’unités transfusées ; fin avant IV.2 y=1286."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 42 — Transfusion sanguine (Médecine, IV.1)",
+      "service_pdf": "Médecine",
+      "sous_section_pdf": "IV.1",
+      "modele": "transfusion",
+      "colonnes_detectees": [
+        "Nature",
+        "Nombre d’unités reçues",
+        "Nombre d’unités transfusées"
+      ],
+      "lignes_detectees": [
+        "Sang total Unité Adulte",
+        "Sang total Unité Pédiatrique",
+        "Concentré Érythrocytaire Adulte",
+        "Concentré Érythrocytaire Pédiatrique",
+        "Concentré Érythrocytaire Déleucocyté Adulte",
+        "Plasma à usage thérapeutique",
+        "Concentré Plaquettaire Standard",
+        "Cryoprécipité",
+        "Total"
+      ],
+      "indices_visuels": [
+        "Ancre « Tableau 42 » détectée dans le cache OCR positionnel.",
+        "Structure conforme au modèle récurrent du bloc IV.",
+        "P33 : bruit OCR sur « Transfusées » / « Pédiatrique / Déleucocyté » ; structure 3 colonnes confirmée."
+      ]
+    },
+    "structure_html": {
+      "titre_html": null,
+      "paragraphe_html_descriptif": "Sections couvertes : IV.1 Médecine (Tableaux 39–42), IV.2 Gynécologie-Obstétrique (Tableaux 43–46), IV.3 Pédiatrie (Tableaux 47–50), IV.4 Chirurgie (Tableaux 51–54), IV.5 ORL (Tableaux 55–58), IV.6 Dermatologie (Tableaux 59–62), IV.7 Ophtalmologie (Tableaux 63–66). Chaque service comprend : activité (lits ouverts, admissions, anciennes admissions, journées d'hospitalisation, DMS, TO), mode d'admission, mode de sortie (vers domicile, décès, mutations, contre avis médical) et transfusion sanguine (sang total adulte/pédiatrique, concentré érythrocytaire, plasma, plaquettes, cryoprécipité).",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée pour T39-T66 dans le HTML ; le paragraphe sous « Tableau 38 » décrit le modèle commun des 7 services (activité, admission, sortie, transfusion)."
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Valeurs / Nombre / Unités"
+    ],
+    "lignes_sig": [
+      "Sang total Unité Adulte",
+      "Sang total Unité Pédiatrique",
+      "Concentré Érythrocytaire Adulte",
+      "Concentré Érythrocytaire Pédiatrique",
+      "Concentré Érythrocytaire Déleucocyté Adulte",
+      "Plasma à usage thérapeutique",
+      "Concentré Plaquettaire Standard",
+      "Cryoprécipité",
+      "Total"
+    ],
+    "lignes_html": [
+      "Modèle décrit en prose (pas de lignes tabulaires HTML dédiées pour ce code)."
+    ],
+    "ecarts": [
+      "HTML ne contient pas de table dédiée par code : comparaison effectuée contre le modèle commun décrit dans le paragraphe HTML de la section III/IV.",
+      "Variantes mineures de libellés entre services (« Mutation » vs « Transféré » vers un autre établissement ; « note décès » formulée différemment)."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "Comparaison HTML fondée sur le modèle commun en prose, non sur une table HTML par code.",
+      "Valeurs numériques non relevées (préparation structure uniquement)."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le titre complet et les libellés exacts du tableau 42 (Médecine, IV.1).",
+      "Confirmer la variante locale de libellé pour la mutation/transfersion vers un autre établissement et la note décès."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "43",
+    "pages_pdf": [
+      33,
+      34
+    ],
+    "zones_pdf": [
+      {
+        "page": 33,
+        "y_min": 1810,
+        "y_max": 2800,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T43 y=1810 ; activité complète + DMS/TO + formule « lits ouverts x 30 ou 31 jours »."
+      },
+      {
+        "page": 34,
+        "y_min": 0,
+        "y_max": 396,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Borne basse estimée avant ancre T44 y=396."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 43 — Activité d'hospitalisation (lits ouverts, admissions, journées, DMS, TO) (Gynécologie-Obstétrique, IV.2)",
+      "service_pdf": "Gynécologie-Obstétrique",
+      "sous_section_pdf": "IV.2",
+      "modele": "activite",
+      "colonnes_detectees": [
+        "Indicateurs",
+        "Valeurs",
+        "DMS : ... Jours",
+        "TO : ... %"
+      ],
+      "lignes_detectees": [
+        "Nombre de lits ouverts",
+        "Nombre d’admissions au cours du mois",
+        "Nombre d’anciennes admissions encore hospitalisées au début du mois",
+        "Nombre total de journées d’hospitalisations du mois",
+        "DMS = nombre de journées d’hospitalisations / nombre d’admissions",
+        "TO = nombre de journées d’hospitalisations / nombre potentiel de journées (lits ouverts x 30 ou 31 jours)"
+      ],
+      "indices_visuels": [
+        "Ancre « Tableau 43 » détectée dans le cache OCR positionnel.",
+        "Structure conforme au modèle récurrent du bloc IV."
+      ]
+    },
+    "structure_html": {
+      "titre_html": null,
+      "paragraphe_html_descriptif": "Sections couvertes : IV.1 Médecine (Tableaux 39–42), IV.2 Gynécologie-Obstétrique (Tableaux 43–46), IV.3 Pédiatrie (Tableaux 47–50), IV.4 Chirurgie (Tableaux 51–54), IV.5 ORL (Tableaux 55–58), IV.6 Dermatologie (Tableaux 59–62), IV.7 Ophtalmologie (Tableaux 63–66). Chaque service comprend : activité (lits ouverts, admissions, anciennes admissions, journées d'hospitalisation, DMS, TO), mode d'admission, mode de sortie (vers domicile, décès, mutations, contre avis médical) et transfusion sanguine (sang total adulte/pédiatrique, concentré érythrocytaire, plasma, plaquettes, cryoprécipité).",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée pour T39-T66 dans le HTML ; le paragraphe sous « Tableau 38 » décrit le modèle commun des 7 services (activité, admission, sortie, transfusion)."
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Valeurs / Nombre / Unités",
+      "DMS",
+      "TO"
+    ],
+    "lignes_sig": [
+      "Nombre de lits ouverts",
+      "Nombre d’admissions au cours du mois",
+      "Nombre d’anciennes admissions encore hospitalisées au début du mois",
+      "Nombre total de journées d’hospitalisations du mois",
+      "DMS = nombre de journées d’hospitalisations / nombre d’admissions",
+      "TO = nombre de journées d’hospitalisations / nombre potentiel de journées (lits ouverts x 30 ou 31 jours)"
+    ],
+    "lignes_html": [
+      "Modèle décrit en prose (pas de lignes tabulaires HTML dédiées pour ce code)."
+    ],
+    "ecarts": [
+      "HTML ne contient pas de table dédiée par code : comparaison effectuée contre le modèle commun décrit dans le paragraphe HTML de la section III/IV.",
+      "Variantes mineures de libellés entre services (« Mutation » vs « Transféré » vers un autre établissement ; « note décès » formulée différemment)."
+    ],
+    "statut": "a_confirmer_visuellement",
+    "limites": [
+      "Mise en page composite (indicateurs à gauche + DMS/TO à droite) partiellement captée en OCR texte ; formules lues mais champs numériques absents."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le titre complet et les libellés exacts du tableau 43 (Gynécologie-Obstétrique, IV.2).",
+      "Confirmer la variante locale de libellé pour la mutation/transfersion vers un autre établissement et la note décès."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "44",
+    "pages_pdf": [
+      34
+    ],
+    "zones_pdf": [
+      {
+        "page": 34,
+        "y_min": 396,
+        "y_max": 1194,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T44 y=396 ; Mode admission (6 lignes) + Nombre."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 44 — Mode d'admission (Gynécologie-Obstétrique, IV.2)",
+      "service_pdf": "Gynécologie-Obstétrique",
+      "sous_section_pdf": "IV.2",
+      "modele": "admission",
+      "colonnes_detectees": [
+        "Mode admission",
+        "Nombre"
+      ],
+      "lignes_detectees": [
+        "Consultation",
+        "Urgences",
+        "Mutation d’un autre service",
+        "Mutation / Transféré d’un autre établissement",
+        "Autre mode d’admission",
+        "Total"
+      ],
+      "indices_visuels": [
+        "Ancre « Tableau 44 » détectée dans le cache OCR positionnel.",
+        "Structure conforme au modèle récurrent du bloc IV.",
+        "P34 : « Mutation d’un autre établissement » (variante locale sans « Transféré »)."
+      ]
+    },
+    "structure_html": {
+      "titre_html": null,
+      "paragraphe_html_descriptif": "Sections couvertes : IV.1 Médecine (Tableaux 39–42), IV.2 Gynécologie-Obstétrique (Tableaux 43–46), IV.3 Pédiatrie (Tableaux 47–50), IV.4 Chirurgie (Tableaux 51–54), IV.5 ORL (Tableaux 55–58), IV.6 Dermatologie (Tableaux 59–62), IV.7 Ophtalmologie (Tableaux 63–66). Chaque service comprend : activité (lits ouverts, admissions, anciennes admissions, journées d'hospitalisation, DMS, TO), mode d'admission, mode de sortie (vers domicile, décès, mutations, contre avis médical) et transfusion sanguine (sang total adulte/pédiatrique, concentré érythrocytaire, plasma, plaquettes, cryoprécipité).",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée pour T39-T66 dans le HTML ; le paragraphe sous « Tableau 38 » décrit le modèle commun des 7 services (activité, admission, sortie, transfusion)."
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Valeurs / Nombre / Unités"
+    ],
+    "lignes_sig": [
+      "Consultation",
+      "Urgences",
+      "Mutation d’un autre service",
+      "Mutation / Transféré d’un autre établissement",
+      "Autre mode d’admission",
+      "Total"
+    ],
+    "lignes_html": [
+      "Modèle décrit en prose (pas de lignes tabulaires HTML dédiées pour ce code)."
+    ],
+    "ecarts": [
+      "HTML ne contient pas de table dédiée par code : comparaison effectuée contre le modèle commun décrit dans le paragraphe HTML de la section III/IV.",
+      "Variantes mineures de libellés entre services (« Mutation » vs « Transféré » vers un autre établissement ; « note décès » formulée différemment)."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "Comparaison HTML fondée sur le modèle commun en prose, non sur une table HTML par code.",
+      "Valeurs numériques non relevées (préparation structure uniquement)."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le titre complet et les libellés exacts du tableau 44 (Gynécologie-Obstétrique, IV.2).",
+      "Confirmer la variante locale de libellé pour la mutation/transfersion vers un autre établissement et la note décès."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "45",
+    "pages_pdf": [
+      34
+    ],
+    "zones_pdf": [
+      {
+        "page": 34,
+        "y_min": 1194,
+        "y_max": 2088,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T45 y=1194 ; Mode de sortie (7 lignes) + Nombre + note décès."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 45 — Mode de sortie (domicile, décès, mutations, contre avis médical) (Gynécologie-Obstétrique, IV.2)",
+      "service_pdf": "Gynécologie-Obstétrique",
+      "sous_section_pdf": "IV.2",
+      "modele": "sortie",
+      "colonnes_detectees": [
+        "Mode de sortie",
+        "Nombre"
+      ],
+      "lignes_detectees": [
+        "Vers le domicile",
+        "Décès",
+        "Mutation vers un autre service",
+        "Mutation / Transféré vers un autre établissement",
+        "Contre avis médical",
+        "Autre mode de sortie",
+        "Total",
+        "Note : ne pas oublier de notifier les décès dans la section V. Mortalité / tableau des maladies"
+      ],
+      "indices_visuels": [
+        "Ancre « Tableau 45 » détectée dans le cache OCR positionnel.",
+        "Structure conforme au modèle récurrent du bloc IV."
+      ]
+    },
+    "structure_html": {
+      "titre_html": null,
+      "paragraphe_html_descriptif": "Sections couvertes : IV.1 Médecine (Tableaux 39–42), IV.2 Gynécologie-Obstétrique (Tableaux 43–46), IV.3 Pédiatrie (Tableaux 47–50), IV.4 Chirurgie (Tableaux 51–54), IV.5 ORL (Tableaux 55–58), IV.6 Dermatologie (Tableaux 59–62), IV.7 Ophtalmologie (Tableaux 63–66). Chaque service comprend : activité (lits ouverts, admissions, anciennes admissions, journées d'hospitalisation, DMS, TO), mode d'admission, mode de sortie (vers domicile, décès, mutations, contre avis médical) et transfusion sanguine (sang total adulte/pédiatrique, concentré érythrocytaire, plasma, plaquettes, cryoprécipité).",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée pour T39-T66 dans le HTML ; le paragraphe sous « Tableau 38 » décrit le modèle commun des 7 services (activité, admission, sortie, transfusion)."
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Valeurs / Nombre / Unités"
+    ],
+    "lignes_sig": [
+      "Vers le domicile",
+      "Décès",
+      "Mutation vers un autre service",
+      "Mutation / Transféré vers un autre établissement",
+      "Contre avis médical",
+      "Autre mode de sortie",
+      "Total",
+      "Note : ne pas oublier de notifier les décès dans la section V. Mortalité / tableau des maladies"
+    ],
+    "lignes_html": [
+      "Modèle décrit en prose (pas de lignes tabulaires HTML dédiées pour ce code)."
+    ],
+    "ecarts": [
+      "HTML ne contient pas de table dédiée par code : comparaison effectuée contre le modèle commun décrit dans le paragraphe HTML de la section III/IV.",
+      "Variantes mineures de libellés entre services (« Mutation » vs « Transféré » vers un autre établissement ; « note décès » formulée différemment)."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "Comparaison HTML fondée sur le modèle commun en prose, non sur une table HTML par code.",
+      "Valeurs numériques non relevées (préparation structure uniquement)."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le titre complet et les libellés exacts du tableau 45 (Gynécologie-Obstétrique, IV.2).",
+      "Confirmer la variante locale de libellé pour la mutation/transfersion vers un autre établissement et la note décès."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "46",
+    "pages_pdf": [
+      34
+    ],
+    "zones_pdf": [
+      {
+        "page": 34,
+        "y_min": 2088,
+        "y_max": 3400,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T46 y=2088 ; transfusion 8 produits + Total."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 46 — Transfusion sanguine (Gynécologie-Obstétrique, IV.2)",
+      "service_pdf": "Gynécologie-Obstétrique",
+      "sous_section_pdf": "IV.2",
+      "modele": "transfusion",
+      "colonnes_detectees": [
+        "Nature",
+        "Nombre d’unités reçues",
+        "Nombre d’unités transfusées"
+      ],
+      "lignes_detectees": [
+        "Sang total Unité Adulte",
+        "Sang total Unité Pédiatrique",
+        "Concentré Érythrocytaire Adulte",
+        "Concentré Érythrocytaire Pédiatrique",
+        "Concentré Érythrocytaire Déleucocyté Adulte",
+        "Plasma à usage thérapeutique",
+        "Concentré Plaquettaire Standard",
+        "Cryoprécipité",
+        "Total"
+      ],
+      "indices_visuels": [
+        "Ancre « Tableau 46 » détectée dans le cache OCR positionnel.",
+        "Structure conforme au modèle récurrent du bloc IV."
+      ]
+    },
+    "structure_html": {
+      "titre_html": null,
+      "paragraphe_html_descriptif": "Sections couvertes : IV.1 Médecine (Tableaux 39–42), IV.2 Gynécologie-Obstétrique (Tableaux 43–46), IV.3 Pédiatrie (Tableaux 47–50), IV.4 Chirurgie (Tableaux 51–54), IV.5 ORL (Tableaux 55–58), IV.6 Dermatologie (Tableaux 59–62), IV.7 Ophtalmologie (Tableaux 63–66). Chaque service comprend : activité (lits ouverts, admissions, anciennes admissions, journées d'hospitalisation, DMS, TO), mode d'admission, mode de sortie (vers domicile, décès, mutations, contre avis médical) et transfusion sanguine (sang total adulte/pédiatrique, concentré érythrocytaire, plasma, plaquettes, cryoprécipité).",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée pour T39-T66 dans le HTML ; le paragraphe sous « Tableau 38 » décrit le modèle commun des 7 services (activité, admission, sortie, transfusion)."
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Valeurs / Nombre / Unités"
+    ],
+    "lignes_sig": [
+      "Sang total Unité Adulte",
+      "Sang total Unité Pédiatrique",
+      "Concentré Érythrocytaire Adulte",
+      "Concentré Érythrocytaire Pédiatrique",
+      "Concentré Érythrocytaire Déleucocyté Adulte",
+      "Plasma à usage thérapeutique",
+      "Concentré Plaquettaire Standard",
+      "Cryoprécipité",
+      "Total"
+    ],
+    "lignes_html": [
+      "Modèle décrit en prose (pas de lignes tabulaires HTML dédiées pour ce code)."
+    ],
+    "ecarts": [
+      "HTML ne contient pas de table dédiée par code : comparaison effectuée contre le modèle commun décrit dans le paragraphe HTML de la section III/IV.",
+      "Variantes mineures de libellés entre services (« Mutation » vs « Transféré » vers un autre établissement ; « note décès » formulée différemment)."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "Comparaison HTML fondée sur le modèle commun en prose, non sur une table HTML par code.",
+      "Valeurs numériques non relevées (préparation structure uniquement)."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le titre complet et les libellés exacts du tableau 46 (Gynécologie-Obstétrique, IV.2).",
+      "Confirmer la variante locale de libellé pour la mutation/transfersion vers un autre établissement et la note décès."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "47",
+    "pages_pdf": [
+      35
+    ],
+    "zones_pdf": [
+      {
+        "page": 35,
+        "y_min": 824,
+        "y_max": 1859,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T47 y=824 ; activité (lits, admissions, DMS, TO, journées, formule 31 jours)."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 47 — Activité d'hospitalisation (lits ouverts, admissions, journées, DMS, TO) (Pédiatrie, IV.3)",
+      "service_pdf": "Pédiatrie",
+      "sous_section_pdf": "IV.3",
+      "modele": "activite",
+      "colonnes_detectees": [
+        "Indicateurs",
+        "Valeurs",
+        "DMS : ... Jours",
+        "TO : ... %"
+      ],
+      "lignes_detectees": [
+        "Nombre de lits ouverts",
+        "Nombre d’admissions au cours du mois",
+        "Nombre d’anciennes admissions encore hospitalisées au début du mois",
+        "Nombre total de journées d’hospitalisations du mois",
+        "DMS = nombre de journées d’hospitalisations / nombre d’admissions",
+        "TO = nombre de journées d’hospitalisations / nombre potentiel de journées (lits ouverts x 30 ou 31 jours)"
+      ],
+      "indices_visuels": [
+        "Ancre « Tableau 47 » détectée dans le cache OCR positionnel.",
+        "Structure conforme au modèle récurrent du bloc IV."
+      ]
+    },
+    "structure_html": {
+      "titre_html": null,
+      "paragraphe_html_descriptif": "Sections couvertes : IV.1 Médecine (Tableaux 39–42), IV.2 Gynécologie-Obstétrique (Tableaux 43–46), IV.3 Pédiatrie (Tableaux 47–50), IV.4 Chirurgie (Tableaux 51–54), IV.5 ORL (Tableaux 55–58), IV.6 Dermatologie (Tableaux 59–62), IV.7 Ophtalmologie (Tableaux 63–66). Chaque service comprend : activité (lits ouverts, admissions, anciennes admissions, journées d'hospitalisation, DMS, TO), mode d'admission, mode de sortie (vers domicile, décès, mutations, contre avis médical) et transfusion sanguine (sang total adulte/pédiatrique, concentré érythrocytaire, plasma, plaquettes, cryoprécipité).",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée pour T39-T66 dans le HTML ; le paragraphe sous « Tableau 38 » décrit le modèle commun des 7 services (activité, admission, sortie, transfusion)."
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Valeurs / Nombre / Unités",
+      "DMS",
+      "TO"
+    ],
+    "lignes_sig": [
+      "Nombre de lits ouverts",
+      "Nombre d’admissions au cours du mois",
+      "Nombre d’anciennes admissions encore hospitalisées au début du mois",
+      "Nombre total de journées d’hospitalisations du mois",
+      "DMS = nombre de journées d’hospitalisations / nombre d’admissions",
+      "TO = nombre de journées d’hospitalisations / nombre potentiel de journées (lits ouverts x 30 ou 31 jours)"
+    ],
+    "lignes_html": [
+      "Modèle décrit en prose (pas de lignes tabulaires HTML dédiées pour ce code)."
+    ],
+    "ecarts": [
+      "HTML ne contient pas de table dédiée par code : comparaison effectuée contre le modèle commun décrit dans le paragraphe HTML de la section III/IV.",
+      "Variantes mineures de libellés entre services (« Mutation » vs « Transféré » vers un autre établissement ; « note décès » formulée différemment)."
+    ],
+    "statut": "a_confirmer_visuellement",
+    "limites": [
+      "Mise en page composite (indicateurs à gauche + DMS/TO à droite) partiellement captée en OCR texte ; formules lues mais champs numériques absents."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le titre complet et les libellés exacts du tableau 47 (Pédiatrie, IV.3).",
+      "Confirmer la variante locale de libellé pour la mutation/transfersion vers un autre établissement et la note décès."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "48",
+    "pages_pdf": [
+      35
+    ],
+    "zones_pdf": [
+      {
+        "page": 35,
+        "y_min": 1859,
+        "y_max": 2616,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T48 y=1859 ; Mode admission (6 lignes) + Nombre."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 48 — Mode d'admission (Pédiatrie, IV.3)",
+      "service_pdf": "Pédiatrie",
+      "sous_section_pdf": "IV.3",
+      "modele": "admission",
+      "colonnes_detectees": [
+        "Mode admission",
+        "Nombre"
+      ],
+      "lignes_detectees": [
+        "Consultation",
+        "Urgences",
+        "Mutation d’un autre service",
+        "Mutation / Transféré d’un autre établissement",
+        "Autre mode d’admission",
+        "Total"
+      ],
+      "indices_visuels": [
+        "Ancre « Tableau 48 » détectée dans le cache OCR positionnel.",
+        "Structure conforme au modèle récurrent du bloc IV.",
+        "P35 : « Mutation d’un autre établissement » (variante locale)."
+      ]
+    },
+    "structure_html": {
+      "titre_html": null,
+      "paragraphe_html_descriptif": "Sections couvertes : IV.1 Médecine (Tableaux 39–42), IV.2 Gynécologie-Obstétrique (Tableaux 43–46), IV.3 Pédiatrie (Tableaux 47–50), IV.4 Chirurgie (Tableaux 51–54), IV.5 ORL (Tableaux 55–58), IV.6 Dermatologie (Tableaux 59–62), IV.7 Ophtalmologie (Tableaux 63–66). Chaque service comprend : activité (lits ouverts, admissions, anciennes admissions, journées d'hospitalisation, DMS, TO), mode d'admission, mode de sortie (vers domicile, décès, mutations, contre avis médical) et transfusion sanguine (sang total adulte/pédiatrique, concentré érythrocytaire, plasma, plaquettes, cryoprécipité).",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée pour T39-T66 dans le HTML ; le paragraphe sous « Tableau 38 » décrit le modèle commun des 7 services (activité, admission, sortie, transfusion)."
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Valeurs / Nombre / Unités"
+    ],
+    "lignes_sig": [
+      "Consultation",
+      "Urgences",
+      "Mutation d’un autre service",
+      "Mutation / Transféré d’un autre établissement",
+      "Autre mode d’admission",
+      "Total"
+    ],
+    "lignes_html": [
+      "Modèle décrit en prose (pas de lignes tabulaires HTML dédiées pour ce code)."
+    ],
+    "ecarts": [
+      "HTML ne contient pas de table dédiée par code : comparaison effectuée contre le modèle commun décrit dans le paragraphe HTML de la section III/IV.",
+      "Variantes mineures de libellés entre services (« Mutation » vs « Transféré » vers un autre établissement ; « note décès » formulée différemment)."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "Comparaison HTML fondée sur le modèle commun en prose, non sur une table HTML par code.",
+      "Valeurs numériques non relevées (préparation structure uniquement)."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le titre complet et les libellés exacts du tableau 48 (Pédiatrie, IV.3).",
+      "Confirmer la variante locale de libellé pour la mutation/transfersion vers un autre établissement et la note décès."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "49",
+    "pages_pdf": [
+      35
+    ],
+    "zones_pdf": [
+      {
+        "page": 35,
+        "y_min": 2616,
+        "y_max": 3492,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T49 y=2616 ; Mode de sortie (7 lignes) + Nombre + note décès."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 49 — Mode de sortie (domicile, décès, mutations, contre avis médical) (Pédiatrie, IV.3)",
+      "service_pdf": "Pédiatrie",
+      "sous_section_pdf": "IV.3",
+      "modele": "sortie",
+      "colonnes_detectees": [
+        "Mode de sortie",
+        "Nombre"
+      ],
+      "lignes_detectees": [
+        "Vers le domicile",
+        "Décès",
+        "Mutation vers un autre service",
+        "Mutation / Transféré vers un autre établissement",
+        "Contre avis médical",
+        "Autre mode de sortie",
+        "Total",
+        "Note : ne pas oublier de notifier les décès dans la section V. Mortalité / tableau des maladies"
+      ],
+      "indices_visuels": [
+        "Ancre « Tableau 49 » détectée dans le cache OCR positionnel.",
+        "Structure conforme au modèle récurrent du bloc IV."
+      ]
+    },
+    "structure_html": {
+      "titre_html": null,
+      "paragraphe_html_descriptif": "Sections couvertes : IV.1 Médecine (Tableaux 39–42), IV.2 Gynécologie-Obstétrique (Tableaux 43–46), IV.3 Pédiatrie (Tableaux 47–50), IV.4 Chirurgie (Tableaux 51–54), IV.5 ORL (Tableaux 55–58), IV.6 Dermatologie (Tableaux 59–62), IV.7 Ophtalmologie (Tableaux 63–66). Chaque service comprend : activité (lits ouverts, admissions, anciennes admissions, journées d'hospitalisation, DMS, TO), mode d'admission, mode de sortie (vers domicile, décès, mutations, contre avis médical) et transfusion sanguine (sang total adulte/pédiatrique, concentré érythrocytaire, plasma, plaquettes, cryoprécipité).",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée pour T39-T66 dans le HTML ; le paragraphe sous « Tableau 38 » décrit le modèle commun des 7 services (activité, admission, sortie, transfusion)."
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Valeurs / Nombre / Unités"
+    ],
+    "lignes_sig": [
+      "Vers le domicile",
+      "Décès",
+      "Mutation vers un autre service",
+      "Mutation / Transféré vers un autre établissement",
+      "Contre avis médical",
+      "Autre mode de sortie",
+      "Total",
+      "Note : ne pas oublier de notifier les décès dans la section V. Mortalité / tableau des maladies"
+    ],
+    "lignes_html": [
+      "Modèle décrit en prose (pas de lignes tabulaires HTML dédiées pour ce code)."
+    ],
+    "ecarts": [
+      "HTML ne contient pas de table dédiée par code : comparaison effectuée contre le modèle commun décrit dans le paragraphe HTML de la section III/IV.",
+      "Variantes mineures de libellés entre services (« Mutation » vs « Transféré » vers un autre établissement ; « note décès » formulée différemment)."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "Comparaison HTML fondée sur le modèle commun en prose, non sur une table HTML par code.",
+      "Valeurs numériques non relevées (préparation structure uniquement)."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le titre complet et les libellés exacts du tableau 49 (Pédiatrie, IV.3).",
+      "Confirmer la variante locale de libellé pour la mutation/transfersion vers un autre établissement et la note décès."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "50",
+    "pages_pdf": [
+      36
+    ],
+    "zones_pdf": [
+      {
+        "page": 36,
+        "y_min": 353,
+        "y_max": 1610,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T50 y=353 ; transfusion produits sanguins ; fin avant IV.4 y=1610."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 50 — Transfusion sanguine (Pédiatrie, IV.3)",
+      "service_pdf": "Pédiatrie",
+      "sous_section_pdf": "IV.3",
+      "modele": "transfusion",
+      "colonnes_detectees": [
+        "Nature",
+        "Nombre d’unités reçues",
+        "Nombre d’unités transfusées"
+      ],
+      "lignes_detectees": [
+        "Sang total Unité Adulte",
+        "Sang total Unité Pédiatrique",
+        "Concentré Érythrocytaire Adulte",
+        "Concentré Érythrocytaire Pédiatrique",
+        "Concentré Érythrocytaire Déleucocyté Adulte",
+        "Plasma à usage thérapeutique",
+        "Concentré Plaquettaire Standard",
+        "Cryoprécipité",
+        "Total"
+      ],
+      "indices_visuels": [
+        "Ancre « Tableau 50 » détectée dans le cache OCR positionnel.",
+        "Structure conforme au modèle récurrent du bloc IV."
+      ]
+    },
+    "structure_html": {
+      "titre_html": null,
+      "paragraphe_html_descriptif": "Sections couvertes : IV.1 Médecine (Tableaux 39–42), IV.2 Gynécologie-Obstétrique (Tableaux 43–46), IV.3 Pédiatrie (Tableaux 47–50), IV.4 Chirurgie (Tableaux 51–54), IV.5 ORL (Tableaux 55–58), IV.6 Dermatologie (Tableaux 59–62), IV.7 Ophtalmologie (Tableaux 63–66). Chaque service comprend : activité (lits ouverts, admissions, anciennes admissions, journées d'hospitalisation, DMS, TO), mode d'admission, mode de sortie (vers domicile, décès, mutations, contre avis médical) et transfusion sanguine (sang total adulte/pédiatrique, concentré érythrocytaire, plasma, plaquettes, cryoprécipité).",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée pour T39-T66 dans le HTML ; le paragraphe sous « Tableau 38 » décrit le modèle commun des 7 services (activité, admission, sortie, transfusion)."
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Valeurs / Nombre / Unités"
+    ],
+    "lignes_sig": [
+      "Sang total Unité Adulte",
+      "Sang total Unité Pédiatrique",
+      "Concentré Érythrocytaire Adulte",
+      "Concentré Érythrocytaire Pédiatrique",
+      "Concentré Érythrocytaire Déleucocyté Adulte",
+      "Plasma à usage thérapeutique",
+      "Concentré Plaquettaire Standard",
+      "Cryoprécipité",
+      "Total"
+    ],
+    "lignes_html": [
+      "Modèle décrit en prose (pas de lignes tabulaires HTML dédiées pour ce code)."
+    ],
+    "ecarts": [
+      "HTML ne contient pas de table dédiée par code : comparaison effectuée contre le modèle commun décrit dans le paragraphe HTML de la section III/IV.",
+      "Variantes mineures de libellés entre services (« Mutation » vs « Transféré » vers un autre établissement ; « note décès » formulée différemment)."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "Comparaison HTML fondée sur le modèle commun en prose, non sur une table HTML par code.",
+      "Valeurs numériques non relevées (préparation structure uniquement)."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le titre complet et les libellés exacts du tableau 50 (Pédiatrie, IV.3).",
+      "Confirmer la variante locale de libellé pour la mutation/transfersion vers un autre établissement et la note décès."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "51",
+    "pages_pdf": [
+      36,
+      37
+    ],
+    "zones_pdf": [
+      {
+        "page": 36,
+        "y_min": 2126,
+        "y_max": 3176,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T51 y=2126 ; activité + DMS/TO + formules."
+      },
+      {
+        "page": 37,
+        "y_min": 0,
+        "y_max": 253,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Borne basse estimée avant ancre T52 y=253."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 51 — Activité d'hospitalisation (lits ouverts, admissions, journées, DMS, TO) (Chirurgie, IV.4)",
+      "service_pdf": "Chirurgie",
+      "sous_section_pdf": "IV.4",
+      "modele": "activite",
+      "colonnes_detectees": [
+        "Indicateurs",
+        "Valeurs",
+        "DMS : ... Jours",
+        "TO : ... %"
+      ],
+      "lignes_detectees": [
+        "Nombre de lits ouverts",
+        "Nombre d’admissions au cours du mois",
+        "Nombre d’anciennes admissions encore hospitalisées au début du mois",
+        "Nombre total de journées d’hospitalisations du mois",
+        "DMS = nombre de journées d’hospitalisations / nombre d’admissions",
+        "TO = nombre de journées d’hospitalisations / nombre potentiel de journées (lits ouverts x 30 ou 31 jours)"
+      ],
+      "indices_visuels": [
+        "Ancre « Tableau 51 » détectée dans le cache OCR positionnel.",
+        "Structure conforme au modèle récurrent du bloc IV."
+      ]
+    },
+    "structure_html": {
+      "titre_html": null,
+      "paragraphe_html_descriptif": "Sections couvertes : IV.1 Médecine (Tableaux 39–42), IV.2 Gynécologie-Obstétrique (Tableaux 43–46), IV.3 Pédiatrie (Tableaux 47–50), IV.4 Chirurgie (Tableaux 51–54), IV.5 ORL (Tableaux 55–58), IV.6 Dermatologie (Tableaux 59–62), IV.7 Ophtalmologie (Tableaux 63–66). Chaque service comprend : activité (lits ouverts, admissions, anciennes admissions, journées d'hospitalisation, DMS, TO), mode d'admission, mode de sortie (vers domicile, décès, mutations, contre avis médical) et transfusion sanguine (sang total adulte/pédiatrique, concentré érythrocytaire, plasma, plaquettes, cryoprécipité).",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée pour T39-T66 dans le HTML ; le paragraphe sous « Tableau 38 » décrit le modèle commun des 7 services (activité, admission, sortie, transfusion)."
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Valeurs / Nombre / Unités",
+      "DMS",
+      "TO"
+    ],
+    "lignes_sig": [
+      "Nombre de lits ouverts",
+      "Nombre d’admissions au cours du mois",
+      "Nombre d’anciennes admissions encore hospitalisées au début du mois",
+      "Nombre total de journées d’hospitalisations du mois",
+      "DMS = nombre de journées d’hospitalisations / nombre d’admissions",
+      "TO = nombre de journées d’hospitalisations / nombre potentiel de journées (lits ouverts x 30 ou 31 jours)"
+    ],
+    "lignes_html": [
+      "Modèle décrit en prose (pas de lignes tabulaires HTML dédiées pour ce code)."
+    ],
+    "ecarts": [
+      "HTML ne contient pas de table dédiée par code : comparaison effectuée contre le modèle commun décrit dans le paragraphe HTML de la section III/IV.",
+      "Variantes mineures de libellés entre services (« Mutation » vs « Transféré » vers un autre établissement ; « note décès » formulée différemment)."
+    ],
+    "statut": "a_confirmer_visuellement",
+    "limites": [
+      "Mise en page composite (indicateurs à gauche + DMS/TO à droite) partiellement captée en OCR texte ; formules lues mais champs numériques absents."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le titre complet et les libellés exacts du tableau 51 (Chirurgie, IV.4).",
+      "Confirmer la variante locale de libellé pour la mutation/transfersion vers un autre établissement et la note décès."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "52",
+    "pages_pdf": [
+      37
+    ],
+    "zones_pdf": [
+      {
+        "page": 37,
+        "y_min": 253,
+        "y_max": 1106,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T52 y=253 ; Mode admission (6 lignes) + Nombre."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 52 — Mode d'admission (Chirurgie, IV.4)",
+      "service_pdf": "Chirurgie",
+      "sous_section_pdf": "IV.4",
+      "modele": "admission",
+      "colonnes_detectees": [
+        "Mode admission",
+        "Nombre"
+      ],
+      "lignes_detectees": [
+        "Consultation",
+        "Urgences",
+        "Mutation d’un autre service",
+        "Mutation / Transféré d’un autre établissement",
+        "Autre mode d’admission",
+        "Total"
+      ],
+      "indices_visuels": [
+        "Ancre « Tableau 52 » détectée dans le cache OCR positionnel.",
+        "Structure conforme au modèle récurrent du bloc IV."
+      ]
+    },
+    "structure_html": {
+      "titre_html": null,
+      "paragraphe_html_descriptif": "Sections couvertes : IV.1 Médecine (Tableaux 39–42), IV.2 Gynécologie-Obstétrique (Tableaux 43–46), IV.3 Pédiatrie (Tableaux 47–50), IV.4 Chirurgie (Tableaux 51–54), IV.5 ORL (Tableaux 55–58), IV.6 Dermatologie (Tableaux 59–62), IV.7 Ophtalmologie (Tableaux 63–66). Chaque service comprend : activité (lits ouverts, admissions, anciennes admissions, journées d'hospitalisation, DMS, TO), mode d'admission, mode de sortie (vers domicile, décès, mutations, contre avis médical) et transfusion sanguine (sang total adulte/pédiatrique, concentré érythrocytaire, plasma, plaquettes, cryoprécipité).",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée pour T39-T66 dans le HTML ; le paragraphe sous « Tableau 38 » décrit le modèle commun des 7 services (activité, admission, sortie, transfusion)."
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Valeurs / Nombre / Unités"
+    ],
+    "lignes_sig": [
+      "Consultation",
+      "Urgences",
+      "Mutation d’un autre service",
+      "Mutation / Transféré d’un autre établissement",
+      "Autre mode d’admission",
+      "Total"
+    ],
+    "lignes_html": [
+      "Modèle décrit en prose (pas de lignes tabulaires HTML dédiées pour ce code)."
+    ],
+    "ecarts": [
+      "HTML ne contient pas de table dédiée par code : comparaison effectuée contre le modèle commun décrit dans le paragraphe HTML de la section III/IV.",
+      "Variantes mineures de libellés entre services (« Mutation » vs « Transféré » vers un autre établissement ; « note décès » formulée différemment)."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "Comparaison HTML fondée sur le modèle commun en prose, non sur une table HTML par code.",
+      "Valeurs numériques non relevées (préparation structure uniquement)."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le titre complet et les libellés exacts du tableau 52 (Chirurgie, IV.4).",
+      "Confirmer la variante locale de libellé pour la mutation/transfersion vers un autre établissement et la note décès."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "53",
+    "pages_pdf": [
+      37
+    ],
+    "zones_pdf": [
+      {
+        "page": 37,
+        "y_min": 1106,
+        "y_max": 2079,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T53 y=1106 ; Mode de sortie (7 lignes) + Nombre + note décès."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 53 — Mode de sortie (domicile, décès, mutations, contre avis médical) (Chirurgie, IV.4)",
+      "service_pdf": "Chirurgie",
+      "sous_section_pdf": "IV.4",
+      "modele": "sortie",
+      "colonnes_detectees": [
+        "Mode de sortie",
+        "Nombre"
+      ],
+      "lignes_detectees": [
+        "Vers le domicile",
+        "Décès",
+        "Mutation vers un autre service",
+        "Mutation / Transféré vers un autre établissement",
+        "Contre avis médical",
+        "Autre mode de sortie",
+        "Total",
+        "Note : ne pas oublier de notifier les décès dans la section V. Mortalité / tableau des maladies"
+      ],
+      "indices_visuels": [
+        "Ancre « Tableau 53 » détectée dans le cache OCR positionnel.",
+        "Structure conforme au modèle récurrent du bloc IV."
+      ]
+    },
+    "structure_html": {
+      "titre_html": null,
+      "paragraphe_html_descriptif": "Sections couvertes : IV.1 Médecine (Tableaux 39–42), IV.2 Gynécologie-Obstétrique (Tableaux 43–46), IV.3 Pédiatrie (Tableaux 47–50), IV.4 Chirurgie (Tableaux 51–54), IV.5 ORL (Tableaux 55–58), IV.6 Dermatologie (Tableaux 59–62), IV.7 Ophtalmologie (Tableaux 63–66). Chaque service comprend : activité (lits ouverts, admissions, anciennes admissions, journées d'hospitalisation, DMS, TO), mode d'admission, mode de sortie (vers domicile, décès, mutations, contre avis médical) et transfusion sanguine (sang total adulte/pédiatrique, concentré érythrocytaire, plasma, plaquettes, cryoprécipité).",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée pour T39-T66 dans le HTML ; le paragraphe sous « Tableau 38 » décrit le modèle commun des 7 services (activité, admission, sortie, transfusion)."
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Valeurs / Nombre / Unités"
+    ],
+    "lignes_sig": [
+      "Vers le domicile",
+      "Décès",
+      "Mutation vers un autre service",
+      "Mutation / Transféré vers un autre établissement",
+      "Contre avis médical",
+      "Autre mode de sortie",
+      "Total",
+      "Note : ne pas oublier de notifier les décès dans la section V. Mortalité / tableau des maladies"
+    ],
+    "lignes_html": [
+      "Modèle décrit en prose (pas de lignes tabulaires HTML dédiées pour ce code)."
+    ],
+    "ecarts": [
+      "HTML ne contient pas de table dédiée par code : comparaison effectuée contre le modèle commun décrit dans le paragraphe HTML de la section III/IV.",
+      "Variantes mineures de libellés entre services (« Mutation » vs « Transféré » vers un autre établissement ; « note décès » formulée différemment)."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "Comparaison HTML fondée sur le modèle commun en prose, non sur une table HTML par code.",
+      "Valeurs numériques non relevées (préparation structure uniquement)."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le titre complet et les libellés exacts du tableau 53 (Chirurgie, IV.4).",
+      "Confirmer la variante locale de libellé pour la mutation/transfersion vers un autre établissement et la note décès."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "54",
+    "pages_pdf": [
+      37
+    ],
+    "zones_pdf": [
+      {
+        "page": 37,
+        "y_min": 2079,
+        "y_max": 3375,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T54 y=2079 ; transfusion 8 produits + Total."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 54 — Transfusion sanguine (Chirurgie, IV.4)",
+      "service_pdf": "Chirurgie",
+      "sous_section_pdf": "IV.4",
+      "modele": "transfusion",
+      "colonnes_detectees": [
+        "Nature",
+        "Nombre d’unités reçues",
+        "Nombre d’unités transfusées"
+      ],
+      "lignes_detectees": [
+        "Sang total Unité Adulte",
+        "Sang total Unité Pédiatrique",
+        "Concentré Érythrocytaire Adulte",
+        "Concentré Érythrocytaire Pédiatrique",
+        "Concentré Érythrocytaire Déleucocyté Adulte",
+        "Plasma à usage thérapeutique",
+        "Concentré Plaquettaire Standard",
+        "Cryoprécipité",
+        "Total"
+      ],
+      "indices_visuels": [
+        "Ancre « Tableau 54 » détectée dans le cache OCR positionnel.",
+        "Structure conforme au modèle récurrent du bloc IV."
+      ]
+    },
+    "structure_html": {
+      "titre_html": null,
+      "paragraphe_html_descriptif": "Sections couvertes : IV.1 Médecine (Tableaux 39–42), IV.2 Gynécologie-Obstétrique (Tableaux 43–46), IV.3 Pédiatrie (Tableaux 47–50), IV.4 Chirurgie (Tableaux 51–54), IV.5 ORL (Tableaux 55–58), IV.6 Dermatologie (Tableaux 59–62), IV.7 Ophtalmologie (Tableaux 63–66). Chaque service comprend : activité (lits ouverts, admissions, anciennes admissions, journées d'hospitalisation, DMS, TO), mode d'admission, mode de sortie (vers domicile, décès, mutations, contre avis médical) et transfusion sanguine (sang total adulte/pédiatrique, concentré érythrocytaire, plasma, plaquettes, cryoprécipité).",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée pour T39-T66 dans le HTML ; le paragraphe sous « Tableau 38 » décrit le modèle commun des 7 services (activité, admission, sortie, transfusion)."
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Valeurs / Nombre / Unités"
+    ],
+    "lignes_sig": [
+      "Sang total Unité Adulte",
+      "Sang total Unité Pédiatrique",
+      "Concentré Érythrocytaire Adulte",
+      "Concentré Érythrocytaire Pédiatrique",
+      "Concentré Érythrocytaire Déleucocyté Adulte",
+      "Plasma à usage thérapeutique",
+      "Concentré Plaquettaire Standard",
+      "Cryoprécipité",
+      "Total"
+    ],
+    "lignes_html": [
+      "Modèle décrit en prose (pas de lignes tabulaires HTML dédiées pour ce code)."
+    ],
+    "ecarts": [
+      "HTML ne contient pas de table dédiée par code : comparaison effectuée contre le modèle commun décrit dans le paragraphe HTML de la section III/IV.",
+      "Variantes mineures de libellés entre services (« Mutation » vs « Transféré » vers un autre établissement ; « note décès » formulée différemment)."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "Comparaison HTML fondée sur le modèle commun en prose, non sur une table HTML par code.",
+      "Valeurs numériques non relevées (préparation structure uniquement)."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le titre complet et les libellés exacts du tableau 54 (Chirurgie, IV.4).",
+      "Confirmer la variante locale de libellé pour la mutation/transfersion vers un autre établissement et la note décès."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "55",
+    "pages_pdf": [
+      38
+    ],
+    "zones_pdf": [
+      {
+        "page": 38,
+        "y_min": 797,
+        "y_max": 1627,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T55 y=797 ; activité + DMS/TO + formule 31 jours."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 55 — Activité d'hospitalisation (lits ouverts, admissions, journées, DMS, TO) (ORL, IV.5)",
+      "service_pdf": "ORL",
+      "sous_section_pdf": "IV.5",
+      "modele": "activite",
+      "colonnes_detectees": [
+        "Indicateurs",
+        "Valeurs",
+        "DMS : ... Jours",
+        "TO : ... %"
+      ],
+      "lignes_detectees": [
+        "Nombre de lits ouverts",
+        "Nombre d’admissions au cours du mois",
+        "Nombre d’anciennes admissions encore hospitalisées au début du mois",
+        "Nombre total de journées d’hospitalisations du mois",
+        "DMS = nombre de journées d’hospitalisations / nombre d’admissions",
+        "TO = nombre de journées d’hospitalisations / nombre potentiel de journées (lits ouverts x 30 ou 31 jours)"
+      ],
+      "indices_visuels": [
+        "Ancre « Tableau 55 » détectée dans le cache OCR positionnel.",
+        "Structure conforme au modèle récurrent du bloc IV."
+      ]
+    },
+    "structure_html": {
+      "titre_html": null,
+      "paragraphe_html_descriptif": "Sections couvertes : IV.1 Médecine (Tableaux 39–42), IV.2 Gynécologie-Obstétrique (Tableaux 43–46), IV.3 Pédiatrie (Tableaux 47–50), IV.4 Chirurgie (Tableaux 51–54), IV.5 ORL (Tableaux 55–58), IV.6 Dermatologie (Tableaux 59–62), IV.7 Ophtalmologie (Tableaux 63–66). Chaque service comprend : activité (lits ouverts, admissions, anciennes admissions, journées d'hospitalisation, DMS, TO), mode d'admission, mode de sortie (vers domicile, décès, mutations, contre avis médical) et transfusion sanguine (sang total adulte/pédiatrique, concentré érythrocytaire, plasma, plaquettes, cryoprécipité).",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée pour T39-T66 dans le HTML ; le paragraphe sous « Tableau 38 » décrit le modèle commun des 7 services (activité, admission, sortie, transfusion)."
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Valeurs / Nombre / Unités",
+      "DMS",
+      "TO"
+    ],
+    "lignes_sig": [
+      "Nombre de lits ouverts",
+      "Nombre d’admissions au cours du mois",
+      "Nombre d’anciennes admissions encore hospitalisées au début du mois",
+      "Nombre total de journées d’hospitalisations du mois",
+      "DMS = nombre de journées d’hospitalisations / nombre d’admissions",
+      "TO = nombre de journées d’hospitalisations / nombre potentiel de journées (lits ouverts x 30 ou 31 jours)"
+    ],
+    "lignes_html": [
+      "Modèle décrit en prose (pas de lignes tabulaires HTML dédiées pour ce code)."
+    ],
+    "ecarts": [
+      "HTML ne contient pas de table dédiée par code : comparaison effectuée contre le modèle commun décrit dans le paragraphe HTML de la section III/IV.",
+      "Variantes mineures de libellés entre services (« Mutation » vs « Transféré » vers un autre établissement ; « note décès » formulée différemment)."
+    ],
+    "statut": "a_confirmer_visuellement",
+    "limites": [
+      "Mise en page composite (indicateurs à gauche + DMS/TO à droite) partiellement captée en OCR texte ; formules lues mais champs numériques absents."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le titre complet et les libellés exacts du tableau 55 (ORL, IV.5).",
+      "Confirmer la variante locale de libellé pour la mutation/transfersion vers un autre établissement et la note décès."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "56",
+    "pages_pdf": [
+      38
+    ],
+    "zones_pdf": [
+      {
+        "page": 38,
+        "y_min": 1627,
+        "y_max": 2350,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T56 y=1627 ; Mode admission (6 lignes) + Nombre."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 56 — Mode d'admission (ORL, IV.5)",
+      "service_pdf": "ORL",
+      "sous_section_pdf": "IV.5",
+      "modele": "admission",
+      "colonnes_detectees": [
+        "Mode admission",
+        "Nombre"
+      ],
+      "lignes_detectees": [
+        "Consultation",
+        "Urgences",
+        "Mutation d’un autre service",
+        "Mutation / Transféré d’un autre établissement",
+        "Autre mode d’admission",
+        "Total"
+      ],
+      "indices_visuels": [
+        "Ancre « Tableau 56 » détectée dans le cache OCR positionnel.",
+        "Structure conforme au modèle récurrent du bloc IV."
+      ]
+    },
+    "structure_html": {
+      "titre_html": null,
+      "paragraphe_html_descriptif": "Sections couvertes : IV.1 Médecine (Tableaux 39–42), IV.2 Gynécologie-Obstétrique (Tableaux 43–46), IV.3 Pédiatrie (Tableaux 47–50), IV.4 Chirurgie (Tableaux 51–54), IV.5 ORL (Tableaux 55–58), IV.6 Dermatologie (Tableaux 59–62), IV.7 Ophtalmologie (Tableaux 63–66). Chaque service comprend : activité (lits ouverts, admissions, anciennes admissions, journées d'hospitalisation, DMS, TO), mode d'admission, mode de sortie (vers domicile, décès, mutations, contre avis médical) et transfusion sanguine (sang total adulte/pédiatrique, concentré érythrocytaire, plasma, plaquettes, cryoprécipité).",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée pour T39-T66 dans le HTML ; le paragraphe sous « Tableau 38 » décrit le modèle commun des 7 services (activité, admission, sortie, transfusion)."
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Valeurs / Nombre / Unités"
+    ],
+    "lignes_sig": [
+      "Consultation",
+      "Urgences",
+      "Mutation d’un autre service",
+      "Mutation / Transféré d’un autre établissement",
+      "Autre mode d’admission",
+      "Total"
+    ],
+    "lignes_html": [
+      "Modèle décrit en prose (pas de lignes tabulaires HTML dédiées pour ce code)."
+    ],
+    "ecarts": [
+      "HTML ne contient pas de table dédiée par code : comparaison effectuée contre le modèle commun décrit dans le paragraphe HTML de la section III/IV.",
+      "Variantes mineures de libellés entre services (« Mutation » vs « Transféré » vers un autre établissement ; « note décès » formulée différemment)."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "Comparaison HTML fondée sur le modèle commun en prose, non sur une table HTML par code.",
+      "Valeurs numériques non relevées (préparation structure uniquement)."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le titre complet et les libellés exacts du tableau 56 (ORL, IV.5).",
+      "Confirmer la variante locale de libellé pour la mutation/transfersion vers un autre établissement et la note décès."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "57",
+    "pages_pdf": [
+      38
+    ],
+    "zones_pdf": [
+      {
+        "page": 38,
+        "y_min": 2350,
+        "y_max": 3400,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T57 y=2350 ; Mode de sortie (7 lignes) + Nombre + note."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 57 — Mode de sortie (domicile, décès, mutations, contre avis médical) (ORL, IV.5)",
+      "service_pdf": "ORL",
+      "sous_section_pdf": "IV.5",
+      "modele": "sortie",
+      "colonnes_detectees": [
+        "Mode de sortie",
+        "Nombre"
+      ],
+      "lignes_detectees": [
+        "Vers le domicile",
+        "Décès",
+        "Mutation vers un autre service",
+        "Mutation / Transféré vers un autre établissement",
+        "Contre avis médical",
+        "Autre mode de sortie",
+        "Total",
+        "Note : ne pas oublier de notifier les décès dans la section V. Mortalité / tableau des maladies"
+      ],
+      "indices_visuels": [
+        "Ancre « Tableau 57 » détectée dans le cache OCR positionnel.",
+        "Structure conforme au modèle récurrent du bloc IV."
+      ]
+    },
+    "structure_html": {
+      "titre_html": null,
+      "paragraphe_html_descriptif": "Sections couvertes : IV.1 Médecine (Tableaux 39–42), IV.2 Gynécologie-Obstétrique (Tableaux 43–46), IV.3 Pédiatrie (Tableaux 47–50), IV.4 Chirurgie (Tableaux 51–54), IV.5 ORL (Tableaux 55–58), IV.6 Dermatologie (Tableaux 59–62), IV.7 Ophtalmologie (Tableaux 63–66). Chaque service comprend : activité (lits ouverts, admissions, anciennes admissions, journées d'hospitalisation, DMS, TO), mode d'admission, mode de sortie (vers domicile, décès, mutations, contre avis médical) et transfusion sanguine (sang total adulte/pédiatrique, concentré érythrocytaire, plasma, plaquettes, cryoprécipité).",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée pour T39-T66 dans le HTML ; le paragraphe sous « Tableau 38 » décrit le modèle commun des 7 services (activité, admission, sortie, transfusion)."
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Valeurs / Nombre / Unités"
+    ],
+    "lignes_sig": [
+      "Vers le domicile",
+      "Décès",
+      "Mutation vers un autre service",
+      "Mutation / Transféré vers un autre établissement",
+      "Contre avis médical",
+      "Autre mode de sortie",
+      "Total",
+      "Note : ne pas oublier de notifier les décès dans la section V. Mortalité / tableau des maladies"
+    ],
+    "lignes_html": [
+      "Modèle décrit en prose (pas de lignes tabulaires HTML dédiées pour ce code)."
+    ],
+    "ecarts": [
+      "HTML ne contient pas de table dédiée par code : comparaison effectuée contre le modèle commun décrit dans le paragraphe HTML de la section III/IV.",
+      "Variantes mineures de libellés entre services (« Mutation » vs « Transféré » vers un autre établissement ; « note décès » formulée différemment)."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "Comparaison HTML fondée sur le modèle commun en prose, non sur une table HTML par code.",
+      "Valeurs numériques non relevées (préparation structure uniquement)."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le titre complet et les libellés exacts du tableau 57 (ORL, IV.5).",
+      "Confirmer la variante locale de libellé pour la mutation/transfersion vers un autre établissement et la note décès."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "58",
+    "pages_pdf": [
+      39
+    ],
+    "zones_pdf": [
+      {
+        "page": 39,
+        "y_min": 282,
+        "y_max": 1700,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T58 y=282 ; transfusion produits sanguins ; fin avant IV.6 y=2035."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 58 — Transfusion sanguine (ORL, IV.5)",
+      "service_pdf": "ORL",
+      "sous_section_pdf": "IV.5",
+      "modele": "transfusion",
+      "colonnes_detectees": [
+        "Nature",
+        "Nombre d’unités reçues",
+        "Nombre d’unités transfusées"
+      ],
+      "lignes_detectees": [
+        "Sang total Unité Adulte",
+        "Sang total Unité Pédiatrique",
+        "Concentré Érythrocytaire Adulte",
+        "Concentré Érythrocytaire Pédiatrique",
+        "Concentré Érythrocytaire Déleucocyté Adulte",
+        "Plasma à usage thérapeutique",
+        "Concentré Plaquettaire Standard",
+        "Cryoprécipité",
+        "Total"
+      ],
+      "indices_visuels": [
+        "Ancre « Tableau 58 » détectée dans le cache OCR positionnel.",
+        "Structure conforme au modèle récurrent du bloc IV."
+      ]
+    },
+    "structure_html": {
+      "titre_html": null,
+      "paragraphe_html_descriptif": "Sections couvertes : IV.1 Médecine (Tableaux 39–42), IV.2 Gynécologie-Obstétrique (Tableaux 43–46), IV.3 Pédiatrie (Tableaux 47–50), IV.4 Chirurgie (Tableaux 51–54), IV.5 ORL (Tableaux 55–58), IV.6 Dermatologie (Tableaux 59–62), IV.7 Ophtalmologie (Tableaux 63–66). Chaque service comprend : activité (lits ouverts, admissions, anciennes admissions, journées d'hospitalisation, DMS, TO), mode d'admission, mode de sortie (vers domicile, décès, mutations, contre avis médical) et transfusion sanguine (sang total adulte/pédiatrique, concentré érythrocytaire, plasma, plaquettes, cryoprécipité).",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée pour T39-T66 dans le HTML ; le paragraphe sous « Tableau 38 » décrit le modèle commun des 7 services (activité, admission, sortie, transfusion)."
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Valeurs / Nombre / Unités"
+    ],
+    "lignes_sig": [
+      "Sang total Unité Adulte",
+      "Sang total Unité Pédiatrique",
+      "Concentré Érythrocytaire Adulte",
+      "Concentré Érythrocytaire Pédiatrique",
+      "Concentré Érythrocytaire Déleucocyté Adulte",
+      "Plasma à usage thérapeutique",
+      "Concentré Plaquettaire Standard",
+      "Cryoprécipité",
+      "Total"
+    ],
+    "lignes_html": [
+      "Modèle décrit en prose (pas de lignes tabulaires HTML dédiées pour ce code)."
+    ],
+    "ecarts": [
+      "HTML ne contient pas de table dédiée par code : comparaison effectuée contre le modèle commun décrit dans le paragraphe HTML de la section III/IV.",
+      "Variantes mineures de libellés entre services (« Mutation » vs « Transféré » vers un autre établissement ; « note décès » formulée différemment)."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "Comparaison HTML fondée sur le modèle commun en prose, non sur une table HTML par code.",
+      "Valeurs numériques non relevées (préparation structure uniquement)."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le titre complet et les libellés exacts du tableau 58 (ORL, IV.5).",
+      "Confirmer la variante locale de libellé pour la mutation/transfersion vers un autre établissement et la note décès."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "59",
+    "pages_pdf": [
+      39,
+      40
+    ],
+    "zones_pdf": [
+      {
+        "page": 39,
+        "y_min": 2431,
+        "y_max": 3222,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T59 y=2431 ; activité + DMS/TO + formules."
+      },
+      {
+        "page": 40,
+        "y_min": 0,
+        "y_max": 325,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Borne basse estimée avant ancre T60 y=325."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 59 — Activité d'hospitalisation (lits ouverts, admissions, journées, DMS, TO) (Dermatologie, IV.6)",
+      "service_pdf": "Dermatologie",
+      "sous_section_pdf": "IV.6",
+      "modele": "activite",
+      "colonnes_detectees": [
+        "Indicateurs",
+        "Valeurs",
+        "DMS : ... Jours",
+        "TO : ... %"
+      ],
+      "lignes_detectees": [
+        "Nombre de lits ouverts",
+        "Nombre d’admissions au cours du mois",
+        "Nombre d’anciennes admissions encore hospitalisées au début du mois",
+        "Nombre total de journées d’hospitalisations du mois",
+        "DMS = nombre de journées d’hospitalisations / nombre d’admissions",
+        "TO = nombre de journées d’hospitalisations / nombre potentiel de journées (lits ouverts x 30 ou 31 jours)"
+      ],
+      "indices_visuels": [
+        "Ancre « Tableau 59 » détectée dans le cache OCR positionnel.",
+        "Structure conforme au modèle récurrent du bloc IV."
+      ]
+    },
+    "structure_html": {
+      "titre_html": null,
+      "paragraphe_html_descriptif": "Sections couvertes : IV.1 Médecine (Tableaux 39–42), IV.2 Gynécologie-Obstétrique (Tableaux 43–46), IV.3 Pédiatrie (Tableaux 47–50), IV.4 Chirurgie (Tableaux 51–54), IV.5 ORL (Tableaux 55–58), IV.6 Dermatologie (Tableaux 59–62), IV.7 Ophtalmologie (Tableaux 63–66). Chaque service comprend : activité (lits ouverts, admissions, anciennes admissions, journées d'hospitalisation, DMS, TO), mode d'admission, mode de sortie (vers domicile, décès, mutations, contre avis médical) et transfusion sanguine (sang total adulte/pédiatrique, concentré érythrocytaire, plasma, plaquettes, cryoprécipité).",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée pour T39-T66 dans le HTML ; le paragraphe sous « Tableau 38 » décrit le modèle commun des 7 services (activité, admission, sortie, transfusion)."
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Valeurs / Nombre / Unités",
+      "DMS",
+      "TO"
+    ],
+    "lignes_sig": [
+      "Nombre de lits ouverts",
+      "Nombre d’admissions au cours du mois",
+      "Nombre d’anciennes admissions encore hospitalisées au début du mois",
+      "Nombre total de journées d’hospitalisations du mois",
+      "DMS = nombre de journées d’hospitalisations / nombre d’admissions",
+      "TO = nombre de journées d’hospitalisations / nombre potentiel de journées (lits ouverts x 30 ou 31 jours)"
+    ],
+    "lignes_html": [
+      "Modèle décrit en prose (pas de lignes tabulaires HTML dédiées pour ce code)."
+    ],
+    "ecarts": [
+      "HTML ne contient pas de table dédiée par code : comparaison effectuée contre le modèle commun décrit dans le paragraphe HTML de la section III/IV.",
+      "Variantes mineures de libellés entre services (« Mutation » vs « Transféré » vers un autre établissement ; « note décès » formulée différemment)."
+    ],
+    "statut": "a_confirmer_visuellement",
+    "limites": [
+      "Mise en page composite (indicateurs à gauche + DMS/TO à droite) partiellement captée en OCR texte ; formules lues mais champs numériques absents."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le titre complet et les libellés exacts du tableau 59 (Dermatologie, IV.6).",
+      "Confirmer la variante locale de libellé pour la mutation/transfersion vers un autre établissement et la note décès."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "60",
+    "pages_pdf": [
+      40
+    ],
+    "zones_pdf": [
+      {
+        "page": 40,
+        "y_min": 325,
+        "y_max": 1074,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T60 y=325 ; Mode admission (6 lignes) + Nombre."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 60 — Mode d'admission (Dermatologie, IV.6)",
+      "service_pdf": "Dermatologie",
+      "sous_section_pdf": "IV.6",
+      "modele": "admission",
+      "colonnes_detectees": [
+        "Mode admission",
+        "Nombre"
+      ],
+      "lignes_detectees": [
+        "Consultation",
+        "Urgences",
+        "Mutation d’un autre service",
+        "Mutation / Transféré d’un autre établissement",
+        "Autre mode d’admission",
+        "Total"
+      ],
+      "indices_visuels": [
+        "Ancre « Tableau 60 » détectée dans le cache OCR positionnel.",
+        "Structure conforme au modèle récurrent du bloc IV."
+      ]
+    },
+    "structure_html": {
+      "titre_html": null,
+      "paragraphe_html_descriptif": "Sections couvertes : IV.1 Médecine (Tableaux 39–42), IV.2 Gynécologie-Obstétrique (Tableaux 43–46), IV.3 Pédiatrie (Tableaux 47–50), IV.4 Chirurgie (Tableaux 51–54), IV.5 ORL (Tableaux 55–58), IV.6 Dermatologie (Tableaux 59–62), IV.7 Ophtalmologie (Tableaux 63–66). Chaque service comprend : activité (lits ouverts, admissions, anciennes admissions, journées d'hospitalisation, DMS, TO), mode d'admission, mode de sortie (vers domicile, décès, mutations, contre avis médical) et transfusion sanguine (sang total adulte/pédiatrique, concentré érythrocytaire, plasma, plaquettes, cryoprécipité).",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée pour T39-T66 dans le HTML ; le paragraphe sous « Tableau 38 » décrit le modèle commun des 7 services (activité, admission, sortie, transfusion)."
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Valeurs / Nombre / Unités"
+    ],
+    "lignes_sig": [
+      "Consultation",
+      "Urgences",
+      "Mutation d’un autre service",
+      "Mutation / Transféré d’un autre établissement",
+      "Autre mode d’admission",
+      "Total"
+    ],
+    "lignes_html": [
+      "Modèle décrit en prose (pas de lignes tabulaires HTML dédiées pour ce code)."
+    ],
+    "ecarts": [
+      "HTML ne contient pas de table dédiée par code : comparaison effectuée contre le modèle commun décrit dans le paragraphe HTML de la section III/IV.",
+      "Variantes mineures de libellés entre services (« Mutation » vs « Transféré » vers un autre établissement ; « note décès » formulée différemment)."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "Comparaison HTML fondée sur le modèle commun en prose, non sur une table HTML par code.",
+      "Valeurs numériques non relevées (préparation structure uniquement)."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le titre complet et les libellés exacts du tableau 60 (Dermatologie, IV.6).",
+      "Confirmer la variante locale de libellé pour la mutation/transfersion vers un autre établissement et la note décès."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "61",
+    "pages_pdf": [
+      40
+    ],
+    "zones_pdf": [
+      {
+        "page": 40,
+        "y_min": 1074,
+        "y_max": 2063,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T61 y=1074 ; Mode de sortie (7 lignes) + Nombre + note."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 61 — Mode de sortie (domicile, décès, mutations, contre avis médical) (Dermatologie, IV.6)",
+      "service_pdf": "Dermatologie",
+      "sous_section_pdf": "IV.6",
+      "modele": "sortie",
+      "colonnes_detectees": [
+        "Mode de sortie",
+        "Nombre"
+      ],
+      "lignes_detectees": [
+        "Vers le domicile",
+        "Décès",
+        "Mutation vers un autre service",
+        "Mutation / Transféré vers un autre établissement",
+        "Contre avis médical",
+        "Autre mode de sortie",
+        "Total",
+        "Note : ne pas oublier de notifier les décès dans la section V. Mortalité / tableau des maladies"
+      ],
+      "indices_visuels": [
+        "Ancre « Tableau 61 » détectée dans le cache OCR positionnel.",
+        "Structure conforme au modèle récurrent du bloc IV."
+      ]
+    },
+    "structure_html": {
+      "titre_html": null,
+      "paragraphe_html_descriptif": "Sections couvertes : IV.1 Médecine (Tableaux 39–42), IV.2 Gynécologie-Obstétrique (Tableaux 43–46), IV.3 Pédiatrie (Tableaux 47–50), IV.4 Chirurgie (Tableaux 51–54), IV.5 ORL (Tableaux 55–58), IV.6 Dermatologie (Tableaux 59–62), IV.7 Ophtalmologie (Tableaux 63–66). Chaque service comprend : activité (lits ouverts, admissions, anciennes admissions, journées d'hospitalisation, DMS, TO), mode d'admission, mode de sortie (vers domicile, décès, mutations, contre avis médical) et transfusion sanguine (sang total adulte/pédiatrique, concentré érythrocytaire, plasma, plaquettes, cryoprécipité).",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée pour T39-T66 dans le HTML ; le paragraphe sous « Tableau 38 » décrit le modèle commun des 7 services (activité, admission, sortie, transfusion)."
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Valeurs / Nombre / Unités"
+    ],
+    "lignes_sig": [
+      "Vers le domicile",
+      "Décès",
+      "Mutation vers un autre service",
+      "Mutation / Transféré vers un autre établissement",
+      "Contre avis médical",
+      "Autre mode de sortie",
+      "Total",
+      "Note : ne pas oublier de notifier les décès dans la section V. Mortalité / tableau des maladies"
+    ],
+    "lignes_html": [
+      "Modèle décrit en prose (pas de lignes tabulaires HTML dédiées pour ce code)."
+    ],
+    "ecarts": [
+      "HTML ne contient pas de table dédiée par code : comparaison effectuée contre le modèle commun décrit dans le paragraphe HTML de la section III/IV.",
+      "Variantes mineures de libellés entre services (« Mutation » vs « Transféré » vers un autre établissement ; « note décès » formulée différemment)."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "Comparaison HTML fondée sur le modèle commun en prose, non sur une table HTML par code.",
+      "Valeurs numériques non relevées (préparation structure uniquement)."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le titre complet et les libellés exacts du tableau 61 (Dermatologie, IV.6).",
+      "Confirmer la variante locale de libellé pour la mutation/transfersion vers un autre établissement et la note décès."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "62",
+    "pages_pdf": [
+      40
+    ],
+    "zones_pdf": [
+      {
+        "page": 40,
+        "y_min": 2063,
+        "y_max": 3246,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T62 y=2063 ; transfusion produits sanguins."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 62 — Transfusion sanguine (Dermatologie, IV.6)",
+      "service_pdf": "Dermatologie",
+      "sous_section_pdf": "IV.6",
+      "modele": "transfusion",
+      "colonnes_detectees": [
+        "Nature",
+        "Nombre d’unités reçues",
+        "Nombre d’unités transfusées"
+      ],
+      "lignes_detectees": [
+        "Sang total Unité Adulte",
+        "Sang total Unité Pédiatrique",
+        "Concentré Érythrocytaire Adulte",
+        "Concentré Érythrocytaire Pédiatrique",
+        "Concentré Érythrocytaire Déleucocyté Adulte",
+        "Plasma à usage thérapeutique",
+        "Concentré Plaquettaire Standard",
+        "Cryoprécipité",
+        "Total"
+      ],
+      "indices_visuels": [
+        "Ancre « Tableau 62 » détectée dans le cache OCR positionnel.",
+        "Structure conforme au modèle récurrent du bloc IV."
+      ]
+    },
+    "structure_html": {
+      "titre_html": null,
+      "paragraphe_html_descriptif": "Sections couvertes : IV.1 Médecine (Tableaux 39–42), IV.2 Gynécologie-Obstétrique (Tableaux 43–46), IV.3 Pédiatrie (Tableaux 47–50), IV.4 Chirurgie (Tableaux 51–54), IV.5 ORL (Tableaux 55–58), IV.6 Dermatologie (Tableaux 59–62), IV.7 Ophtalmologie (Tableaux 63–66). Chaque service comprend : activité (lits ouverts, admissions, anciennes admissions, journées d'hospitalisation, DMS, TO), mode d'admission, mode de sortie (vers domicile, décès, mutations, contre avis médical) et transfusion sanguine (sang total adulte/pédiatrique, concentré érythrocytaire, plasma, plaquettes, cryoprécipité).",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée pour T39-T66 dans le HTML ; le paragraphe sous « Tableau 38 » décrit le modèle commun des 7 services (activité, admission, sortie, transfusion)."
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Valeurs / Nombre / Unités"
+    ],
+    "lignes_sig": [
+      "Sang total Unité Adulte",
+      "Sang total Unité Pédiatrique",
+      "Concentré Érythrocytaire Adulte",
+      "Concentré Érythrocytaire Pédiatrique",
+      "Concentré Érythrocytaire Déleucocyté Adulte",
+      "Plasma à usage thérapeutique",
+      "Concentré Plaquettaire Standard",
+      "Cryoprécipité",
+      "Total"
+    ],
+    "lignes_html": [
+      "Modèle décrit en prose (pas de lignes tabulaires HTML dédiées pour ce code)."
+    ],
+    "ecarts": [
+      "HTML ne contient pas de table dédiée par code : comparaison effectuée contre le modèle commun décrit dans le paragraphe HTML de la section III/IV.",
+      "Variantes mineures de libellés entre services (« Mutation » vs « Transféré » vers un autre établissement ; « note décès » formulée différemment)."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "Comparaison HTML fondée sur le modèle commun en prose, non sur une table HTML par code.",
+      "Valeurs numériques non relevées (préparation structure uniquement)."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le titre complet et les libellés exacts du tableau 62 (Dermatologie, IV.6).",
+      "Confirmer la variante locale de libellé pour la mutation/transfersion vers un autre établissement et la note décès."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "63",
+    "pages_pdf": [
+      41
+    ],
+    "zones_pdf": [
+      {
+        "page": 41,
+        "y_min": 736,
+        "y_max": 1506,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T63 y=736 ; activité + DMS/TO + formule « 30 ou 31 jours »."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 63 — Activité d'hospitalisation (lits ouverts, admissions, journées, DMS, TO) (Ophtalmologie, IV.7)",
+      "service_pdf": "Ophtalmologie",
+      "sous_section_pdf": "IV.7",
+      "modele": "activite",
+      "colonnes_detectees": [
+        "Indicateurs",
+        "Valeurs",
+        "DMS : ... Jours",
+        "TO : ... %"
+      ],
+      "lignes_detectees": [
+        "Nombre de lits ouverts",
+        "Nombre d’admissions au cours du mois",
+        "Nombre d’anciennes admissions encore hospitalisées au début du mois",
+        "Nombre total de journées d’hospitalisations du mois",
+        "DMS = nombre de journées d’hospitalisations / nombre d’admissions",
+        "TO = nombre de journées d’hospitalisations / nombre potentiel de journées (lits ouverts x 30 ou 31 jours)"
+      ],
+      "indices_visuels": [
+        "Ancre « Tableau 63 » détectée dans le cache OCR positionnel.",
+        "Structure conforme au modèle récurrent du bloc IV."
+      ]
+    },
+    "structure_html": {
+      "titre_html": null,
+      "paragraphe_html_descriptif": "Sections couvertes : IV.1 Médecine (Tableaux 39–42), IV.2 Gynécologie-Obstétrique (Tableaux 43–46), IV.3 Pédiatrie (Tableaux 47–50), IV.4 Chirurgie (Tableaux 51–54), IV.5 ORL (Tableaux 55–58), IV.6 Dermatologie (Tableaux 59–62), IV.7 Ophtalmologie (Tableaux 63–66). Chaque service comprend : activité (lits ouverts, admissions, anciennes admissions, journées d'hospitalisation, DMS, TO), mode d'admission, mode de sortie (vers domicile, décès, mutations, contre avis médical) et transfusion sanguine (sang total adulte/pédiatrique, concentré érythrocytaire, plasma, plaquettes, cryoprécipité).",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée pour T39-T66 dans le HTML ; le paragraphe sous « Tableau 38 » décrit le modèle commun des 7 services (activité, admission, sortie, transfusion)."
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Valeurs / Nombre / Unités",
+      "DMS",
+      "TO"
+    ],
+    "lignes_sig": [
+      "Nombre de lits ouverts",
+      "Nombre d’admissions au cours du mois",
+      "Nombre d’anciennes admissions encore hospitalisées au début du mois",
+      "Nombre total de journées d’hospitalisations du mois",
+      "DMS = nombre de journées d’hospitalisations / nombre d’admissions",
+      "TO = nombre de journées d’hospitalisations / nombre potentiel de journées (lits ouverts x 30 ou 31 jours)"
+    ],
+    "lignes_html": [
+      "Modèle décrit en prose (pas de lignes tabulaires HTML dédiées pour ce code)."
+    ],
+    "ecarts": [
+      "HTML ne contient pas de table dédiée par code : comparaison effectuée contre le modèle commun décrit dans le paragraphe HTML de la section III/IV.",
+      "Variantes mineures de libellés entre services (« Mutation » vs « Transféré » vers un autre établissement ; « note décès » formulée différemment)."
+    ],
+    "statut": "a_confirmer_visuellement",
+    "limites": [
+      "Mise en page composite (indicateurs à gauche + DMS/TO à droite) partiellement captée en OCR texte ; formules lues mais champs numériques absents."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le titre complet et les libellés exacts du tableau 63 (Ophtalmologie, IV.7).",
+      "Confirmer la variante locale de libellé pour la mutation/transfersion vers un autre établissement et la note décès."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "64",
+    "pages_pdf": [
+      41
+    ],
+    "zones_pdf": [
+      {
+        "page": 41,
+        "y_min": 1506,
+        "y_max": 2198,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T64 y=1506 ; Mode admission (6 lignes) + Nombre."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 64 — Mode d'admission (Ophtalmologie, IV.7)",
+      "service_pdf": "Ophtalmologie",
+      "sous_section_pdf": "IV.7",
+      "modele": "admission",
+      "colonnes_detectees": [
+        "Mode admission",
+        "Nombre"
+      ],
+      "lignes_detectees": [
+        "Consultation",
+        "Urgences",
+        "Mutation d’un autre service",
+        "Mutation / Transféré d’un autre établissement",
+        "Autre mode d’admission",
+        "Total"
+      ],
+      "indices_visuels": [
+        "Ancre « Tableau 64 » détectée dans le cache OCR positionnel.",
+        "Structure conforme au modèle récurrent du bloc IV."
+      ]
+    },
+    "structure_html": {
+      "titre_html": null,
+      "paragraphe_html_descriptif": "Sections couvertes : IV.1 Médecine (Tableaux 39–42), IV.2 Gynécologie-Obstétrique (Tableaux 43–46), IV.3 Pédiatrie (Tableaux 47–50), IV.4 Chirurgie (Tableaux 51–54), IV.5 ORL (Tableaux 55–58), IV.6 Dermatologie (Tableaux 59–62), IV.7 Ophtalmologie (Tableaux 63–66). Chaque service comprend : activité (lits ouverts, admissions, anciennes admissions, journées d'hospitalisation, DMS, TO), mode d'admission, mode de sortie (vers domicile, décès, mutations, contre avis médical) et transfusion sanguine (sang total adulte/pédiatrique, concentré érythrocytaire, plasma, plaquettes, cryoprécipité).",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée pour T39-T66 dans le HTML ; le paragraphe sous « Tableau 38 » décrit le modèle commun des 7 services (activité, admission, sortie, transfusion)."
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Valeurs / Nombre / Unités"
+    ],
+    "lignes_sig": [
+      "Consultation",
+      "Urgences",
+      "Mutation d’un autre service",
+      "Mutation / Transféré d’un autre établissement",
+      "Autre mode d’admission",
+      "Total"
+    ],
+    "lignes_html": [
+      "Modèle décrit en prose (pas de lignes tabulaires HTML dédiées pour ce code)."
+    ],
+    "ecarts": [
+      "HTML ne contient pas de table dédiée par code : comparaison effectuée contre le modèle commun décrit dans le paragraphe HTML de la section III/IV.",
+      "Variantes mineures de libellés entre services (« Mutation » vs « Transféré » vers un autre établissement ; « note décès » formulée différemment)."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "Comparaison HTML fondée sur le modèle commun en prose, non sur une table HTML par code.",
+      "Valeurs numériques non relevées (préparation structure uniquement)."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le titre complet et les libellés exacts du tableau 64 (Ophtalmologie, IV.7).",
+      "Confirmer la variante locale de libellé pour la mutation/transfersion vers un autre établissement et la note décès."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "65",
+    "pages_pdf": [
+      41,
+      42
+    ],
+    "zones_pdf": [
+      {
+        "page": 41,
+        "y_min": 2198,
+        "y_max": 3400,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T65 y=2198 ; Mode de sortie (7 lignes) + Nombre + note."
+      },
+      {
+        "page": 42,
+        "y_min": 0,
+        "y_max": 324,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Borne basse estimée avant ancre T66 y=324."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 65 — Mode de sortie (domicile, décès, mutations, contre avis médical) (Ophtalmologie, IV.7)",
+      "service_pdf": "Ophtalmologie",
+      "sous_section_pdf": "IV.7",
+      "modele": "sortie",
+      "colonnes_detectees": [
+        "Mode de sortie",
+        "Nombre"
+      ],
+      "lignes_detectees": [
+        "Vers le domicile",
+        "Décès",
+        "Mutation vers un autre service",
+        "Mutation / Transféré vers un autre établissement",
+        "Contre avis médical",
+        "Autre mode de sortie",
+        "Total",
+        "Note : ne pas oublier de notifier les décès dans la section V. Mortalité / tableau des maladies"
+      ],
+      "indices_visuels": [
+        "Ancre « Tableau 65 » détectée dans le cache OCR positionnel.",
+        "Structure conforme au modèle récurrent du bloc IV."
+      ]
+    },
+    "structure_html": {
+      "titre_html": null,
+      "paragraphe_html_descriptif": "Sections couvertes : IV.1 Médecine (Tableaux 39–42), IV.2 Gynécologie-Obstétrique (Tableaux 43–46), IV.3 Pédiatrie (Tableaux 47–50), IV.4 Chirurgie (Tableaux 51–54), IV.5 ORL (Tableaux 55–58), IV.6 Dermatologie (Tableaux 59–62), IV.7 Ophtalmologie (Tableaux 63–66). Chaque service comprend : activité (lits ouverts, admissions, anciennes admissions, journées d'hospitalisation, DMS, TO), mode d'admission, mode de sortie (vers domicile, décès, mutations, contre avis médical) et transfusion sanguine (sang total adulte/pédiatrique, concentré érythrocytaire, plasma, plaquettes, cryoprécipité).",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée pour T39-T66 dans le HTML ; le paragraphe sous « Tableau 38 » décrit le modèle commun des 7 services (activité, admission, sortie, transfusion)."
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Valeurs / Nombre / Unités"
+    ],
+    "lignes_sig": [
+      "Vers le domicile",
+      "Décès",
+      "Mutation vers un autre service",
+      "Mutation / Transféré vers un autre établissement",
+      "Contre avis médical",
+      "Autre mode de sortie",
+      "Total",
+      "Note : ne pas oublier de notifier les décès dans la section V. Mortalité / tableau des maladies"
+    ],
+    "lignes_html": [
+      "Modèle décrit en prose (pas de lignes tabulaires HTML dédiées pour ce code)."
+    ],
+    "ecarts": [
+      "HTML ne contient pas de table dédiée par code : comparaison effectuée contre le modèle commun décrit dans le paragraphe HTML de la section III/IV.",
+      "Variantes mineures de libellés entre services (« Mutation » vs « Transféré » vers un autre établissement ; « note décès » formulée différemment)."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "Comparaison HTML fondée sur le modèle commun en prose, non sur une table HTML par code.",
+      "Valeurs numériques non relevées (préparation structure uniquement)."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le titre complet et les libellés exacts du tableau 65 (Ophtalmologie, IV.7).",
+      "Confirmer la variante locale de libellé pour la mutation/transfersion vers un autre établissement et la note décès."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "66",
+    "pages_pdf": [
+      42
+    ],
+    "zones_pdf": [
+      {
+        "page": 42,
+        "y_min": 324,
+        "y_max": 1725,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T66 y=324 ; transfusion produits sanguins ; fin avant V. MORTALITÉ y=1725."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 66 — Transfusion sanguine (Ophtalmologie, IV.7)",
+      "service_pdf": "Ophtalmologie",
+      "sous_section_pdf": "IV.7",
+      "modele": "transfusion",
+      "colonnes_detectees": [
+        "Nature",
+        "Nombre d’unités reçues",
+        "Nombre d’unités transfusées"
+      ],
+      "lignes_detectees": [
+        "Sang total Unité Adulte",
+        "Sang total Unité Pédiatrique",
+        "Concentré Érythrocytaire Adulte",
+        "Concentré Érythrocytaire Pédiatrique",
+        "Concentré Érythrocytaire Déleucocyté Adulte",
+        "Plasma à usage thérapeutique",
+        "Concentré Plaquettaire Standard",
+        "Cryoprécipité",
+        "Total"
+      ],
+      "indices_visuels": [
+        "Ancre « Tableau 66 » détectée dans le cache OCR positionnel.",
+        "Structure conforme au modèle récurrent du bloc IV."
+      ]
+    },
+    "structure_html": {
+      "titre_html": null,
+      "paragraphe_html_descriptif": "Sections couvertes : IV.1 Médecine (Tableaux 39–42), IV.2 Gynécologie-Obstétrique (Tableaux 43–46), IV.3 Pédiatrie (Tableaux 47–50), IV.4 Chirurgie (Tableaux 51–54), IV.5 ORL (Tableaux 55–58), IV.6 Dermatologie (Tableaux 59–62), IV.7 Ophtalmologie (Tableaux 63–66). Chaque service comprend : activité (lits ouverts, admissions, anciennes admissions, journées d'hospitalisation, DMS, TO), mode d'admission, mode de sortie (vers domicile, décès, mutations, contre avis médical) et transfusion sanguine (sang total adulte/pédiatrique, concentré érythrocytaire, plasma, plaquettes, cryoprécipité).",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée pour T39-T66 dans le HTML ; le paragraphe sous « Tableau 38 » décrit le modèle commun des 7 services (activité, admission, sortie, transfusion)."
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Valeurs / Nombre / Unités"
+    ],
+    "lignes_sig": [
+      "Sang total Unité Adulte",
+      "Sang total Unité Pédiatrique",
+      "Concentré Érythrocytaire Adulte",
+      "Concentré Érythrocytaire Pédiatrique",
+      "Concentré Érythrocytaire Déleucocyté Adulte",
+      "Plasma à usage thérapeutique",
+      "Concentré Plaquettaire Standard",
+      "Cryoprécipité",
+      "Total"
+    ],
+    "lignes_html": [
+      "Modèle décrit en prose (pas de lignes tabulaires HTML dédiées pour ce code)."
+    ],
+    "ecarts": [
+      "HTML ne contient pas de table dédiée par code : comparaison effectuée contre le modèle commun décrit dans le paragraphe HTML de la section III/IV.",
+      "Variantes mineures de libellés entre services (« Mutation » vs « Transféré » vers un autre établissement ; « note décès » formulée différemment)."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "Comparaison HTML fondée sur le modèle commun en prose, non sur une table HTML par code.",
+      "Valeurs numériques non relevées (préparation structure uniquement)."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le titre complet et les libellés exacts du tableau 66 (Ophtalmologie, IV.7).",
+      "Confirmer la variante locale de libellé pour la mutation/transfersion vers un autre établissement et la note décès."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "67",
+    "pages_pdf": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47
+    ],
+    "zones_pdf": [
+      {
+        "page": 42,
+        "y_min": 2089,
+        "y_max": 3248,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T67 y=2089, titre « CAUSES DES DECES ENREGISTRES » y=2189, en-tête tranches d’âge y=2448-2580, début maladies parasitaires."
+      },
+      {
+        "page": 43,
+        "y_min": 0,
+        "y_max": 3060,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "En-tête répété y=263-378 ; diarrhées, affections respiratoires, maladies à potentiel épidémique, gynéco-obstétriques."
+      },
+      {
+        "page": 44,
+        "y_min": 0,
+        "y_max": 3288,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "En-tête répété y=240-392 avec motifs MFMF ; gynéco-obstétriques, affections cardio-vasculaires et endocriniennes (fin)."
+      },
+      {
+        "page": 45,
+        "y_min": 0,
+        "y_max": 3224,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "En-tête répété y=325-413 ; cardio, digestif, génito-urinaire, début Affections ORL."
+      },
+      {
+        "page": 46,
+        "y_min": 0,
+        "y_max": 3420,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "En-tête répété y=363-532 avec MFMF ; ORL, dermatologiques, ophtalmologiques, autres maladies infectieuses et non infectieuses."
+      },
+      {
+        "page": 47,
+        "y_min": 0,
+        "y_max": 1540,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "En-tête répété y=339-459 ; fin A41, M86, M01*, S09, T07, T14, W69/W67/W65/W74, B99, Autres maladies non infectieuses. Borne basse stricte avant T68 y=1566 (T68 exclu)."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 67 : CAUSES DES DECES ENREGISTRES (par tranche d’âge et sexe M/F)",
+      "pages": "P42-P47",
+      "colonnes_detectees": [
+        "CIM",
+        "Maladies",
+        "0-4 ans M/F",
+        "5-9 ans M/F",
+        "10-14 ans M/F",
+        "15-19 ans M/F",
+        "20-24 ans M/F",
+        "25-49 ans M/F",
+        "50 ans et plus M/F",
+        "Total M/F"
+      ],
+      "groupes_detectes": [
+        "Maladies parasitaires",
+        "Affections des voies respiratoires",
+        "Maladies à potentiel épidémique",
+        "Maladies Gynéco-obstétriques",
+        "Affections Cardio-vasculaires et endocriniennes",
+        "Maladies de l’appareil digestif",
+        "Maladies génito-urinaires",
+        "Affections ORL",
+        "Affections dermatologiques",
+        "Maladies Ophtalmologiques",
+        "Autres maladies infectieuses et non infectieuses"
+      ],
+      "indices_visuels": [
+        "Tranches « 0-4 / 5-9 / 10-14 / 15-19 / 20-24 / 25-49 / 50 ans et plus / Total » relues en OCR ciblé P42 y~2430-2500.",
+        "Motifs « MFMF » / « IFMF » visibles P44 y=392, P46 y=476, P47 y=459 : sous-colonnes M/F confirmées structurellement.",
+        "En-tête sombre répété en haut de chaque page de continuation (P43-P47)."
+      ]
+    },
+    "structure_html": {
+      "titre_html": "Tableau 67 : Causes des décès enregistrés (par tranche d'âge et sexe M/F)",
+      "paragraphe_html": "Maladies parasitaires (Paludisme, VIH/Sida, Amibiase, Diarrhées, Typhoïde), voies respiratoires, maladies à potentiel épidémique, gynéco-obstétriques, cardio-vasculaires et endocriniennes, appareil digestif, génito-urinaires, ORL, dermatologiques, ophtalmologiques et autres maladies infectieuses/non infectieuses.",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée ; titre + paragraphe énumérant les groupes de causes."
+    },
+    "colonnes_sig": [
+      "CIM",
+      "Maladies",
+      "Tranches d’âge 0-4..50+ en M/F",
+      "Total M/F"
+    ],
+    "lignes_sig": [
+      "Causes de décès détaillées par code CIM et groupe de maladies (liste longue sur 6 pages)"
+    ],
+    "lignes_html": [
+      "Aucune ligne tabulaire HTML ; paragraphe listant les groupes de causes."
+    ],
+    "ecarts": [
+      "HTML fournit uniquement titre + paragraphe de familles ; PDF contient la table détaillée (~150 codes/libellés) sur 6 pages.",
+      "T68 est intercalé avant la fin de T69 sur P47 ; T67 s’arrête strictement avant l’ancre T68 y=1566 (T68 exclu de l’extraction)."
+    ],
+    "statut": "a_confirmer_visuellement",
+    "limites": [
+      "Tableau très long : bornes, en-têtes et groupes relevés, sans reconstitution cellule par cellule.",
+      "Bandes d’en-tête sombres : libellés d’âge parfois fragmentaires ; la structure M/F repose sur les motifs MFMF et le paragraphe HTML/SIG.",
+      "Borne basse P47 fixée avant l’ancre T68 y=1566 (à valider visuellement)."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement la frontière T67 / T68 sur P47 (y≈1566).",
+      "Confirmer la structure M/F de toutes les tranches d’âge sur les en-têtes répétés P42-P47.",
+      "Confirmer l’ordre complet des causes CIM et l’absence de lignes supplémentaires après « Autres maladies non infectieuses » (y=1394)."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "69",
+    "pages_pdf": [
+      47
+    ],
+    "zones_pdf": [
+      {
+        "page": 47,
+        "y_min": 2120,
+        "y_max": 2925,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T69 y=2120, consigne y=2176, en-tête CIM/Maladie/Nombre de cas Décédés y=2326-2386, 8 lignes P07→Q89, note « sous ensemble du tableau 68 » y=2919."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 69 : Décès liés aux maladies néonatales et congénitales",
+      "pages": "P47",
+      "colonnes_detectees": [
+        "CIM",
+        "Maladie",
+        "Nombre de cas Décédés"
+      ],
+      "lignes_detectees": [
+        "P07 Anomalies liées à une brièveté de la gestation",
+        "P22 Détresse respiratoire",
+        "P15 Traumatisme obstétrical",
+        "P54 Hémorragie",
+        "P36 Infection",
+        "P59 Ictère",
+        "P95 Autres maladies néonatales",
+        "Q89 Malformations congénitales"
+      ],
+      "indices_visuels": [
+        "Note « NB : ce tableau est un sous ensemble du tableau 68 » à P47 y=2919 (la note y=1964 appartient à T68, exclu).",
+        "Tableau entièrement contenu sur P47 avant le numéro de page 47 (y=3385) ; P48 débute par la section VI y=562."
+      ]
+    },
+    "structure_html": {
+      "titre_html": "Tableau 69 : Décès liés aux maladies néonatales et congénitales (P07, P22, P15, P54, P36, P59, P95, Q89)",
+      "paragraphe_html": "",
+      "colonnes_html": [
+        "CIM",
+        "Maladie",
+        "Nombre de cas Décédés"
+      ],
+      "lignes_html": [
+        [
+          "P07–Q89",
+          "Anomalies, détresse, traumatisme, hémorragie, infection, ictère, malformations",
+          ""
+        ]
+      ]
+    },
+    "colonnes_sig": [
+      "CIM",
+      "Maladie",
+      "Nombre de cas Décédés"
+    ],
+    "lignes_sig": [
+      "P07, P22, P15, P54, P36, P59, P95, Q89 (maladies néonatales et congénitales)"
+    ],
+    "lignes_html": [
+      [
+        "P07–Q89",
+        "Anomalies, détresse, traumatisme, hémorragie, infection, ictère, malformations",
+        ""
+      ]
+    ],
+    "ecarts": [
+      "PDF détaille 8 codes CIM en lignes distinctes ; HTML condense en une seule ligne « P07–Q89 / ... ».",
+      "Titre HTML reprend la liste des codes ; PDF affiche titre court + lignes détaillées."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "Valeurs numériques non relevées (préparation structure uniquement).",
+      "T68 (exclu) occupe P47 y=1566-1964 entre la fin de T67 et le début de T69."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement la note de bas de tableau « sous ensemble du tableau 68 » (y=2919).",
+      "Confirmer l’orthographe exacte des 8 libellés CIM sur P47."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "70",
+    "pages_pdf": [
+      48
+    ],
+    "zones_pdf": [
+      {
+        "page": 48,
+        "y_min": 1003,
+        "y_max": 1929,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre « Tableau 70 : Diagnostics biologique du paludisme » y=1003, consigne y=1146, en-tête tranches y=1330-1404, 3 lignes TDR + note * y=1662 ; fin avant T71 y=1929."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 70 : Diagnostics biologique du paludisme (TDR)",
+      "pages": "P48",
+      "colonnes_detectees": [
+        "Résultat",
+        "0-4 ans",
+        "5-09 ans",
+        "10-14 ans",
+        "15-19 ans",
+        "20-24 ans",
+        "25-49 ans",
+        "50 ans et plus",
+        "Total",
+        "Femmes enceintes*"
+      ],
+      "lignes_detectees": [
+        "TDR positifs",
+        "TDR negatifs",
+        "TDR invalides",
+        "*femmes enceintes est un sous total de l’ensemble"
+      ]
+    },
+    "structure_html": {
+      "titre_html": "Tableau 70 : Diagnostics biologique du paludisme (TDR)",
+      "paragraphe_html": "",
+      "colonnes_html": [
+        "Résultat",
+        "0-4",
+        "5-09",
+        "10-14",
+        "15-19",
+        "20-24",
+        "25-49",
+        "50+",
+        "Total",
+        "Femmes enceintes*"
+      ],
+      "lignes_html": [
+        [
+          "TDR positifs / négatifs / invalides",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ]
+    },
+    "colonnes_sig": [
+      "Résultat",
+      "Tranches d’âge 0-4..50+",
+      "Total",
+      "Femmes enceintes*"
+    ],
+    "lignes_sig": [
+      "TDR positifs",
+      "TDR négatifs",
+      "TDR invalides"
+    ],
+    "lignes_html": [
+      [
+        "TDR positifs / négatifs / invalides",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    ],
+    "ecarts": [
+      "PDF détaille 3 lignes ; HTML condense « TDR positifs / négatifs / invalides » en une ligne."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "En-tête en bande sombre (lecture OCR ciblée par fragments : 0-4, 5-09, 10-14, 15-19, 20-24, 25-49, 50 ans et plus, Total, Femmes enceintes*).",
+      "Valeurs numériques non relevées."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le découpage multi-lignes des en-têtes de tranches d’âge.",
+      "Confirmer la note « * femmes enceintes est un sous total de l’ensemble » (P48 y=1662)."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "71",
+    "pages_pdf": [
+      48
+    ],
+    "zones_pdf": [
+      {
+        "page": 48,
+        "y_min": 1929,
+        "y_max": 3174,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre OCR « Tableau 7l : Réalisation des tests du VIH » y=1929, en-tête y=2212-2278, 7 lignes + notes y=2990-3096 ; fin de page 48."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 71 : Réalisation des tests du VIH (niveau poste) — OCR cache lit « Tableau 7l »",
+      "pages": "P48",
+      "colonnes_detectees": [
+        "INDICATEURS",
+        "Homme",
+        "Femme",
+        "TOTAL"
+      ],
+      "lignes_detectees": [
+        "Total de tests* réalisés",
+        "Total de test* Positif (test réactif)",
+        "Total de tests* negatifs (Non Réactif)",
+        "Total de tests* invalides",
+        "Total de personnes depistees positives au VIH",
+        "Total de personnes depistees negatives au VIH",
+        "Total de resultats indetermines**",
+        "Notes : tests* = cassette/bandelette utilisée ; ** test invalide (INV) si lignes/points absents fenêtre de contrôle"
+      ]
+    },
+    "structure_html": {
+      "titre_html": "Tableau 71 : Réalisation des tests du VIH (Niveau poste)",
+      "paragraphe_html": "",
+      "colonnes_html": [
+        "INDICATEURS",
+        "Homme",
+        "Femme",
+        "TOTAL"
+      ],
+      "lignes_html": [
+        [
+          "Tests* réalisés / Positifs / Négatifs / Invalides",
+          "",
+          "",
+          ""
+        ],
+        [
+          "Personnes dépistées positives / négatives / indéterminées**",
+          "",
+          "",
+          ""
+        ]
+      ]
+    },
+    "colonnes_sig": [
+      "INDICATEURS",
+      "Homme",
+      "Femme",
+      "TOTAL"
+    ],
+    "lignes_sig": [
+      "Tests réalisés / positifs / négatifs / invalides",
+      "Personnes dépistées positives / négatives / indéterminées"
+    ],
+    "lignes_html": [
+      [
+        "Tests* réalisés / Positifs / Négatifs / Invalides",
+        "",
+        "",
+        ""
+      ],
+      [
+        "Personnes dépistées positives / négatives / indéterminées**",
+        "",
+        "",
+        ""
+      ]
+    ],
+    "ecarts": [
+      "OCR du cache lit « Tableau 7l » (l minuscule) au lieu de 71 ; titre HTML « Tableau 71 ».",
+      "PDF détaille 7 lignes + 2 notes ; HTML condense en 2 lignes."
+    ],
+    "statut": "a_confirmer_visuellement",
+    "limites": [
+      "Numéro de tableau ambigu en OCR (« 7l »).",
+      "Valeurs numériques non relevées ; P49 débute par la question de la section VII (y=530), pas par une continuation visible."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement le numéro « 71 » sur P48.",
+      "Confirmer la borne basse exacte (fin P48 y=3174 / début section VII P49 y=530)."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "72",
+    "pages_pdf": [
+      49,
+      50
+    ],
+    "zones_pdf": [
+      {
+        "page": 49,
+        "y_min": 876,
+        "y_max": 2992,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Section VII.1 Bloc opératoire y=707 ; ancre T72 y=876, sous-titre y=918, colonne « Nombre » y=984 ; familles Traumatologie-orthopédie → Cancers génito-urinaires."
+      },
+      {
+        "page": 50,
+        "y_min": 188,
+        "y_max": 400,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Fin de T72 : Autres maladies génito-urinaires, Maladies diverses, Autres maladies, Ulcère de Buruli, Total ; borne avant T73 y=494."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 72 : Type d’interventions chirurgicales",
+      "pages": "P49-P50",
+      "colonnes_detectees": [
+        "Interventions chirurgicales",
+        "Nombre"
+      ],
+      "lignes_detectees": [
+        "Traumatologie-orthopédie : Fractures, Luxations, Plaie, Ablation de materiel, Amputation, Osteomyelite-osteite, Abces-phlegmon, Autres interventions traumatologie",
+        "Maladies digestives : Appendicite, Occlusion, Hernie, Fistule digestive, Peritonite, Laparotomie, Cancers digestifs, Autres maladies digestives",
+        "Obstétrique : Césarienne, Grossesse extra-utérine, Révision utérine, Suture-dechirure, Rupture utérus, Autres maladies obstetriques",
+        "Maladies génito-urinaires : Fibrome, Fistules de l’appareil genital de la femme, Adénome prostate, Hydrocele, Circoncision masculine, Cancers genito-urinaires, Autres maladies genito-urinaires",
+        "Maladies diverses : Autres maladies, Ulcère de Buruli",
+        "Total"
+      ]
+    },
+    "structure_html": {
+      "titre_html": "VII.1. Bloc opératoire — Tableaux 72 & 73",
+      "paragraphe_html": "Tableau 72 : Type d'interventions chirurgicales (traumatologie-orthopédie, maladies digestives, obstétrique, génito-urinaires, diverses, Total). Tableau 73 : Nombre Total de K.",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Pas de <table class=\"sig-table\"> dédiée ; paragraphe sous « VII.1. Bloc opératoire — Tableaux 72 & 73 » résumant les familles."
+    },
+    "colonnes_sig": [
+      "Type d’interventions chirurgicales",
+      "Nombre"
+    ],
+    "lignes_sig": [
+      "Familles : traumatologie-orthopédie, maladies digestives, obstétrique, génito-urinaires, diverses, Total"
+    ],
+    "lignes_html": [
+      "Paragraphe récapitulatif des familles (aucune ligne tabulaire HTML)."
+    ],
+    "ecarts": [
+      "PDF détaille chaque intervention (~35 lignes) sur P49-P50 ; HTML résume uniquement les familles.",
+      "La fin du tableau se poursuit en haut de P50 avant l’ancre T73 y=494."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "Libellés bruités par OCR (ex. « Intorvontlons chirurglcales », « Osteomyelite-osteite ») ; orthographe exacte à contrôler.",
+      "Valeurs numériques non relevées."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer la borne T72/T73 sur P50 (dernière ligne « Total » y=400 avant T73 y=494).",
+      "Confirmer l’orthographe des libellés d’interventions."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "73",
+    "pages_pdf": [
+      50
+    ],
+    "zones_pdf": [
+      {
+        "page": 50,
+        "y_min": 494,
+        "y_max": 928,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T73 y=494, sous-titre « Cotation des interventions chirurgicales » y=546, consigne y=593-634, champ « Nombre Total de K » y=746 ; fin avant VII.2 Laboratoire y=928."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 73 : Cotation des interventions chirurgicales",
+      "pages": "P50",
+      "colonnes_detectees": [
+        "Nombre Total de K"
+      ],
+      "lignes_detectees": [
+        "Nombre Total de K"
+      ]
+    },
+    "structure_html": {
+      "titre_html": "VII.1. Bloc opératoire — Tableaux 72 & 73",
+      "paragraphe_html": "Tableau 72 : Type d'interventions chirurgicales (traumatologie-orthopédie, maladies digestives, obstétrique, génito-urinaires, diverses, Total). Tableau 73 : Nombre Total de K.",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Mention « Tableau 73 : Nombre Total de K » dans le paragraphe HTML VII.1 ; pas de table dédiée."
+    },
+    "colonnes_sig": [
+      "Nombre total de K"
+    ],
+    "lignes_sig": [
+      "Nombre Total de K"
+    ],
+    "lignes_html": [
+      "Mention en prose uniquement."
+    ],
+    "ecarts": [
+      "Cohérence PDF / SIG / HTML (champ unique « Nombre Total de K »)."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "Valeur numérique non relevée (préparation structure uniquement)."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement que le tableau ne comporte qu’un seul champ « Nombre Total de K »."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "74",
+    "pages_pdf": [
+      50
+    ],
+    "zones_pdf": [
+      {
+        "page": 50,
+        "y_min": 1265,
+        "y_max": 2094,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T74 y=1265, en-tête Spécialité / Nombre d’examens / Nombre de B y=1462-1503, 8 lignes jusqu’à Total y=1930."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 74 : Examens par spécialité & nombre de B",
+      "pages": "P50",
+      "colonnes_detectees": [
+        "Spécialité",
+        "Nombre d’examens",
+        "Nombre de B"
+      ],
+      "lignes_detectees": [
+        "Hématologie",
+        "Biochimie",
+        "Bactériologie-virologie",
+        "Parasitologie",
+        "Immunologie",
+        "Histologie",
+        "Autres spécialités",
+        "Total"
+      ]
+    },
+    "structure_html": {
+      "titre_html": "VII.2. Laboratoire — Tableaux 74, 75, 76 & 77",
+      "paragraphe_html": "Tableau 74 : Examens par spécialité & nombre de B. Tableau 75 : Gouttes épaisses (GE) paludisme. Tableau 76 : Diagnostics confirmés (PCR, RPR, Trypanosomiase, Onchocercose, Bilharzioses, Tuberculose, Méningite, Filariose). Tableau 77 : Tests VIH laboratoire.",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Mention « Tableau 74 : Examens par spécialité & nombre de B » dans le paragraphe VII.2 ; pas de table dédiée."
+    },
+    "colonnes_sig": [
+      "Spécialité",
+      "Nombre d’examens",
+      "Nombre de B"
+    ],
+    "lignes_sig": [
+      "Hématologie",
+      "Biochimie",
+      "Bactériologie-virologie",
+      "Parasitologie",
+      "Immunologie",
+      "Histologie",
+      "Autres spécialités",
+      "Total"
+    ],
+    "lignes_html": [
+      "Mention en prose uniquement."
+    ],
+    "ecarts": [
+      "Cohérence structurelle PDF / SIG / HTML (3 colonnes, 8 lignes)."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "Valeurs numériques non relevées ; « Autres spéecialités » bruité en OCR."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement l’orthographe exacte des libellés de spécialités."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "75",
+    "pages_pdf": [
+      50
+    ],
+    "zones_pdf": [
+      {
+        "page": 50,
+        "y_min": 2094,
+        "y_max": 2916,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre « Tableau 75: Diagnostics biologique du paludisme » y=2094, consigne GE y=2142, en-tête tranches y=2237-2330, 4 lignes GE y=2390-2744 ; fin de page y=2916."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 75 : Diagnostics biologique du paludisme (gouttes épaisses GE)",
+      "pages": "P50",
+      "colonnes_detectees": [
+        "Libellé",
+        "0-4 ans",
+        "5-09 ans",
+        "10-14 ans",
+        "15-19 ans",
+        "20-24 ans",
+        "25-49 ans",
+        "50 ans et plus",
+        "Total",
+        "Femmes enceintes"
+      ],
+      "lignes_detectees": [
+        "GE positives patient de la structure*",
+        "GE positives patient exterieur**",
+        "GE negatives patient de la structure*",
+        "GE negatives patient exterieur**"
+      ],
+      "indices_visuels": [
+        "OCR ciblé P50 y=2200-2350 : « 0-4 / 5-09 / 10-14 / 15-19 / 20-24 / 25-49 / 50 ans et plus / Total / Femmes enceintes ».",
+        "Notes * et ** signalées en bas de tableau (définition structure / extérieur partiellement hors OCR)."
+      ]
+    },
+    "structure_html": {
+      "titre_html": "VII.2. Laboratoire — Tableaux 74, 75, 76 & 77",
+      "paragraphe_html": "Tableau 74 : Examens par spécialité & nombre de B. Tableau 75 : Gouttes épaisses (GE) paludisme. Tableau 76 : Diagnostics confirmés (PCR, RPR, Trypanosomiase, Onchocercose, Bilharzioses, Tuberculose, Méningite, Filariose). Tableau 77 : Tests VIH laboratoire.",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Mention « Tableau 75 : Gouttes épaisses (GE) paludisme » dans le paragraphe VII.2 ; pas de table dédiée."
+    },
+    "colonnes_sig": [
+      "Gouttes épaisses (GE) paludisme",
+      "Tranches d’âge",
+      "Total",
+      "Femmes enceintes"
+    ],
+    "lignes_sig": [
+      "GE positives structure",
+      "GE positives extérieur",
+      "GE négatives structure",
+      "GE négatives extérieur"
+    ],
+    "lignes_html": [
+      "Mention en prose uniquement."
+    ],
+    "ecarts": [
+      "Le PDF intitule T75 comme T70 (« Diagnostics biologique du paludisme ») mais le contenu porte sur les gouttes épaisses (GE), distinct des TDR de T70.",
+      "HTML/SIG indiquent uniquement « Gouttes épaisses (GE) paludisme » sans détailler structure/extérieur."
+    ],
+    "statut": "a_confirmer_visuellement",
+    "limites": [
+      "En-tête en bande sombre ; tranches d’âge confirmées par OCR ciblé mais quelques chiffres (5-09) bruités.",
+      "Notes * / ** en bas de page partiellement lisibles ; aucune valeur numérique relevée."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement les notes * (patient de la structure) et ** (patient extérieur).",
+      "Confirmer le libellé exact du titre (GE vs « Diagnostics biologique du paludisme »)."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "76",
+    "pages_pdf": [
+      51
+    ],
+    "zones_pdf": [
+      {
+        "page": 51,
+        "y_min": 370,
+        "y_max": 1058,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T76 y=370, consigne/bandeau sombre « Diagnostic | Nombre de cas confirmés » y=420-590, 9 lignes d’examens y=593-966 ; fin avant T77 y=1058."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 76 : Diagnostics confirmés",
+      "pages": "P51",
+      "colonnes_detectees": [
+        "Diagnostic",
+        "Nombre de cas confirmés"
+      ],
+      "lignes_detectees": [
+        "PCR",
+        "RPR",
+        "Trypanosomiase",
+        "Onchocercose",
+        "Bilharziose urinaire",
+        "Bilharziose intestinale",
+        "Tuberculose",
+        "Meningite a méningocogue",
+        "Filariose lymphatigue"
+      ],
+      "indices_visuels": [
+        "OCR ciblé P51 y=440-590 : « Indiquer le nombre de cas confirmés par les examens biologiques pour les maladies citées dans le tableau » + « Diagnostic / Nombre de cas confirmés » (bandeau sombre fragmenté)."
+      ]
+    },
+    "structure_html": {
+      "titre_html": "VII.2. Laboratoire — Tableaux 74, 75, 76 & 77",
+      "paragraphe_html": "Tableau 74 : Examens par spécialité & nombre de B. Tableau 75 : Gouttes épaisses (GE) paludisme. Tableau 76 : Diagnostics confirmés (PCR, RPR, Trypanosomiase, Onchocercose, Bilharzioses, Tuberculose, Méningite, Filariose). Tableau 77 : Tests VIH laboratoire.",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Mention « Tableau 76 : Diagnostics confirmés (PCR, RPR, ...) » dans le paragraphe VII.2 ; pas de table dédiée."
+    },
+    "colonnes_sig": [
+      "Diagnostic",
+      "Nombre de cas confirmés"
+    ],
+    "lignes_sig": [
+      "PCR",
+      "RPR",
+      "Trypanosomiase",
+      "Onchocercose",
+      "Bilharziose urinaire",
+      "Bilharziose intestinale",
+      "Tuberculose",
+      "Méningite à méningocoque",
+      "Filariose lymphatique"
+    ],
+    "lignes_html": [
+      "Mention en prose uniquement."
+    ],
+    "ecarts": [
+      "PDF donne 9 lignes d’examens avec colonne « Nombre de cas confirmés » ; HTML/SIG résument la liste en prose."
+    ],
+    "statut": "a_confirmer_visuellement",
+    "limites": [
+      "Bandeau d’en-tête sombre : « Nombre de cas confirmés » reconstitué par OCR fragmenté (« ombro da cas connmen »).",
+      "Valeurs numériques non relevées."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement l’intitulé exact des 2 colonnes (en-tête sombre).",
+      "Confirmer l’orthographe de « Méningite à méningocoque » et « Filariose lymphatique »."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "77",
+    "pages_pdf": [
+      51
+    ],
+    "zones_pdf": [
+      {
+        "page": 51,
+        "y_min": 1058,
+        "y_max": 3004,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T77 y=1058, sous-titre « Réalisation des tests du VIH » y=1102, en-tête « Niveau Laboratoire / Homme / Femme / Total » y=1273-1352, 9 lignes + note tests* y=1882 ; VII.3 Radiologie débute P52 y=189."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 77 : Réalisation des tests du VIH (niveau laboratoire)",
+      "pages": "P51",
+      "colonnes_detectees": [
+        "Indicateurs",
+        "Homme",
+        "Femme",
+        "Total"
+      ],
+      "lignes_detectees": [
+        "Total de tests réalisés",
+        "Total de test Positif (test réactif)",
+        "Total de tests négatifs (Non Reactif)",
+        "Total de tests invalides*",
+        "Total de personnes dépistees positives au VIH",
+        "Total de personnes Positives VIH-1",
+        "Total de personnes Positives VIH-2",
+        "Total de personnes Positives VIH-1+2",
+        "Total de personnes Negatives au VIH",
+        "Tests* = nombre de cassettes/bandelettes utilisées"
+      ]
+    },
+    "structure_html": {
+      "titre_html": "VII.2. Laboratoire — Tableaux 74, 75, 76 & 77",
+      "paragraphe_html": "Tableau 74 : Examens par spécialité & nombre de B. Tableau 75 : Gouttes épaisses (GE) paludisme. Tableau 76 : Diagnostics confirmés (PCR, RPR, Trypanosomiase, Onchocercose, Bilharzioses, Tuberculose, Méningite, Filariose). Tableau 77 : Tests VIH laboratoire.",
+      "colonnes_html": [],
+      "lignes_html": [],
+      "note": "Mention « Tableau 77 : Tests VIH laboratoire » dans le paragraphe VII.2 ; pas de table dédiée."
+    },
+    "colonnes_sig": [
+      "Indicateurs",
+      "Homme",
+      "Femme",
+      "Total"
+    ],
+    "lignes_sig": [
+      "Tests réalisés / positifs / négatifs / invalides",
+      "Personnes positives (VIH, VIH-1, VIH-2, VIH-1+2) / négatives"
+    ],
+    "lignes_html": [
+      "Mention en prose uniquement."
+    ],
+    "ecarts": [
+      "PDF détaille 9 lignes (dont VIH-1 / VIH-2 / VIH-1+2) vs mention courte HTML/SIG « Tests VIH laboratoire »."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "Valeurs numériques non relevées ; pas de table HTML dédiée pour comparaison cellule à cellule."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement la note « * » relative aux tests invalides ( absence éventuelle en bas de page)."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "78",
+    "pages_pdf": [
+      52
+    ],
+    "zones_pdf": [
+      {
+        "page": 52,
+        "y_min": 541,
+        "y_max": 1540,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Section VII.3 Radiologie y=189 ; ancre T78 y=541, en-tête y=727-816, 6 lignes y=816-1122 ; fin avant VIII. GESTION y=1540."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 78 : Examens de radiologie / imagerie",
+      "pages": "P52",
+      "colonnes_detectees": [
+        "Type",
+        "Nombre d'examens",
+        "Nombre de Z"
+      ],
+      "lignes_detectees": [
+        "Radiographie osseuse",
+        "Radiographie Pulmonaire",
+        "ASP",
+        "Echographies",
+        "Autres type d'examens",
+        "Total"
+      ]
+    },
+    "structure_html": {
+      "titre_html": "VII.3. Radiologie — Tableau 78",
+      "paragraphe_html": "",
+      "colonnes_html": [
+        "Type",
+        "Nombre d'examens",
+        "Nombre de Z"
+      ],
+      "lignes_html": [
+        [
+          "Radiographie osseuse / Pulmonaire / ASP / Échographies / Autres / Total",
+          "",
+          ""
+        ]
+      ]
+    },
+    "colonnes_sig": [
+      "Type",
+      "Nombre d’examens",
+      "Nombre de Z"
+    ],
+    "lignes_sig": [
+      "Radiographie osseuse",
+      "Radiographie pulmonaire",
+      "ASP",
+      "Échographies",
+      "Autres type d’examens",
+      "Total"
+    ],
+    "lignes_html": [
+      [
+        "Radiographie osseuse / Pulmonaire / ASP / Échographies / Autres / Total",
+        "",
+        ""
+      ]
+    ],
+    "ecarts": [
+      "PDF détaille 6 lignes ; HTML condense en une seule ligne séparée par « / »."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "3e colonne « Nombre de Z » confirmée par HTML mais partiellement fragmentée dans l’OCR du PDF (« Nombre de » + « Z »).",
+      "Valeurs numériques non relevées."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement l’intitulé exact « Nombre de Z » sur P52."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "79",
+    "pages_pdf": [
+      52
+    ],
+    "zones_pdf": [
+      {
+        "page": 52,
+        "y_min": 1942,
+        "y_max": 2952,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Section VIII.1 Gestion des produits sanguins y=1689 ; ancre T79 y=1942, en-tête y=2033-2145, 8 produits + Total y=2174-2600."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 79 : Gestion des produits sanguins",
+      "pages": "P52",
+      "colonnes_detectees": [
+        "Nature",
+        "Nombre d’unités de sang commandées",
+        "Nombre d’unités de sang reçues",
+        "Nombre d’unités de sang Distribuées"
+      ],
+      "lignes_detectees": [
+        "Sang total Unité Adulte",
+        "Sang total Unite Pediatrique",
+        "Concentré Erythrocytaire Adulte",
+        "Concentré Erythrocytaire Pediatrique",
+        "Concentré Erythrocytaire Deleucocyte Adulte",
+        "Plasma a usage therapeutique",
+        "Concentre Plaquettaire Standard",
+        "Cryoprécipité",
+        "Total"
+      ]
+    },
+    "structure_html": {
+      "titre_html": "VIII.1. Gestion des produits sanguins — Tableau 79",
+      "paragraphe_html": "",
+      "colonnes_html": [
+        "Nature",
+        "Unités commandées",
+        "Unités reçues",
+        "Unités Distribuées"
+      ],
+      "lignes_html": [
+        [
+          "Sang total, Concentrés érythrocytaires, Plasma, Plaquettes, Cryoprécipité, Total",
+          "",
+          "",
+          ""
+        ]
+      ]
+    },
+    "colonnes_sig": [
+      "Nature",
+      "Unités commandées",
+      "Unités reçues",
+      "Unités distribuées"
+    ],
+    "lignes_sig": [
+      "Sang total (adulte/pédiatrique), concentrés érythrocytaires, plasma, plaquettes, cryoprécipité, Total"
+    ],
+    "lignes_html": [
+      [
+        "Sang total, Concentrés érythrocytaires, Plasma, Plaquettes, Cryoprécipité, Total",
+        "",
+        "",
+        ""
+      ]
+    ],
+    "ecarts": [
+      "PDF détaille 9 lignes ; HTML condense en 1 ligne.",
+      "Libellés de colonnes PDF plus verbeux (« Nombre d’unités de sang ... ») que HTML."
+    ],
+    "statut": "structure_confirmee",
+    "limites": [
+      "Valeurs numériques non relevées ; libellés PDF parfois bruités (accents)."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement les libellés exacts des 3 colonnes numériques (présence de « de sang »)."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "80",
+    "pages_pdf": [
+      53
+    ],
+    "zones_pdf": [
+      {
+        "page": 53,
+        "y_min": 512,
+        "y_max": 2206,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T80 y=512, en-tête multi-lignes dense y=660-902, 16 lignes de prestations y=944-2106 ; fin avant T81 y=2206."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 80 : Prestations et recettes",
+      "pages": "P53",
+      "colonnes_detectees": [
+        "Nature des prestations",
+        "Coût unitaire de la prestation",
+        "Nombre d’acte",
+        "Non assurés : Gratuit à 100%",
+        "Non assurés : Gratuit à 30%",
+        "Payant",
+        "CMU",
+        "Assurances complémentaires (AC)",
+        "CMU + AC",
+        "Indigent",
+        "Part de la structure (Montant à recouvrer)",
+        "Total Recette"
+      ],
+      "lignes_detectees": [
+        "Consultations medecine",
+        "Consultations chirurgie",
+        "Consultations gynécologie",
+        "Consultations pediatrie",
+        "Consultations ophtalmologie",
+        "Consultations ORL",
+        "Consultations autres services",
+        "Obstétrique",
+        "Accouchement eutocique",
+        "Césarienne",
+        "Urgences",
+        "Hospitalisation",
+        "Laboratoire",
+        "Odontologie",
+        "Petite chirurgie",
+        "Autres",
+        "Total"
+      ],
+      "indices_visuels": [
+        "OCR ciblé P53 y=650-940 confirme : « Non assurés / Gratuit a100% / Gratuit a30% », « Payant », « CMU », « Assurances complémentaires (AC) », « CMU + AC », « Indigent », « Part de la structure (Montant à recouvrer) », « Total Recette », « Nombre d’acte ».",
+        "Les colonnes sont regroupées sous « Non assurés » et « Assurances complémentaires (AC) »."
+      ]
+    },
+    "structure_html": {
+      "titre_html": "VIII.2. Gestion des finances — Tableaux 80, 81 & 82 — Tableau 80 : Prestations",
+      "paragraphe_html": "",
+      "colonnes_html": [
+        "Tableau 80 : Prestations",
+        "Coût unit.",
+        "Gratuit 100%",
+        "Gratuit 30%",
+        "Payant",
+        "CMU",
+        "AC",
+        "CMU+AC",
+        "Indigents",
+        "Part structure",
+        "Total Recette"
+      ],
+      "lignes_html": [
+        [
+          "Consultations, Obstétrique, Accouchement, Césarienne, Urgences, Hosp., Labo, Total",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ]
+    },
+    "colonnes_sig": [
+      "Prestations et recettes (Gratuit, CMU, CMU+, Indigents, Part structure)"
+    ],
+    "lignes_sig": [
+      "Prestations (consultations, obstétrique/accouchement, césarienne, urgences, hospitalisation, laboratoire, odontologie, petite chirurgie, autres) + Total"
+    ],
+    "lignes_html": [
+      [
+        "Consultations, Obstétrique, Accouchement, Césarienne, Urgences, Hosp., Labo, Total",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    ],
+    "ecarts": [
+      "PDF possède un en-tête à deux niveaux (« Non assurés », « Assurances complémentaires (AC) », « Nombre d’acte ») ; HTML aplatit les colonnes.",
+      "HTML sépare « CMU » et « CMU+AC » et « AC » ; le regroupement exact des colonnes PDF doit être confirmé visuellement."
+    ],
+    "statut": "a_confirmer_visuellement",
+    "limites": [
+      "En-tête très dense et sombre : OCR partiel/ambigu sur le rattachement exact de « Nombre d’acte » et des groupes CMU / AC / CMU+AC.",
+      "Valeurs numériques non relevées."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement la hiérarchie exacte des colonnes (groupes « Non assurés », « Assurances complémentaires (AC) », position de « Nombre d’acte »).",
+      "Confirmer le découpage des lignes « Obstétrique / Accouchement eutocique » (1 ou 2 lignes)."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "81",
+    "pages_pdf": [
+      53
+    ],
+    "zones_pdf": [
+      {
+        "page": 53,
+        "y_min": 2206,
+        "y_max": 2734,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T81 y=2206, sous-titre « Etat des ressources » y=2248, en-tête « Libelle | Montant FCFA » y=2323-2352, lignes y=2466 et y=2624."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 81 : État des ressources",
+      "pages": "P53",
+      "colonnes_detectees": [
+        "Tableau 81 : État des ressources",
+        "Montant FCFA"
+      ],
+      "lignes_detectees": [
+        "Ressources propres percues (cumul)",
+        "Fond d'action sanitaire"
+      ]
+    },
+    "structure_html": {
+      "titre_html": "VIII.2. Gestion des finances — Tableaux 80, 81 & 82 — Tableau 81 : État des ressources",
+      "paragraphe_html": "",
+      "colonnes_html": [
+        "Tableau 81 : État des ressources",
+        "Montant FCFA"
+      ],
+      "lignes_html": [
+        [
+          "Ressources propres perçues (cumul) / Partenaires / Fond d'action sanitaire",
+          ""
+        ]
+      ]
+    },
+    "colonnes_sig": [
+      "État des ressources",
+      "Montant FCFA"
+    ],
+    "lignes_sig": [
+      "Ressources propres perçues (cumul)",
+      "Fond d’action sanitaire"
+    ],
+    "lignes_html": [
+      [
+        "Ressources propres perçues (cumul) / Partenaires / Fond d'action sanitaire",
+        ""
+      ]
+    ],
+    "ecarts": [
+      "HTML inclut « Partenaires » dans la ligne condensée ; PDF montre « Ressources propres percues (cumul) » et « Fond d’action sanitaire » en OCR.",
+      "Pas de ligne « Autres / Total » lue dans le PDF, alors que la formulation HTML est condensée."
+    ],
+    "statut": "a_confirmer_visuellement",
+    "limites": [
+      "Bas du tableau (y=2624-2734) peu dense en OCR : présence de lignes supplémentaires (« Partenaires », « Total ») non confirmée.",
+      "Valeurs numériques non relevées."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement la liste complète des lignes (notamment « Partenaires » et une éventuelle ligne « Total »)."
+    ],
+    "pret_pour_mapping_automatique": false
+  },
+  {
+    "code_tableau": "82",
+    "pages_pdf": [
+      54
+    ],
+    "zones_pdf": [
+      {
+        "page": 54,
+        "y_min": 158,
+        "y_max": 1590,
+        "x_min": 0,
+        "x_max": 99999,
+        "note": "Ancre T82 y=158, en-tête sombre « Code | Nature | BGE | Ressources [propres] | Total » y=458-500, codes 10→62 y=558-1494, « Total » y=1586."
+      }
+    ],
+    "structure_pdf": {
+      "titre_pdf": "Tableau 82 : Nature des dépenses (BGE, Ressources propres, Total)",
+      "pages": "P54",
+      "colonnes_detectees": [
+        "Code",
+        "Tableau 82 : Nature des dépenses",
+        "BGE",
+        "Ressources propres",
+        "Total"
+      ],
+      "lignes_detectees": [
+        "10 Personnel permanent",
+        "20 Personnel journalier",
+        "31 Mobilier et materiel technique",
+        "33 Abonnements",
+        "40 Alimentation",
+        "53 Fournitures de bureau",
+        "54 Fournitures techniques",
+        "55 Habillement",
+        "56 Entretien locaux et materiel",
+        "57 Entretien motos et vehicules",
+        "58 Carburant et lubrifiant",
+        "59 Diverses natures de depenses",
+        "60 Deplacements forfaitaires",
+        "61 Interessement du personnel",
+        "62 ...",
+        "Total"
+      ]
+    },
+    "structure_html": {
+      "titre_html": "VIII.2. Gestion des finances — Tableaux 80, 81 & 82 — Tableau 82 : Nature des dépenses",
+      "paragraphe_html": "",
+      "colonnes_html": [
+        "Code",
+        "Tableau 82 : Nature des dépenses",
+        "BGE",
+        "Ressources propres",
+        "Total"
+      ],
+      "lignes_html": [
+        [
+          "10–62",
+          "Personnel, mobilier, abonnements, alimentation, fournitures, entretien, carburant, divers, Total",
+          "",
+          "",
+          ""
+        ]
+      ]
+    },
+    "colonnes_sig": [
+      "Code",
+      "Nature des dépenses",
+      "BGE",
+      "Ressources propres",
+      "Total"
+    ],
+    "lignes_sig": [
+      "Codes 10, 20, 31, 33, 40, 53–62 (nature des dépenses) + Total"
+    ],
+    "lignes_html": [
+      [
+        "10–62",
+        "Personnel, mobilier, abonnements, alimentation, fournitures, entretien, carburant, divers, Total",
+        "",
+        "",
+        ""
+      ]
+    ],
+    "ecarts": [
+      "PDF détaille les codes et libellés ligne par ligne ; HTML condense « 10–62 / Personnel, mobilier, ..., Total ».",
+      "OCR du PDF montre les codes 55/56/57 consécutifs ; la correspondance exacte code ↔ libellé doit être vérifiée visuellement."
+    ],
+    "statut": "a_confirmer_visuellement",
+    "limites": [
+      "En-tête sombre : « Ressources propres » et « Total » partiellement fragmentés en OCR.",
+      "Alignement code ↔ libellé autour de 55/56/57/58 et code 62 non entièrement confirmé ; valeurs non relevées."
+    ],
+    "a_confirmer_visuellement": [
+      "Confirmer visuellement la séquence complète des codes 10→62 et l’alignement de chaque libellé.",
+      "Confirmer l’intitulé exact des colonnes « BGE / Ressources propres / Total »."
+    ],
+    "pret_pour_mapping_automatique": false
+  }
+]
