@@ -1,0 +1,541 @@
+﻿code_tableau;titre;section;services_attribues;ligne;cle_ligne;libelle_ligne;type_ligne;colonne;cle_colonne;entete_hierarchique;statut;formule;sources;colspan;rowspan
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L1;medecine_generale;Médecine Générale;SECTION;C1;libelle;Activités par service;SEC;;;9;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L2;medecine_generale_r1;Nombre de consultants;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L2;medecine_generale_r1;Nombre de consultants;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L2;medecine_generale_r1;Nombre de consultants;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L2;medecine_generale_r1;Nombre de consultants;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L2;medecine_generale_r1;Nombre de consultants;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L2;medecine_generale_r1;Nombre de consultants;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L2;medecine_generale_r1;Nombre de consultants;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L2;medecine_generale_r1;Nombre de consultants;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L2;medecine_generale_r1;Nombre de consultants;S;C9;total;Total;T;sl;L2.C2+L2.C3+L2.C4+L2.C5+L2.C6+L2.C7+L2.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L3;medecine_generale_r2;Nombre de consultations;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L3;medecine_generale_r2;Nombre de consultations;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L3;medecine_generale_r2;Nombre de consultations;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L3;medecine_generale_r2;Nombre de consultations;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L3;medecine_generale_r2;Nombre de consultations;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L3;medecine_generale_r2;Nombre de consultations;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L3;medecine_generale_r2;Nombre de consultations;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L3;medecine_generale_r2;Nombre de consultations;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L3;medecine_generale_r2;Nombre de consultations;S;C9;total;Total;T;sl;L3.C2+L3.C3+L3.C4+L3.C5+L3.C6+L3.C7+L3.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L4;medecine_generale_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L4;medecine_generale_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L4;medecine_generale_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L4;medecine_generale_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L4;medecine_generale_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L4;medecine_generale_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L4;medecine_generale_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L4;medecine_generale_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L4;medecine_generale_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C9;total;Total;T;sl;L4.C2+L4.C3+L4.C4+L4.C5+L4.C6+L4.C7+L4.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L5;medecine_generale_r4;Nombre de référés vers une autre structure sanitaire;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L5;medecine_generale_r4;Nombre de référés vers une autre structure sanitaire;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L5;medecine_generale_r4;Nombre de référés vers une autre structure sanitaire;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L5;medecine_generale_r4;Nombre de référés vers une autre structure sanitaire;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L5;medecine_generale_r4;Nombre de référés vers une autre structure sanitaire;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L5;medecine_generale_r4;Nombre de référés vers une autre structure sanitaire;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L5;medecine_generale_r4;Nombre de référés vers une autre structure sanitaire;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L5;medecine_generale_r4;Nombre de référés vers une autre structure sanitaire;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L5;medecine_generale_r4;Nombre de référés vers une autre structure sanitaire;S;C9;total;Total;T;sl;L5.C2+L5.C3+L5.C4+L5.C5+L5.C6+L5.C7+L5.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L6;pediatrie;Pédiatrie;SECTION;C1;libelle;Activités par service;SEC;;;9;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L7;pediatrie_r1;Nombre de consultants;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L7;pediatrie_r1;Nombre de consultants;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L7;pediatrie_r1;Nombre de consultants;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L7;pediatrie_r1;Nombre de consultants;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L7;pediatrie_r1;Nombre de consultants;S;C5;15_19;15-19 ans;B;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L7;pediatrie_r1;Nombre de consultants;S;C6;20_24;20-24 ans;B;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L7;pediatrie_r1;Nombre de consultants;S;C7;25_49;25-49 ans;B;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L7;pediatrie_r1;Nombre de consultants;S;C8;50_plus;50 ans et +;B;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L7;pediatrie_r1;Nombre de consultants;S;C9;total;Total;T;sl;L7.C2+L7.C3+L7.C4;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L8;pediatrie_r2;Nombre de consultations;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L8;pediatrie_r2;Nombre de consultations;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L8;pediatrie_r2;Nombre de consultations;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L8;pediatrie_r2;Nombre de consultations;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L8;pediatrie_r2;Nombre de consultations;S;C5;15_19;15-19 ans;B;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L8;pediatrie_r2;Nombre de consultations;S;C6;20_24;20-24 ans;B;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L8;pediatrie_r2;Nombre de consultations;S;C7;25_49;25-49 ans;B;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L8;pediatrie_r2;Nombre de consultations;S;C8;50_plus;50 ans et +;B;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L8;pediatrie_r2;Nombre de consultations;S;C9;total;Total;T;sl;L8.C2+L8.C3+L8.C4;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L9;pediatrie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L9;pediatrie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L9;pediatrie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L9;pediatrie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L9;pediatrie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C5;15_19;15-19 ans;B;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L9;pediatrie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C6;20_24;20-24 ans;B;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L9;pediatrie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C7;25_49;25-49 ans;B;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L9;pediatrie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C8;50_plus;50 ans et +;B;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L9;pediatrie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C9;total;Total;T;sl;L9.C2+L9.C3+L9.C4;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L10;pediatrie_r4;Nombre de cas référés vers une autre structure sanitaire;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L10;pediatrie_r4;Nombre de cas référés vers une autre structure sanitaire;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L10;pediatrie_r4;Nombre de cas référés vers une autre structure sanitaire;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L10;pediatrie_r4;Nombre de cas référés vers une autre structure sanitaire;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L10;pediatrie_r4;Nombre de cas référés vers une autre structure sanitaire;S;C5;15_19;15-19 ans;B;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L10;pediatrie_r4;Nombre de cas référés vers une autre structure sanitaire;S;C6;20_24;20-24 ans;B;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L10;pediatrie_r4;Nombre de cas référés vers une autre structure sanitaire;S;C7;25_49;25-49 ans;B;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L10;pediatrie_r4;Nombre de cas référés vers une autre structure sanitaire;S;C8;50_plus;50 ans et +;B;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L10;pediatrie_r4;Nombre de cas référés vers une autre structure sanitaire;S;C9;total;Total;T;sl;L10.C2+L10.C3+L10.C4;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L11;gynecologie_obstetrique;Gynécologie-obstétrique;SECTION;C1;libelle;Activités par service;SEC;;;9;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L12;gynecologie_obstetrique_r1;Nombre de consultants;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L12;gynecologie_obstetrique_r1;Nombre de consultants;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L12;gynecologie_obstetrique_r1;Nombre de consultants;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L12;gynecologie_obstetrique_r1;Nombre de consultants;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L12;gynecologie_obstetrique_r1;Nombre de consultants;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L12;gynecologie_obstetrique_r1;Nombre de consultants;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L12;gynecologie_obstetrique_r1;Nombre de consultants;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L12;gynecologie_obstetrique_r1;Nombre de consultants;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L12;gynecologie_obstetrique_r1;Nombre de consultants;S;C9;total;Total;T;sl;L12.C2+L12.C3+L12.C4+L12.C5+L12.C6+L12.C7+L12.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L13;gynecologie_obstetrique_r2;Nombre de consultations;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L13;gynecologie_obstetrique_r2;Nombre de consultations;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L13;gynecologie_obstetrique_r2;Nombre de consultations;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L13;gynecologie_obstetrique_r2;Nombre de consultations;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L13;gynecologie_obstetrique_r2;Nombre de consultations;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L13;gynecologie_obstetrique_r2;Nombre de consultations;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L13;gynecologie_obstetrique_r2;Nombre de consultations;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L13;gynecologie_obstetrique_r2;Nombre de consultations;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L13;gynecologie_obstetrique_r2;Nombre de consultations;S;C9;total;Total;T;sl;L13.C2+L13.C3+L13.C4+L13.C5+L13.C6+L13.C7+L13.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L14;gynecologie_obstetrique_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L14;gynecologie_obstetrique_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L14;gynecologie_obstetrique_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L14;gynecologie_obstetrique_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L14;gynecologie_obstetrique_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L14;gynecologie_obstetrique_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L14;gynecologie_obstetrique_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L14;gynecologie_obstetrique_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L14;gynecologie_obstetrique_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C9;total;Total;T;sl;L14.C2+L14.C3+L14.C4+L14.C5+L14.C6+L14.C7+L14.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L15;gynecologie_obstetrique_r4;Nombre de référés vers une autre structure sanitaire;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L15;gynecologie_obstetrique_r4;Nombre de référés vers une autre structure sanitaire;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L15;gynecologie_obstetrique_r4;Nombre de référés vers une autre structure sanitaire;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L15;gynecologie_obstetrique_r4;Nombre de référés vers une autre structure sanitaire;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L15;gynecologie_obstetrique_r4;Nombre de référés vers une autre structure sanitaire;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L15;gynecologie_obstetrique_r4;Nombre de référés vers une autre structure sanitaire;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L15;gynecologie_obstetrique_r4;Nombre de référés vers une autre structure sanitaire;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L15;gynecologie_obstetrique_r4;Nombre de référés vers une autre structure sanitaire;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L15;gynecologie_obstetrique_r4;Nombre de référés vers une autre structure sanitaire;S;C9;total;Total;T;sl;L15.C2+L15.C3+L15.C4+L15.C5+L15.C6+L15.C7+L15.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L16;orl;ORL;SECTION;C1;libelle;Activités par service;SEC;;;9;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L17;orl_r1;Nombre de consultants;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L17;orl_r1;Nombre de consultants;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L17;orl_r1;Nombre de consultants;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L17;orl_r1;Nombre de consultants;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L17;orl_r1;Nombre de consultants;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L17;orl_r1;Nombre de consultants;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L17;orl_r1;Nombre de consultants;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L17;orl_r1;Nombre de consultants;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L17;orl_r1;Nombre de consultants;S;C9;total;Total;T;sl;L17.C2+L17.C3+L17.C4+L17.C5+L17.C6+L17.C7+L17.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L18;orl_r2;Nombre de consultations;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L18;orl_r2;Nombre de consultations;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L18;orl_r2;Nombre de consultations;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L18;orl_r2;Nombre de consultations;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L18;orl_r2;Nombre de consultations;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L18;orl_r2;Nombre de consultations;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L18;orl_r2;Nombre de consultations;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L18;orl_r2;Nombre de consultations;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L18;orl_r2;Nombre de consultations;S;C9;total;Total;T;sl;L18.C2+L18.C3+L18.C4+L18.C5+L18.C6+L18.C7+L18.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L19;orl_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L19;orl_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L19;orl_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L19;orl_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L19;orl_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L19;orl_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L19;orl_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L19;orl_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L19;orl_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C9;total;Total;T;sl;L19.C2+L19.C3+L19.C4+L19.C5+L19.C6+L19.C7+L19.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L20;orl_r4;Nombre de référés vers une autre structure sanitaire;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L20;orl_r4;Nombre de référés vers une autre structure sanitaire;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L20;orl_r4;Nombre de référés vers une autre structure sanitaire;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L20;orl_r4;Nombre de référés vers une autre structure sanitaire;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L20;orl_r4;Nombre de référés vers une autre structure sanitaire;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L20;orl_r4;Nombre de référés vers une autre structure sanitaire;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L20;orl_r4;Nombre de référés vers une autre structure sanitaire;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L20;orl_r4;Nombre de référés vers une autre structure sanitaire;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L20;orl_r4;Nombre de référés vers une autre structure sanitaire;S;C9;total;Total;T;sl;L20.C2+L20.C3+L20.C4+L20.C5+L20.C6+L20.C7+L20.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L21;chirurgie;Chirurgie;SECTION;C1;libelle;Activités par service;SEC;;;9;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L22;chirurgie_r1;Nombre de consultants;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L22;chirurgie_r1;Nombre de consultants;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L22;chirurgie_r1;Nombre de consultants;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L22;chirurgie_r1;Nombre de consultants;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L22;chirurgie_r1;Nombre de consultants;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L22;chirurgie_r1;Nombre de consultants;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L22;chirurgie_r1;Nombre de consultants;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L22;chirurgie_r1;Nombre de consultants;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L22;chirurgie_r1;Nombre de consultants;S;C9;total;Total;T;sl;L22.C2+L22.C3+L22.C4+L22.C5+L22.C6+L22.C7+L22.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L23;chirurgie_r2;Nombre de consultations;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L23;chirurgie_r2;Nombre de consultations;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L23;chirurgie_r2;Nombre de consultations;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L23;chirurgie_r2;Nombre de consultations;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L23;chirurgie_r2;Nombre de consultations;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L23;chirurgie_r2;Nombre de consultations;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L23;chirurgie_r2;Nombre de consultations;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L23;chirurgie_r2;Nombre de consultations;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L23;chirurgie_r2;Nombre de consultations;S;C9;total;Total;T;sl;L23.C2+L23.C3+L23.C4+L23.C5+L23.C6+L23.C7+L23.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L24;chirurgie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L24;chirurgie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L24;chirurgie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L24;chirurgie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L24;chirurgie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L24;chirurgie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L24;chirurgie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L24;chirurgie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L24;chirurgie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C9;total;Total;T;sl;L24.C2+L24.C3+L24.C4+L24.C5+L24.C6+L24.C7+L24.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L25;chirurgie_r4;Nombre de référés vers une autre structure sanitaire;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L25;chirurgie_r4;Nombre de référés vers une autre structure sanitaire;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L25;chirurgie_r4;Nombre de référés vers une autre structure sanitaire;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L25;chirurgie_r4;Nombre de référés vers une autre structure sanitaire;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L25;chirurgie_r4;Nombre de référés vers une autre structure sanitaire;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L25;chirurgie_r4;Nombre de référés vers une autre structure sanitaire;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L25;chirurgie_r4;Nombre de référés vers une autre structure sanitaire;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L25;chirurgie_r4;Nombre de référés vers une autre structure sanitaire;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L25;chirurgie_r4;Nombre de référés vers une autre structure sanitaire;S;C9;total;Total;T;sl;L25.C2+L25.C3+L25.C4+L25.C5+L25.C6+L25.C7+L25.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L26;ophtalmologie;Ophtalmologie;SECTION;C1;libelle;Activités par service;SEC;;;9;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L27;ophtalmologie_r1;Nombre de consultants;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L27;ophtalmologie_r1;Nombre de consultants;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L27;ophtalmologie_r1;Nombre de consultants;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L27;ophtalmologie_r1;Nombre de consultants;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L27;ophtalmologie_r1;Nombre de consultants;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L27;ophtalmologie_r1;Nombre de consultants;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L27;ophtalmologie_r1;Nombre de consultants;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L27;ophtalmologie_r1;Nombre de consultants;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L27;ophtalmologie_r1;Nombre de consultants;S;C9;total;Total;T;sl;L27.C2+L27.C3+L27.C4+L27.C5+L27.C6+L27.C7+L27.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L28;ophtalmologie_r2;Nombre de consultations;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L28;ophtalmologie_r2;Nombre de consultations;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L28;ophtalmologie_r2;Nombre de consultations;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L28;ophtalmologie_r2;Nombre de consultations;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L28;ophtalmologie_r2;Nombre de consultations;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L28;ophtalmologie_r2;Nombre de consultations;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L28;ophtalmologie_r2;Nombre de consultations;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L28;ophtalmologie_r2;Nombre de consultations;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L28;ophtalmologie_r2;Nombre de consultations;S;C9;total;Total;T;sl;L28.C2+L28.C3+L28.C4+L28.C5+L28.C6+L28.C7+L28.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L29;ophtalmologie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L29;ophtalmologie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L29;ophtalmologie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L29;ophtalmologie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L29;ophtalmologie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L29;ophtalmologie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L29;ophtalmologie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L29;ophtalmologie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L29;ophtalmologie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C9;total;Total;T;sl;L29.C2+L29.C3+L29.C4+L29.C5+L29.C6+L29.C7+L29.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L30;ophtalmologie_r4;Nombre de référés vers une autre structure sanitaire;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L30;ophtalmologie_r4;Nombre de référés vers une autre structure sanitaire;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L30;ophtalmologie_r4;Nombre de référés vers une autre structure sanitaire;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L30;ophtalmologie_r4;Nombre de référés vers une autre structure sanitaire;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L30;ophtalmologie_r4;Nombre de référés vers une autre structure sanitaire;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L30;ophtalmologie_r4;Nombre de référés vers une autre structure sanitaire;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L30;ophtalmologie_r4;Nombre de référés vers une autre structure sanitaire;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L30;ophtalmologie_r4;Nombre de référés vers une autre structure sanitaire;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L30;ophtalmologie_r4;Nombre de référés vers une autre structure sanitaire;S;C9;total;Total;T;sl;L30.C2+L30.C3+L30.C4+L30.C5+L30.C6+L30.C7+L30.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L31;dermatologie;Dermatologie;SECTION;C1;libelle;Activités par service;SEC;;;9;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L32;dermatologie_r1;Nombre de consultants;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L32;dermatologie_r1;Nombre de consultants;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L32;dermatologie_r1;Nombre de consultants;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L32;dermatologie_r1;Nombre de consultants;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L32;dermatologie_r1;Nombre de consultants;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L32;dermatologie_r1;Nombre de consultants;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L32;dermatologie_r1;Nombre de consultants;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L32;dermatologie_r1;Nombre de consultants;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L32;dermatologie_r1;Nombre de consultants;S;C9;total;Total;T;sl;L32.C2+L32.C3+L32.C4+L32.C5+L32.C6+L32.C7+L32.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L33;dermatologie_r2;Nombre de consultations;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L33;dermatologie_r2;Nombre de consultations;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L33;dermatologie_r2;Nombre de consultations;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L33;dermatologie_r2;Nombre de consultations;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L33;dermatologie_r2;Nombre de consultations;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L33;dermatologie_r2;Nombre de consultations;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L33;dermatologie_r2;Nombre de consultations;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L33;dermatologie_r2;Nombre de consultations;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L33;dermatologie_r2;Nombre de consultations;S;C9;total;Total;T;sl;L33.C2+L33.C3+L33.C4+L33.C5+L33.C6+L33.C7+L33.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L34;dermatologie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L34;dermatologie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L34;dermatologie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L34;dermatologie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L34;dermatologie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L34;dermatologie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L34;dermatologie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L34;dermatologie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L34;dermatologie_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C9;total;Total;T;sl;L34.C2+L34.C3+L34.C4+L34.C5+L34.C6+L34.C7+L34.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L35;dermatologie_r4;Nombre de référés vers une autre structure sanitaire;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L35;dermatologie_r4;Nombre de référés vers une autre structure sanitaire;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L35;dermatologie_r4;Nombre de référés vers une autre structure sanitaire;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L35;dermatologie_r4;Nombre de référés vers une autre structure sanitaire;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L35;dermatologie_r4;Nombre de référés vers une autre structure sanitaire;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L35;dermatologie_r4;Nombre de référés vers une autre structure sanitaire;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L35;dermatologie_r4;Nombre de référés vers une autre structure sanitaire;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L35;dermatologie_r4;Nombre de référés vers une autre structure sanitaire;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L35;dermatologie_r4;Nombre de référés vers une autre structure sanitaire;S;C9;total;Total;T;sl;L35.C2+L35.C3+L35.C4+L35.C5+L35.C6+L35.C7+L35.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L36;cabinet_dentaire;Cabinet Dentaire;SECTION;C1;libelle;Activités par service;SEC;;;9;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L37;cabinet_dentaire_r1;Nombre de consultants;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L37;cabinet_dentaire_r1;Nombre de consultants;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L37;cabinet_dentaire_r1;Nombre de consultants;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L37;cabinet_dentaire_r1;Nombre de consultants;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L37;cabinet_dentaire_r1;Nombre de consultants;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L37;cabinet_dentaire_r1;Nombre de consultants;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L37;cabinet_dentaire_r1;Nombre de consultants;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L37;cabinet_dentaire_r1;Nombre de consultants;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L37;cabinet_dentaire_r1;Nombre de consultants;S;C9;total;Total;T;sl;L37.C2+L37.C3+L37.C4+L37.C5+L37.C6+L37.C7+L37.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L38;cabinet_dentaire_r2;Nombre de consultations;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L38;cabinet_dentaire_r2;Nombre de consultations;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L38;cabinet_dentaire_r2;Nombre de consultations;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L38;cabinet_dentaire_r2;Nombre de consultations;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L38;cabinet_dentaire_r2;Nombre de consultations;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L38;cabinet_dentaire_r2;Nombre de consultations;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L38;cabinet_dentaire_r2;Nombre de consultations;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L38;cabinet_dentaire_r2;Nombre de consultations;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L38;cabinet_dentaire_r2;Nombre de consultations;S;C9;total;Total;T;sl;L38.C2+L38.C3+L38.C4+L38.C5+L38.C6+L38.C7+L38.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L39;cabinet_dentaire_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L39;cabinet_dentaire_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L39;cabinet_dentaire_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L39;cabinet_dentaire_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L39;cabinet_dentaire_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L39;cabinet_dentaire_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L39;cabinet_dentaire_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L39;cabinet_dentaire_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L39;cabinet_dentaire_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C9;total;Total;T;sl;L39.C2+L39.C3+L39.C4+L39.C5+L39.C6+L39.C7+L39.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L40;cabinet_dentaire_r4;Nombre de référés vers une autre structure sanitaire;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L40;cabinet_dentaire_r4;Nombre de référés vers une autre structure sanitaire;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L40;cabinet_dentaire_r4;Nombre de référés vers une autre structure sanitaire;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L40;cabinet_dentaire_r4;Nombre de référés vers une autre structure sanitaire;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L40;cabinet_dentaire_r4;Nombre de référés vers une autre structure sanitaire;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L40;cabinet_dentaire_r4;Nombre de référés vers une autre structure sanitaire;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L40;cabinet_dentaire_r4;Nombre de référés vers une autre structure sanitaire;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L40;cabinet_dentaire_r4;Nombre de référés vers une autre structure sanitaire;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L40;cabinet_dentaire_r4;Nombre de référés vers une autre structure sanitaire;S;C9;total;Total;T;sl;L40.C2+L40.C3+L40.C4+L40.C5+L40.C6+L40.C7+L40.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L41;urgences;Urgences;SECTION;C1;libelle;Activités par service;SEC;;;9;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L42;urgences_r1;Nombre de consultants;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L42;urgences_r1;Nombre de consultants;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L42;urgences_r1;Nombre de consultants;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L42;urgences_r1;Nombre de consultants;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L42;urgences_r1;Nombre de consultants;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L42;urgences_r1;Nombre de consultants;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L42;urgences_r1;Nombre de consultants;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L42;urgences_r1;Nombre de consultants;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L42;urgences_r1;Nombre de consultants;S;C9;total;Total;T;sl;L42.C2+L42.C3+L42.C4+L42.C5+L42.C6+L42.C7+L42.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L43;urgences_r2;Nombre de consultations;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L43;urgences_r2;Nombre de consultations;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L43;urgences_r2;Nombre de consultations;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L43;urgences_r2;Nombre de consultations;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L43;urgences_r2;Nombre de consultations;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L43;urgences_r2;Nombre de consultations;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L43;urgences_r2;Nombre de consultations;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L43;urgences_r2;Nombre de consultations;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L43;urgences_r2;Nombre de consultations;S;C9;total;Total;T;sl;L43.C2+L43.C3+L43.C4+L43.C5+L43.C6+L43.C7+L43.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L44;urgences_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L44;urgences_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L44;urgences_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L44;urgences_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L44;urgences_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L44;urgences_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L44;urgences_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L44;urgences_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L44;urgences_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C9;total;Total;T;sl;L44.C2+L44.C3+L44.C4+L44.C5+L44.C6+L44.C7+L44.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L45;urgences_r4;Nombre de référés vers une autre structure sanitaire;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L45;urgences_r4;Nombre de référés vers une autre structure sanitaire;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L45;urgences_r4;Nombre de référés vers une autre structure sanitaire;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L45;urgences_r4;Nombre de référés vers une autre structure sanitaire;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L45;urgences_r4;Nombre de référés vers une autre structure sanitaire;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L45;urgences_r4;Nombre de référés vers une autre structure sanitaire;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L45;urgences_r4;Nombre de référés vers une autre structure sanitaire;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L45;urgences_r4;Nombre de référés vers une autre structure sanitaire;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L45;urgences_r4;Nombre de référés vers une autre structure sanitaire;S;C9;total;Total;T;sl;L45.C2+L45.C3+L45.C4+L45.C5+L45.C6+L45.C7+L45.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L46;autres_services;Autres services;SECTION;C1;libelle;Activités par service;SEC;;;9;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L47;autres_services_r1;Nombre de consultants;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L47;autres_services_r1;Nombre de consultants;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L47;autres_services_r1;Nombre de consultants;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L47;autres_services_r1;Nombre de consultants;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L47;autres_services_r1;Nombre de consultants;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L47;autres_services_r1;Nombre de consultants;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L47;autres_services_r1;Nombre de consultants;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L47;autres_services_r1;Nombre de consultants;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L47;autres_services_r1;Nombre de consultants;S;C9;total;Total;T;sl;L47.C2+L47.C3+L47.C4+L47.C5+L47.C6+L47.C7+L47.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L48;autres_services_r2;Nombre de consultations;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L48;autres_services_r2;Nombre de consultations;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L48;autres_services_r2;Nombre de consultations;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L48;autres_services_r2;Nombre de consultations;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L48;autres_services_r2;Nombre de consultations;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L48;autres_services_r2;Nombre de consultations;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L48;autres_services_r2;Nombre de consultations;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L48;autres_services_r2;Nombre de consultations;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L48;autres_services_r2;Nombre de consultations;S;C9;total;Total;T;sl;L48.C2+L48.C3+L48.C4+L48.C5+L48.C6+L48.C7+L48.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L49;autres_services_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L49;autres_services_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L49;autres_services_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L49;autres_services_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L49;autres_services_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L49;autres_services_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L49;autres_services_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L49;autres_services_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L49;autres_services_r3;Nombre de référés d'une autre structure sanitaire reçus;S;C9;total;Total;T;sl;L49.C2+L49.C3+L49.C4+L49.C5+L49.C6+L49.C7+L49.C8;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L50;autres_services_r4;Nombre de référés vers une autre structure sanitaire;S;C1;libelle;Activités par service;L;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L50;autres_services_r4;Nombre de référés vers une autre structure sanitaire;S;C2;0_4;0-4 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L50;autres_services_r4;Nombre de référés vers une autre structure sanitaire;S;C3;5_9;5-9 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L50;autres_services_r4;Nombre de référés vers une autre structure sanitaire;S;C4;10_14;10-14 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L50;autres_services_r4;Nombre de référés vers une autre structure sanitaire;S;C5;15_19;15-19 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L50;autres_services_r4;Nombre de référés vers une autre structure sanitaire;S;C6;20_24;20-24 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L50;autres_services_r4;Nombre de référés vers une autre structure sanitaire;S;C7;25_49;25-49 ans;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L50;autres_services_r4;Nombre de référés vers une autre structure sanitaire;S;C8;50_plus;50 ans et +;S;;;1;1
+1;Activités de consultations curatives;I;MED-GEN|PED|GYNECO|ORL|CHIR|OPHTALMO|DERMATO|DENTAIRE|URGENCES;L50;autres_services_r4;Nombre de référés vers une autre structure sanitaire;S;C9;total;Total;T;sl;L50.C2+L50.C3+L50.C4+L50.C5+L50.C6+L50.C7+L50.C8;1;1
+3;Consultations prénatales;I;MATERNITE;L1;cpn1_1er_trimestre;CPN1 au cours du 1er trimestre de la grossesse;S;C1;libelle;Femmes enceintes reçues;L;;;1;1
+3;Consultations prénatales;I;MATERNITE;L1;cpn1_1er_trimestre;CPN1 au cours du 1er trimestre de la grossesse;S;C2;nombre;Nombre;S;;;1;1
+3;Consultations prénatales;I;MATERNITE;L2;cpn1_autre_trimestre;CPN1 autre trimestre de la grossesse;S;C1;libelle;Femmes enceintes reçues;L;;;1;1
+3;Consultations prénatales;I;MATERNITE;L2;cpn1_autre_trimestre;CPN1 autre trimestre de la grossesse;S;C2;nombre;Nombre;S;;;1;1
+3;Consultations prénatales;I;MATERNITE;L3;total_cpn1;Total CPN 1;T;C1;libelle;Femmes enceintes reçues;L;;;1;1
+3;Consultations prénatales;I;MATERNITE;L3;total_cpn1;Total CPN 1;T;C2;nombre;Nombre;T;sc;L1.C2+L2.C2;1;1
+3;Consultations prénatales;I;MATERNITE;L4;cpn2;CPN2;S;C1;libelle;Femmes enceintes reçues;L;;;1;1
+3;Consultations prénatales;I;MATERNITE;L4;cpn2;CPN2;S;C2;nombre;Nombre;S;;;1;1
+3;Consultations prénatales;I;MATERNITE;L5;cpn3;CPN3;S;C1;libelle;Femmes enceintes reçues;L;;;1;1
+3;Consultations prénatales;I;MATERNITE;L5;cpn3;CPN3;S;C2;nombre;Nombre;S;;;1;1
+3;Consultations prénatales;I;MATERNITE;L6;cpn4_9e_mois;CPN4 au 9ème mois de la grossesse;S;C1;libelle;Femmes enceintes reçues;L;;;1;1
+3;Consultations prénatales;I;MATERNITE;L6;cpn4_9e_mois;CPN4 au 9ème mois de la grossesse;S;C2;nombre;Nombre;S;;;1;1
+3;Consultations prénatales;I;MATERNITE;L7;cpn4_autre_trimestre;CPN4 autre trimestre de la grossesse;S;C1;libelle;Femmes enceintes reçues;L;;;1;1
+3;Consultations prénatales;I;MATERNITE;L7;cpn4_autre_trimestre;CPN4 autre trimestre de la grossesse;S;C2;nombre;Nombre;S;;;1;1
+3;Consultations prénatales;I;MATERNITE;L8;cpn5_et_plus;CPN5 et plus;S;C1;libelle;Femmes enceintes reçues;L;;;1;1
+3;Consultations prénatales;I;MATERNITE;L8;cpn5_et_plus;CPN5 et plus;S;C2;nombre;Nombre;S;;;1;1
+13a;État nutritionnel;I;PED;L1;evaluation_nutritionnelle;Nombre de personnes ayant bénéficié d'une évaluation nutritionnelle (prise poids et taille);S;C1;libelle;Indicateurs > M;L;;;1;1
+13a;État nutritionnel;I;PED;L1;evaluation_nutritionnelle;Nombre de personnes ayant bénéficié d'une évaluation nutritionnelle (prise poids et taille);S;C2;0_5_m;0-5 mois > F;S;;;1;1
+13a;État nutritionnel;I;PED;L1;evaluation_nutritionnelle;Nombre de personnes ayant bénéficié d'une évaluation nutritionnelle (prise poids et taille);S;C3;0_5_f;0-5 mois > M;S;;;1;1
+13a;État nutritionnel;I;PED;L1;evaluation_nutritionnelle;Nombre de personnes ayant bénéficié d'une évaluation nutritionnelle (prise poids et taille);S;C4;6_11_m;6-11 mois > F;S;;;1;1
+13a;État nutritionnel;I;PED;L1;evaluation_nutritionnelle;Nombre de personnes ayant bénéficié d'une évaluation nutritionnelle (prise poids et taille);S;C5;6_11_f;6-11 mois > M;S;;;1;1
+13a;État nutritionnel;I;PED;L1;evaluation_nutritionnelle;Nombre de personnes ayant bénéficié d'une évaluation nutritionnelle (prise poids et taille);S;C6;12_23_m;12-23 mois > F;S;;;1;1
+13a;État nutritionnel;I;PED;L1;evaluation_nutritionnelle;Nombre de personnes ayant bénéficié d'une évaluation nutritionnelle (prise poids et taille);S;C7;12_23_f;12-23 mois > M;S;;;1;1
+13a;État nutritionnel;I;PED;L1;evaluation_nutritionnelle;Nombre de personnes ayant bénéficié d'une évaluation nutritionnelle (prise poids et taille);S;C8;24_59_m;24-59 mois > F;S;;;1;1
+13a;État nutritionnel;I;PED;L1;evaluation_nutritionnelle;Nombre de personnes ayant bénéficié d'une évaluation nutritionnelle (prise poids et taille);S;C9;24_59_f;24-59 mois > M;S;;;1;1
+13a;État nutritionnel;I;PED;L1;evaluation_nutritionnelle;Nombre de personnes ayant bénéficié d'une évaluation nutritionnelle (prise poids et taille);S;C10;5_9_m;5-9 ans > F;S;;;1;1
+13a;État nutritionnel;I;PED;L1;evaluation_nutritionnelle;Nombre de personnes ayant bénéficié d'une évaluation nutritionnelle (prise poids et taille);S;C11;5_9_f;5-9 ans > M;S;;;1;1
+13a;État nutritionnel;I;PED;L1;evaluation_nutritionnelle;Nombre de personnes ayant bénéficié d'une évaluation nutritionnelle (prise poids et taille);S;C12;10_14_m;10-14 ans > F;S;;;1;1
+13a;État nutritionnel;I;PED;L1;evaluation_nutritionnelle;Nombre de personnes ayant bénéficié d'une évaluation nutritionnelle (prise poids et taille);S;C13;10_14_f;10-14 ans > M;S;;;1;1
+13a;État nutritionnel;I;PED;L1;evaluation_nutritionnelle;Nombre de personnes ayant bénéficié d'une évaluation nutritionnelle (prise poids et taille);S;C14;15_19_m;15-19 ans > F;S;;;1;1
+13a;État nutritionnel;I;PED;L1;evaluation_nutritionnelle;Nombre de personnes ayant bénéficié d'une évaluation nutritionnelle (prise poids et taille);S;C15;15_19_f;15-19 ans > M;S;;;1;1
+13a;État nutritionnel;I;PED;L1;evaluation_nutritionnelle;Nombre de personnes ayant bénéficié d'une évaluation nutritionnelle (prise poids et taille);S;C16;20_24_m;20-24 ans > F;S;;;1;1
+13a;État nutritionnel;I;PED;L1;evaluation_nutritionnelle;Nombre de personnes ayant bénéficié d'une évaluation nutritionnelle (prise poids et taille);S;C17;20_24_f;20-24 ans > M;S;;;1;1
+13a;État nutritionnel;I;PED;L1;evaluation_nutritionnelle;Nombre de personnes ayant bénéficié d'une évaluation nutritionnelle (prise poids et taille);S;C18;25_plus_m;25 ans et + > F;S;;;1;1
+13a;État nutritionnel;I;PED;L1;evaluation_nutritionnelle;Nombre de personnes ayant bénéficié d'une évaluation nutritionnelle (prise poids et taille);S;C19;25_plus_f;25 ans et +;S;;;1;1
+13a;État nutritionnel;I;PED;L1;evaluation_nutritionnelle;Nombre de personnes ayant bénéficié d'une évaluation nutritionnelle (prise poids et taille);S;C20;fe;F.E.;S;;;1;1
+13a;État nutritionnel;I;PED;L1;evaluation_nutritionnelle;Nombre de personnes ayant bénéficié d'une évaluation nutritionnelle (prise poids et taille);S;C21;fa;F.A.;S;;;1;1
+13a;État nutritionnel;I;PED;L1;evaluation_nutritionnelle;Nombre de personnes ayant bénéficié d'une évaluation nutritionnelle (prise poids et taille);S;C22;total;Total;T;sl;L1.C2+L1.C3+L1.C4+L1.C5+L1.C6+L1.C7+L1.C8+L1.C9+L1.C10+L1.C11+L1.C12+L1.C13+L1.C14+L1.C15+L1.C16+L1.C17+L1.C18+L1.C19+L1.C20+L1.C21;1;1
+13a;État nutritionnel;I;PED;L2;mas_sans_complication;Malnutris aiguës sévères sans complication;S;C1;libelle;Indicateurs > M;L;;;1;1
+13a;État nutritionnel;I;PED;L2;mas_sans_complication;Malnutris aiguës sévères sans complication;S;C2;0_5_m;0-5 mois > F;S;;;1;1
+13a;État nutritionnel;I;PED;L2;mas_sans_complication;Malnutris aiguës sévères sans complication;S;C3;0_5_f;0-5 mois > M;S;;;1;1
+13a;État nutritionnel;I;PED;L2;mas_sans_complication;Malnutris aiguës sévères sans complication;S;C4;6_11_m;6-11 mois > F;S;;;1;1
+13a;État nutritionnel;I;PED;L2;mas_sans_complication;Malnutris aiguës sévères sans complication;S;C5;6_11_f;6-11 mois > M;S;;;1;1
+13a;État nutritionnel;I;PED;L2;mas_sans_complication;Malnutris aiguës sévères sans complication;S;C6;12_23_m;12-23 mois > F;S;;;1;1
+13a;État nutritionnel;I;PED;L2;mas_sans_complication;Malnutris aiguës sévères sans complication;S;C7;12_23_f;12-23 mois > M;S;;;1;1
+13a;État nutritionnel;I;PED;L2;mas_sans_complication;Malnutris aiguës sévères sans complication;S;C8;24_59_m;24-59 mois > F;S;;;1;1
+13a;État nutritionnel;I;PED;L2;mas_sans_complication;Malnutris aiguës sévères sans complication;S;C9;24_59_f;24-59 mois > M;S;;;1;1
+13a;État nutritionnel;I;PED;L2;mas_sans_complication;Malnutris aiguës sévères sans complication;S;C10;5_9_m;5-9 ans > F;S;;;1;1
+13a;État nutritionnel;I;PED;L2;mas_sans_complication;Malnutris aiguës sévères sans complication;S;C11;5_9_f;5-9 ans > M;S;;;1;1
+13a;État nutritionnel;I;PED;L2;mas_sans_complication;Malnutris aiguës sévères sans complication;S;C12;10_14_m;10-14 ans > F;S;;;1;1
+13a;État nutritionnel;I;PED;L2;mas_sans_complication;Malnutris aiguës sévères sans complication;S;C13;10_14_f;10-14 ans > M;S;;;1;1
+13a;État nutritionnel;I;PED;L2;mas_sans_complication;Malnutris aiguës sévères sans complication;S;C14;15_19_m;15-19 ans > F;S;;;1;1
+13a;État nutritionnel;I;PED;L2;mas_sans_complication;Malnutris aiguës sévères sans complication;S;C15;15_19_f;15-19 ans > M;S;;;1;1
+13a;État nutritionnel;I;PED;L2;mas_sans_complication;Malnutris aiguës sévères sans complication;S;C16;20_24_m;20-24 ans > F;S;;;1;1
+13a;État nutritionnel;I;PED;L2;mas_sans_complication;Malnutris aiguës sévères sans complication;S;C17;20_24_f;20-24 ans > M;S;;;1;1
+13a;État nutritionnel;I;PED;L2;mas_sans_complication;Malnutris aiguës sévères sans complication;S;C18;25_plus_m;25 ans et + > F;S;;;1;1
+13a;État nutritionnel;I;PED;L2;mas_sans_complication;Malnutris aiguës sévères sans complication;S;C19;25_plus_f;25 ans et +;S;;;1;1
+13a;État nutritionnel;I;PED;L2;mas_sans_complication;Malnutris aiguës sévères sans complication;S;C20;fe;F.E.;S;;;1;1
+13a;État nutritionnel;I;PED;L2;mas_sans_complication;Malnutris aiguës sévères sans complication;S;C21;fa;F.A.;S;;;1;1
+13a;État nutritionnel;I;PED;L2;mas_sans_complication;Malnutris aiguës sévères sans complication;S;C22;total;Total;T;sl;L2.C2+L2.C3+L2.C4+L2.C5+L2.C6+L2.C7+L2.C8+L2.C9+L2.C10+L2.C11+L2.C12+L2.C13+L2.C14+L2.C15+L2.C16+L2.C17+L2.C18+L2.C19+L2.C20+L2.C21;1;1
+13a;État nutritionnel;I;PED;L3;mas_avec_complication;Malnutris aiguës sévères avec complication;S;C1;libelle;Indicateurs > M;L;;;1;1
+13a;État nutritionnel;I;PED;L3;mas_avec_complication;Malnutris aiguës sévères avec complication;S;C2;0_5_m;0-5 mois > F;S;;;1;1
+13a;État nutritionnel;I;PED;L3;mas_avec_complication;Malnutris aiguës sévères avec complication;S;C3;0_5_f;0-5 mois > M;S;;;1;1
+13a;État nutritionnel;I;PED;L3;mas_avec_complication;Malnutris aiguës sévères avec complication;S;C4;6_11_m;6-11 mois > F;S;;;1;1
+13a;État nutritionnel;I;PED;L3;mas_avec_complication;Malnutris aiguës sévères avec complication;S;C5;6_11_f;6-11 mois > M;S;;;1;1
+13a;État nutritionnel;I;PED;L3;mas_avec_complication;Malnutris aiguës sévères avec complication;S;C6;12_23_m;12-23 mois > F;S;;;1;1
+13a;État nutritionnel;I;PED;L3;mas_avec_complication;Malnutris aiguës sévères avec complication;S;C7;12_23_f;12-23 mois > M;S;;;1;1
+13a;État nutritionnel;I;PED;L3;mas_avec_complication;Malnutris aiguës sévères avec complication;S;C8;24_59_m;24-59 mois > F;S;;;1;1
+13a;État nutritionnel;I;PED;L3;mas_avec_complication;Malnutris aiguës sévères avec complication;S;C9;24_59_f;24-59 mois > M;S;;;1;1
+13a;État nutritionnel;I;PED;L3;mas_avec_complication;Malnutris aiguës sévères avec complication;S;C10;5_9_m;5-9 ans > F;S;;;1;1
+13a;État nutritionnel;I;PED;L3;mas_avec_complication;Malnutris aiguës sévères avec complication;S;C11;5_9_f;5-9 ans > M;S;;;1;1
+13a;État nutritionnel;I;PED;L3;mas_avec_complication;Malnutris aiguës sévères avec complication;S;C12;10_14_m;10-14 ans > F;S;;;1;1
+13a;État nutritionnel;I;PED;L3;mas_avec_complication;Malnutris aiguës sévères avec complication;S;C13;10_14_f;10-14 ans > M;S;;;1;1
+13a;État nutritionnel;I;PED;L3;mas_avec_complication;Malnutris aiguës sévères avec complication;S;C14;15_19_m;15-19 ans > F;S;;;1;1
+13a;État nutritionnel;I;PED;L3;mas_avec_complication;Malnutris aiguës sévères avec complication;S;C15;15_19_f;15-19 ans > M;S;;;1;1
+13a;État nutritionnel;I;PED;L3;mas_avec_complication;Malnutris aiguës sévères avec complication;S;C16;20_24_m;20-24 ans > F;S;;;1;1
+13a;État nutritionnel;I;PED;L3;mas_avec_complication;Malnutris aiguës sévères avec complication;S;C17;20_24_f;20-24 ans > M;S;;;1;1
+13a;État nutritionnel;I;PED;L3;mas_avec_complication;Malnutris aiguës sévères avec complication;S;C18;25_plus_m;25 ans et + > F;S;;;1;1
+13a;État nutritionnel;I;PED;L3;mas_avec_complication;Malnutris aiguës sévères avec complication;S;C19;25_plus_f;25 ans et +;S;;;1;1
+13a;État nutritionnel;I;PED;L3;mas_avec_complication;Malnutris aiguës sévères avec complication;S;C20;fe;F.E.;S;;;1;1
+13a;État nutritionnel;I;PED;L3;mas_avec_complication;Malnutris aiguës sévères avec complication;S;C21;fa;F.A.;S;;;1;1
+13a;État nutritionnel;I;PED;L3;mas_avec_complication;Malnutris aiguës sévères avec complication;S;C22;total;Total;T;sl;L3.C2+L3.C3+L3.C4+L3.C5+L3.C6+L3.C7+L3.C8+L3.C9+L3.C10+L3.C11+L3.C12+L3.C13+L3.C14+L3.C15+L3.C16+L3.C17+L3.C18+L3.C19+L3.C20+L3.C21;1;1
+13a;État nutritionnel;I;PED;L4;mam;Malnutris aiguës modérés;S;C1;libelle;Indicateurs > M;L;;;1;1
+13a;État nutritionnel;I;PED;L4;mam;Malnutris aiguës modérés;S;C2;0_5_m;0-5 mois > F;B;;;1;1
+13a;État nutritionnel;I;PED;L4;mam;Malnutris aiguës modérés;S;C3;0_5_f;0-5 mois > M;B;;;1;1
+13a;État nutritionnel;I;PED;L4;mam;Malnutris aiguës modérés;S;C4;6_11_m;6-11 mois > F;S;;;1;1
+13a;État nutritionnel;I;PED;L4;mam;Malnutris aiguës modérés;S;C5;6_11_f;6-11 mois > M;S;;;1;1
+13a;État nutritionnel;I;PED;L4;mam;Malnutris aiguës modérés;S;C6;12_23_m;12-23 mois > F;S;;;1;1
+13a;État nutritionnel;I;PED;L4;mam;Malnutris aiguës modérés;S;C7;12_23_f;12-23 mois > M;S;;;1;1
+13a;État nutritionnel;I;PED;L4;mam;Malnutris aiguës modérés;S;C8;24_59_m;24-59 mois > F;S;;;1;1
+13a;État nutritionnel;I;PED;L4;mam;Malnutris aiguës modérés;S;C9;24_59_f;24-59 mois > M;S;;;1;1
+13a;État nutritionnel;I;PED;L4;mam;Malnutris aiguës modérés;S;C10;5_9_m;5-9 ans > F;S;;;1;1
+13a;État nutritionnel;I;PED;L4;mam;Malnutris aiguës modérés;S;C11;5_9_f;5-9 ans > M;S;;;1;1
+13a;État nutritionnel;I;PED;L4;mam;Malnutris aiguës modérés;S;C12;10_14_m;10-14 ans > F;S;;;1;1
+13a;État nutritionnel;I;PED;L4;mam;Malnutris aiguës modérés;S;C13;10_14_f;10-14 ans > M;S;;;1;1
+13a;État nutritionnel;I;PED;L4;mam;Malnutris aiguës modérés;S;C14;15_19_m;15-19 ans > F;S;;;1;1
+13a;État nutritionnel;I;PED;L4;mam;Malnutris aiguës modérés;S;C15;15_19_f;15-19 ans > M;S;;;1;1
+13a;État nutritionnel;I;PED;L4;mam;Malnutris aiguës modérés;S;C16;20_24_m;20-24 ans > F;S;;;1;1
+13a;État nutritionnel;I;PED;L4;mam;Malnutris aiguës modérés;S;C17;20_24_f;20-24 ans > M;S;;;1;1
+13a;État nutritionnel;I;PED;L4;mam;Malnutris aiguës modérés;S;C18;25_plus_m;25 ans et + > F;S;;;1;1
+13a;État nutritionnel;I;PED;L4;mam;Malnutris aiguës modérés;S;C19;25_plus_f;25 ans et +;S;;;1;1
+13a;État nutritionnel;I;PED;L4;mam;Malnutris aiguës modérés;S;C20;fe;F.E.;S;;;1;1
+13a;État nutritionnel;I;PED;L4;mam;Malnutris aiguës modérés;S;C21;fa;F.A.;S;;;1;1
+13a;État nutritionnel;I;PED;L4;mam;Malnutris aiguës modérés;S;C22;total;Total;T;sl;L4.C4+L4.C5+L4.C6+L4.C7+L4.C8+L4.C9+L4.C10+L4.C11+L4.C12+L4.C13+L4.C14+L4.C15+L4.C16+L4.C17+L4.C18+L4.C19+L4.C20+L4.C21;1;1
+13a;État nutritionnel;I;PED;L5;surpoids;Surpoids;S;C1;libelle;Indicateurs > M;L;;;1;1
+13a;État nutritionnel;I;PED;L5;surpoids;Surpoids;S;C2;0_5_m;0-5 mois > F;B;;;1;1
+13a;État nutritionnel;I;PED;L5;surpoids;Surpoids;S;C3;0_5_f;0-5 mois > M;B;;;1;1
+13a;État nutritionnel;I;PED;L5;surpoids;Surpoids;S;C4;6_11_m;6-11 mois > F;S;;;1;1
+13a;État nutritionnel;I;PED;L5;surpoids;Surpoids;S;C5;6_11_f;6-11 mois > M;S;;;1;1
+13a;État nutritionnel;I;PED;L5;surpoids;Surpoids;S;C6;12_23_m;12-23 mois > F;S;;;1;1
+13a;État nutritionnel;I;PED;L5;surpoids;Surpoids;S;C7;12_23_f;12-23 mois > M;S;;;1;1
+13a;État nutritionnel;I;PED;L5;surpoids;Surpoids;S;C8;24_59_m;24-59 mois > F;S;;;1;1
+13a;État nutritionnel;I;PED;L5;surpoids;Surpoids;S;C9;24_59_f;24-59 mois > M;S;;;1;1
+13a;État nutritionnel;I;PED;L5;surpoids;Surpoids;S;C10;5_9_m;5-9 ans > F;S;;;1;1
+13a;État nutritionnel;I;PED;L5;surpoids;Surpoids;S;C11;5_9_f;5-9 ans > M;S;;;1;1
+13a;État nutritionnel;I;PED;L5;surpoids;Surpoids;S;C12;10_14_m;10-14 ans > F;S;;;1;1
+13a;État nutritionnel;I;PED;L5;surpoids;Surpoids;S;C13;10_14_f;10-14 ans > M;S;;;1;1
+13a;État nutritionnel;I;PED;L5;surpoids;Surpoids;S;C14;15_19_m;15-19 ans > F;S;;;1;1
+13a;État nutritionnel;I;PED;L5;surpoids;Surpoids;S;C15;15_19_f;15-19 ans > M;S;;;1;1
+13a;État nutritionnel;I;PED;L5;surpoids;Surpoids;S;C16;20_24_m;20-24 ans > F;S;;;1;1
+13a;État nutritionnel;I;PED;L5;surpoids;Surpoids;S;C17;20_24_f;20-24 ans > M;S;;;1;1
+13a;État nutritionnel;I;PED;L5;surpoids;Surpoids;S;C18;25_plus_m;25 ans et + > F;S;;;1;1
+13a;État nutritionnel;I;PED;L5;surpoids;Surpoids;S;C19;25_plus_f;25 ans et +;S;;;1;1
+13a;État nutritionnel;I;PED;L5;surpoids;Surpoids;S;C20;fe;F.E.;S;;;1;1
+13a;État nutritionnel;I;PED;L5;surpoids;Surpoids;S;C21;fa;F.A.;S;;;1;1
+13a;État nutritionnel;I;PED;L5;surpoids;Surpoids;S;C22;total;Total;T;sl;L5.C4+L5.C5+L5.C6+L5.C7+L5.C8+L5.C9+L5.C10+L5.C11+L5.C12+L5.C13+L5.C14+L5.C15+L5.C16+L5.C17+L5.C18+L5.C19+L5.C20+L5.C21;1;1
+13a;État nutritionnel;I;PED;L6;obesite;Obésité;S;C1;libelle;Indicateurs > M;L;;;1;1
+13a;État nutritionnel;I;PED;L6;obesite;Obésité;S;C2;0_5_m;0-5 mois > F;B;;;1;1
+13a;État nutritionnel;I;PED;L6;obesite;Obésité;S;C3;0_5_f;0-5 mois > M;B;;;1;1
+13a;État nutritionnel;I;PED;L6;obesite;Obésité;S;C4;6_11_m;6-11 mois > F;S;;;1;1
+13a;État nutritionnel;I;PED;L6;obesite;Obésité;S;C5;6_11_f;6-11 mois > M;S;;;1;1
+13a;État nutritionnel;I;PED;L6;obesite;Obésité;S;C6;12_23_m;12-23 mois > F;S;;;1;1
+13a;État nutritionnel;I;PED;L6;obesite;Obésité;S;C7;12_23_f;12-23 mois > M;S;;;1;1
+13a;État nutritionnel;I;PED;L6;obesite;Obésité;S;C8;24_59_m;24-59 mois > F;S;;;1;1
+13a;État nutritionnel;I;PED;L6;obesite;Obésité;S;C9;24_59_f;24-59 mois > M;S;;;1;1
+13a;État nutritionnel;I;PED;L6;obesite;Obésité;S;C10;5_9_m;5-9 ans > F;S;;;1;1
+13a;État nutritionnel;I;PED;L6;obesite;Obésité;S;C11;5_9_f;5-9 ans > M;S;;;1;1
+13a;État nutritionnel;I;PED;L6;obesite;Obésité;S;C12;10_14_m;10-14 ans > F;S;;;1;1
+13a;État nutritionnel;I;PED;L6;obesite;Obésité;S;C13;10_14_f;10-14 ans > M;S;;;1;1
+13a;État nutritionnel;I;PED;L6;obesite;Obésité;S;C14;15_19_m;15-19 ans > F;S;;;1;1
+13a;État nutritionnel;I;PED;L6;obesite;Obésité;S;C15;15_19_f;15-19 ans > M;S;;;1;1
+13a;État nutritionnel;I;PED;L6;obesite;Obésité;S;C16;20_24_m;20-24 ans > F;S;;;1;1
+13a;État nutritionnel;I;PED;L6;obesite;Obésité;S;C17;20_24_f;20-24 ans > M;S;;;1;1
+13a;État nutritionnel;I;PED;L6;obesite;Obésité;S;C18;25_plus_m;25 ans et + > F;S;;;1;1
+13a;État nutritionnel;I;PED;L6;obesite;Obésité;S;C19;25_plus_f;25 ans et +;S;;;1;1
+13a;État nutritionnel;I;PED;L6;obesite;Obésité;S;C20;fe;F.E.;S;;;1;1
+13a;État nutritionnel;I;PED;L6;obesite;Obésité;S;C21;fa;F.A.;S;;;1;1
+13a;État nutritionnel;I;PED;L6;obesite;Obésité;S;C22;total;Total;T;sl;L6.C4+L6.C5+L6.C6+L6.C7+L6.C8+L6.C9+L6.C10+L6.C11+L6.C12+L6.C13+L6.C14+L6.C15+L6.C16+L6.C17+L6.C18+L6.C19+L6.C20+L6.C21;1;1
+13a;État nutritionnel;I;PED;L7;retard_croissance;Retard de croissance;S;C1;libelle;Indicateurs > M;L;;;1;1
+13a;État nutritionnel;I;PED;L7;retard_croissance;Retard de croissance;S;C2;0_5_m;0-5 mois > F;S;;;1;1
+13a;État nutritionnel;I;PED;L7;retard_croissance;Retard de croissance;S;C3;0_5_f;0-5 mois > M;S;;;1;1
+13a;État nutritionnel;I;PED;L7;retard_croissance;Retard de croissance;S;C4;6_11_m;6-11 mois > F;S;;;1;1
+13a;État nutritionnel;I;PED;L7;retard_croissance;Retard de croissance;S;C5;6_11_f;6-11 mois > M;S;;;1;1
+13a;État nutritionnel;I;PED;L7;retard_croissance;Retard de croissance;S;C6;12_23_m;12-23 mois > F;S;;;1;1
+13a;État nutritionnel;I;PED;L7;retard_croissance;Retard de croissance;S;C7;12_23_f;12-23 mois > M;S;;;1;1
+13a;État nutritionnel;I;PED;L7;retard_croissance;Retard de croissance;S;C8;24_59_m;24-59 mois > F;S;;;1;1
+13a;État nutritionnel;I;PED;L7;retard_croissance;Retard de croissance;S;C9;24_59_f;24-59 mois > M;S;;;1;1
+13a;État nutritionnel;I;PED;L7;retard_croissance;Retard de croissance;S;C10;5_9_m;5-9 ans > F;B;;;1;1
+13a;État nutritionnel;I;PED;L7;retard_croissance;Retard de croissance;S;C11;5_9_f;5-9 ans > M;B;;;1;1
+13a;État nutritionnel;I;PED;L7;retard_croissance;Retard de croissance;S;C12;10_14_m;10-14 ans > F;B;;;1;1
+13a;État nutritionnel;I;PED;L7;retard_croissance;Retard de croissance;S;C13;10_14_f;10-14 ans > M;B;;;1;1
+13a;État nutritionnel;I;PED;L7;retard_croissance;Retard de croissance;S;C14;15_19_m;15-19 ans > F;B;;;1;1
+13a;État nutritionnel;I;PED;L7;retard_croissance;Retard de croissance;S;C15;15_19_f;15-19 ans > M;B;;;1;1
+13a;État nutritionnel;I;PED;L7;retard_croissance;Retard de croissance;S;C16;20_24_m;20-24 ans > F;B;;;1;1
+13a;État nutritionnel;I;PED;L7;retard_croissance;Retard de croissance;S;C17;20_24_f;20-24 ans > M;B;;;1;1
+13a;État nutritionnel;I;PED;L7;retard_croissance;Retard de croissance;S;C18;25_plus_m;25 ans et + > F;B;;;1;1
+13a;État nutritionnel;I;PED;L7;retard_croissance;Retard de croissance;S;C19;25_plus_f;25 ans et +;B;;;1;1
+13a;État nutritionnel;I;PED;L7;retard_croissance;Retard de croissance;S;C20;fe;F.E.;B;;;1;1
+13a;État nutritionnel;I;PED;L7;retard_croissance;Retard de croissance;S;C21;fa;F.A.;B;;;1;1
+13a;État nutritionnel;I;PED;L7;retard_croissance;Retard de croissance;S;C22;total;Total;B;;;1;1

@@ -1,10 +1,13 @@
+import copy
 import io
+import json
 import os
 import re
 import subprocess
 import sys
 import time
 from datetime import timedelta
+from decimal import Decimal
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
@@ -42,6 +45,7 @@ from .models import (
     SequenceDossier,
     Service,
     TableauSIG,
+    ValeurCelluleSIG,
     calculer_age,
     format_numero_dossier,
     generer_numero_dossier,
@@ -2681,6 +2685,586 @@ class ReferentielSIGDIISTests(TestCase):
         self.assertEqual(len(rep_iv.context["groupes"]), 1)
         self.assertContains(rep_iv, "IV. Hospitalisations")
         self.assertNotContains(rep_iv, ">T82<")
+
+
+class GrillesPilotesSIGTests(TestCase):
+    """Moteur JSON pivot + rendu/saisie cellule par cellule + cloisonnement SIG-DIIS.
+
+    Pilotes testés : T1 (consultations curatives, services MED-GEN / PED / ...),
+    T3 (CPN, service MATERNITE), T13a (état nutritionnel, service PED).
+    """
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.med_gen = Service.objects.get(code="MED-GEN")
+        cls.maternite = Service.objects.get(code="MATERNITE")
+        cls.ped = Service.objects.get(code="PED")
+
+    def setUp(self):
+        User = get_user_model()
+        self.user_med = User.objects.create_user(username="svc_med", password="SigTest!2026")
+        ProfilUtilisateur.objects.create(
+            user=self.user_med, role=ProfilUtilisateur.Role.MEDECIN, service=self.med_gen
+        )
+        self.user_mat = User.objects.create_user(username="svc_mat", password="SigTest!2026")
+        ProfilUtilisateur.objects.create(
+            user=self.user_mat, role=ProfilUtilisateur.Role.MEDECIN, service=self.maternite
+        )
+        self.user_ped = User.objects.create_user(username="svc_ped", password="SigTest!2026")
+        ProfilUtilisateur.objects.create(
+            user=self.user_ped, role=ProfilUtilisateur.Role.MEDECIN, service=self.ped
+        )
+        self.user_stat = User.objects.create_user(username="stat_sig", password="SigTest!2026")
+        ProfilUtilisateur.objects.create(
+            user=self.user_stat, role=ProfilUtilisateur.Role.STATISTICIEN, service=None
+        )
+        self.admin = User.objects.create_superuser(
+            username="admin_pilotes", email="adminp@hmd.ci", password="SigTest!2026"
+        )
+        ProfilUtilisateur.objects.create(user=self.admin, role=ProfilUtilisateur.Role.ADMIN)
+
+    def _post_cellule(self, client, code, **payload):
+        base = {"annee": 2026, "mois": 5, "ligne": "L2", "colonne": "C2", "valeur": "10"}
+        base.update(payload)
+        return client.post(
+            reverse("sig_cellule_sauvegarder", args=[code]),
+            data=json.dumps(base),
+            content_type="application/json",
+        )
+
+    # ---------------- 1. Structure JSON pivot et compilation ----------------
+
+    def test_structure_pilotes_fidelite_grilles_officielles(self):
+        from .grilles_sig import PILOTES_SIG, compiler_grille, est_pilote_sig
+
+        self.assertEqual(set(PILOTES_SIG), {"1", "3", "13a"})
+        self.assertTrue(est_pilote_sig("1"))
+        self.assertFalse(est_pilote_sig("2"))
+        self.assertIsNone(compiler_grille("2"))
+        self.assertIsNone(compiler_grille("82"))
+
+        # --- T1 : 9 colonnes, 1 ligne d'en-tête, 50 lignes de corps dont 10 bandeaux ---
+        g1 = compiler_grille("1")
+        self.assertEqual(g1["nb_colonnes"], 9)
+        self.assertEqual(len(g1["entetes"]), 1)
+        self.assertEqual(len(g1["lignes"]), 50)
+        self.assertEqual(
+            [h["texte"] for h in g1["entetes"][0]],
+            ["Activités par service", "0-4 ans", "5-9 ans", "10-14 ans", "15-19 ans",
+             "20-24 ans", "25-49 ans", "50 ans et +", "Total"],
+        )
+        bandeaux = [l for l in g1["lignes"] if l[0].get("sous_type") == "section"]
+        self.assertEqual(len(bandeaux), 10)
+        self.assertEqual(bandeaux[0][0]["texte"], "Médecine Générale")
+        self.assertEqual(bandeaux[1][0]["texte"], "Pédiatrie")
+        for b in bandeaux:
+            self.assertEqual(len(b), 1)
+            self.assertEqual(b[0]["colspan"], 9)
+            self.assertIn("cat-row", b[0]["cls"])
+        # Aucune ligne Total général en bas de T1 : la dernière ligne est une rubrique.
+        self.assertEqual(g1["lignes"][-1][0]["type"], "libelle")
+        self.assertEqual(g1["lignes"][-1][-1]["type"], "calcul")
+
+        # Pédiatrie L7..L10 : C5..C8 bloquées (16 au total), C9 calculée sl excluant les blk.
+        self.assertEqual(len(g1["bloquees"]), 16)
+        for r in range(7, 11):
+            for c in range(5, 9):
+                self.assertIn((f"L{r}", f"C{c}"), g1["bloquees"])
+            for c in range(2, 5):
+                self.assertIn((f"L{r}", f"C{c}"), g1["saisissables"])
+            self.assertIn((f"L{r}", "C9"), g1["calculees"])
+            self.assertNotIn((f"L{r}", "C9"), g1["bloquees"])
+            f = g1["calculees"][(f"L{r}", "C9")]["formule"]
+            self.assertEqual(f["mode"], "sl")
+            self.assertEqual(len(f["sources"]), 3)  # uniquement C2, C3, C4
+
+        # --- T3 : 2 colonnes, 8 lignes, Total CPN 1 sc, pas de Total général ---
+        g3 = compiler_grille("3")
+        self.assertEqual(g3["nb_colonnes"], 2)
+        self.assertEqual(len(g3["entetes"]), 1)
+        self.assertEqual(len(g3["lignes"]), 8)
+        self.assertEqual(g3["lignes"][2][0]["texte"], "Total CPN 1")
+        self.assertIn("total-row", g3["lignes"][2][0]["cls"])
+        self.assertEqual(len(g3["saisissables"]), 7)
+        self.assertEqual(len(g3["calculees"]), 1)
+        f3 = g3["calculees"][("L3", "C2")]["formule"]
+        self.assertEqual(f3["mode"], "sc")
+        self.assertEqual(f3["sources"], [("L1", "C2"), ("L2", "C2")])
+        self.assertEqual(len(g3["bloquees"]), 0)
+
+        # --- T13a : 22 colonnes, 2 lignes d'en-tête imbriquées, blk exacts ---
+        g13 = compiler_grille("13a")
+        self.assertEqual(g13["nb_colonnes"], 22)
+        self.assertEqual(len(g13["entetes"]), 2)
+        ent1 = g13["entetes"][0]
+        self.assertEqual(len(ent1), 13)  # Indicateurs + 9 tranches + F.E. + F.A. + Total
+        self.assertEqual(ent1[0]["texte"], "Indicateurs")
+        self.assertEqual(ent1[0]["rowspan"], 2)
+        tranches = [c for c in ent1 if c["colspan"] == 2]
+        self.assertEqual(len(tranches), 9)
+        self.assertEqual(tranches[0]["texte"], "0-5 mois")
+        self.assertEqual(tranches[-1]["texte"], "25 ans et +")
+        for c in ent1[-3:]:
+            self.assertEqual(c["rowspan"], 2)
+            self.assertEqual(c["colspan"], 1)
+        self.assertEqual([c["texte"] for c in ent1[-3:]], ["F.E.", "F.A.", "Total"])
+        ent2 = g13["entetes"][1]
+        self.assertEqual(len(ent2), 18)
+        self.assertEqual([c["texte"] for c in ent2], ["M", "F"] * 9)
+
+        self.assertEqual(len(g13["lignes"]), 7)
+        self.assertEqual(len(g13["calculees"]), 6)
+        self.assertEqual(len(g13["bloquees"]), 19)
+        # Sur L1..L3 : 20 sources saisissables (C2..C21) ; sur L4..L6 : 18 sources (les 2 blk C2,C3 exclus).
+        for r in (1, 2, 3):
+            self.assertEqual(len(g13["calculees"][(f"L{r}", "C22")]["formule"]["sources"]), 20)
+        for r in (4, 5, 6):
+            self.assertIn((f"L{r}", "C2"), g13["bloquees"])
+            self.assertIn((f"L{r}", "C3"), g13["bloquees"])
+            self.assertIn((f"L{r}", "C22"), g13["calculees"])
+            sources_r = g13["calculees"][(f"L{r}", "C22")]["formule"]["sources"]
+            self.assertEqual(len(sources_r), 18)
+            self.assertNotIn((f"L{r}", "C2"), sources_r)
+            self.assertNotIn((f"L{r}", "C3"), sources_r)
+        # Retard de croissance (L7) : Total C22 bloqué (pas calculé).
+        self.assertIn(("L7", "C22"), g13["bloquees"])
+        self.assertNotIn(("L7", "C22"), g13["calculees"])
+        self.assertEqual(sum(1 for k in g13["saisissables"] if k[0] == "L7"), 8)
+
+        # Invariants communs : clés uniques, ensembles disjoints, couverture de largeur.
+        for g in (g1, g3, g13):
+            cles = list(g["saisissables"].values())
+            self.assertEqual(len(cles), len(set(cles)))
+            s_saisie = set(g["saisissables"])
+            self.assertFalse(s_saisie & set(g["calculees"]))
+            self.assertFalse(s_saisie & set(g["bloquees"]))
+            self.assertFalse(set(g["calculees"]) & set(g["bloquees"]))
+            for lig in g["lignes"]:
+                self.assertEqual(sum(c["colspan"] for c in lig), g["nb_colonnes"])
+            # Aucune source de formule ne pointe vers une calculée ou une bloquée.
+            for cell_calc in g["calculees"].values():
+                for src in cell_calc["formule"]["sources"]:
+                    self.assertIn(src, g["saisissables"])
+
+    def test_validation_pivot_refuse_les_incoherences(self):
+        from .grilles_sig import GRILLES_SIG, compiler_spec_pivot
+
+        def expect_valueerror(mutateur):
+            spec = copy.deepcopy(GRILLES_SIG["3"])
+            mutateur(spec)
+            with self.assertRaises(ValueError):
+                compiler_spec_pivot(spec)
+
+        # Chevauchement d'en-tête.
+        expect_valueerror(lambda s: s["fusions"][0].update({"colspan": 2}))
+        # Trou d'en-tête (colspan réduit sans cellule de remplacement).
+        expect_valueerror(lambda s: s["fusions"].pop())
+        # Clé de ligne dupliquée.
+        expect_valueerror(lambda s: s["lignes"][1].update({"cle": s["lignes"][0]["cle"]}))
+        # Colonne cible inconnue.
+        expect_valueerror(lambda s: s["cellules_calculees"][0].update({"colonne": "inconnue"}))
+        # Formule inconnue.
+        expect_valueerror(lambda s: s["cellules_calculees"][0].update({"formule": "moyenne"}))
+        # Case à la fois bloquée et calculée.
+        expect_valueerror(lambda s: s["lignes"][2].update({"colonnes_bloquees": ["nombre"]}))
+        # Service attribué manquant.
+        expect_valueerror(lambda s: s.update({"services_attribues": []}))
+        # Clé obligatoire absente.
+        expect_valueerror(lambda s: s.pop("cellules_calculees"))
+        # Plage de colonnes sl vide / inversée.
+        spec_t1 = copy.deepcopy(GRILLES_SIG["1"])
+        spec_t1["cellules_calculees"][0]["colonne_debut"] = "50_plus"
+        spec_t1["cellules_calculees"][0]["colonne_fin"] = "0_4"
+        with self.assertRaises(ValueError):
+            compiler_spec_pivot(spec_t1)
+
+        # Une formule dms/to/somme ne peut jamais pomper dans une cellule calculée.
+        spec_ratio = {
+            "code_tableau": "T-RATIO",
+            "titre": "Test ratios",
+            "section": "I",
+            "services_attribues": ["MED-GEN"],
+            "colonnes": [
+                {"cle": "libelle", "libelle": "L", "position": 1},
+                {"cle": "a", "libelle": "A", "position": 2},
+                {"cle": "b", "libelle": "B", "position": 3},
+            ],
+            "fusions": [
+                {"ligne": 1, "colonne": 1, "rowspan": 1, "colspan": 1, "texte": "L"},
+                {"ligne": 1, "colonne": 2, "rowspan": 1, "colspan": 1, "texte": "A"},
+                {"ligne": 1, "colonne": 3, "rowspan": 1, "colspan": 1, "texte": "B"},
+            ],
+            "lignes": [
+                {"cle": "l1", "libelle": "Saisie", "type": "S"},
+                {"cle": "l2", "libelle": "Sous-total", "type": "T"},
+                {"cle": "l3", "libelle": "Ratio", "type": "T"},
+            ],
+            "cellules_calculees": [
+                {"ligne": "l2", "colonne": "b", "formule": "somme",
+                 "sources": [{"ligne": "l1", "colonne": "a"}, {"ligne": "l1", "colonne": "b"}]},
+                {"ligne": "l3", "colonne": "b", "formule": "dms",
+                 "sources": [{"ligne": "l1", "colonne": "a"}, {"ligne": "l2", "colonne": "b"}]},
+            ],
+        }
+        with self.assertRaises(ValueError):
+            compiler_spec_pivot(spec_ratio)
+
+    def test_calculer_valeurs_exclut_blk_dms_to_et_jours_mois(self):
+        from gestion import grilles_sig as mod
+
+        # 1) T1 Pédiatrie : même si l'appelant fournit par erreur une valeur sur une case blk, elle est ignorée.
+        valeurs = {
+            ("L7", "C2"): Decimal("2"),
+            ("L7", "C3"): Decimal("3"),
+            ("L7", "C4"): Decimal("4"),
+            ("L7", "C5"): Decimal("999"),  # case blk : doit être ignorée
+            ("L7", "C8"): Decimal("888"),  # case blk : doit être ignorée
+        }
+        res = mod.calculer_valeurs("1", valeurs, jours_mois=31)
+        self.assertEqual(res[("L7", "C9")], Decimal("9.00"))
+        self.assertEqual(ValeurCelluleSIG.objects.count(), 0)  # jamais persisté
+
+        # 2) dms et to via un mini-tableau injecté temporairement dans le cache moteur.
+        mini = {
+            "code_tableau": "TO-DMS",
+            "titre": "Test DMS et TO",
+            "section": "IV",
+            "services_attribues": ["HOSP-MED"],
+            "colonnes": [
+                {"cle": "libelle", "libelle": "L", "position": 1},
+                {"cle": "a", "libelle": "A", "position": 2},
+                {"cle": "b", "libelle": "B", "position": 3},
+            ],
+            "fusions": [
+                {"ligne": 1, "colonne": 1, "rowspan": 1, "colspan": 1, "texte": "L"},
+                {"ligne": 1, "colonne": 2, "rowspan": 1, "colspan": 1, "texte": "A"},
+                {"ligne": 1, "colonne": 3, "rowspan": 1, "colspan": 1, "texte": "B"},
+            ],
+            "lignes": [
+                {"cle": "l1", "libelle": "Jours et sorties", "type": "S"},
+                {"cle": "l2", "libelle": "DMS", "type": "T", "colonnes_bloquees": ["a"]},
+                {"cle": "l3", "libelle": "TO", "type": "T", "colonnes_bloquees": ["a"]},
+            ],
+            "cellules_calculees": [
+                {"ligne": "l2", "colonne": "b", "formule": "dms",
+                 "sources": [{"ligne": "l1", "colonne": "a"}, {"ligne": "l1", "colonne": "b"}]},
+                {"ligne": "l3", "colonne": "b", "formule": "to",
+                 "sources": [{"ligne": "l1", "colonne": "a"}, {"ligne": "l1", "colonne": "b"}]},
+            ],
+        }
+        compilee = mod.compiler_spec_pivot(mini)
+        with patch.dict(mod._CACHE_COMPILE, {"TO-DMS": compilee}):
+            v = {("L1", "C2"): Decimal("300"), ("L1", "C3"): Decimal("60")}
+            r_defaut = mod.calculer_valeurs("TO-DMS", v)
+            self.assertEqual(r_defaut[("L2", "C3")], Decimal("5.00"))   # DMS = 300 / 60
+            self.assertEqual(r_defaut[("L3", "C3")], Decimal("16.67"))  # 300/(60*30)*100
+            r_31 = mod.calculer_valeurs("TO-DMS", v, jours_mois=31)
+            self.assertEqual(r_31[("L3", "C3")], Decimal("16.13"))      # 300/(60*31)*100
+            # Dénominateur nul -> None (jamais de division par zéro ni valeur stockée).
+            r_zero = mod.calculer_valeurs("TO-DMS", {("L1", "C2"): Decimal("10")}, jours_mois=28)
+            self.assertIsNone(r_zero[("L2", "C3")])
+            self.assertIsNone(r_zero[("L3", "C3")])
+
+    # ---------------- 2. Cloisonnement UI et contrôle serveur GET/POST ----------------
+
+    def test_liste_sig_cloisonnee_par_services_attribues(self):
+        self.client.force_login(self.user_med)
+        r = self.client.get(reverse("sig_tableaux"))
+        self.assertEqual(r.status_code, 200)
+        html = r.content.decode("utf-8")
+        self.assertIn(">T1<", html)     # pilote attribué à MED-GEN
+        self.assertNotIn(">T3<", html)  # T3 réservé à MATERNITE
+        self.assertNotIn(">T13a<", html)
+        self.assertLess(r.context["total_tableaux"], 88)
+        self.assertFalse(r.context["vue_globale"])
+
+        # PED est attribué à T1 (services_attribues multi-services) ET à T13a, mais pas à T3.
+        self.client.force_login(self.user_ped)
+        html_ped = self.client.get(reverse("sig_tableaux")).content.decode("utf-8")
+        self.assertIn(">T1<", html_ped)
+        self.assertIn(">T13a<", html_ped)
+        self.assertNotIn(">T3<", html_ped)
+
+        # MATERNITE ne voit pas T1 (non listé dans ses services_attribues) ni T13a.
+        self.client.force_login(self.user_mat)
+        html_mat = self.client.get(reverse("sig_tableaux")).content.decode("utf-8")
+        self.assertIn(">T3<", html_mat)
+        self.assertNotIn(">T1<", html_mat)
+        self.assertNotIn(">T13a<", html_mat)
+
+        # Le statisticien et l'admin voient les 88 tableaux mais seuls les pilotes ont un lien d'ouverture.
+        self.client.force_login(self.user_stat)
+        r_stat = self.client.get(reverse("sig_tableaux"))
+        self.assertEqual(r_stat.context["total_tableaux"], 88)
+        html_stat = r_stat.content.decode("utf-8")
+        self.assertIn(">T1<", html_stat)
+        self.assertIn(">T3<", html_stat)
+        self.assertIn(">T13a<", html_stat)
+        self.assertIn(">T82<", html_stat)
+        self.assertIn(reverse("sig_tableau_detail", args=["1"]), html_stat)
+        self.assertNotIn(reverse("sig_tableau_detail", args=["2"]), html_stat)
+        self.assertIn("Non encore ouvert", html_stat)
+
+    def test_get_detail_cloisonne_et_tableaux_non_pilotes_refuses(self):
+        url_t1 = reverse("sig_tableau_detail", args=["1"])
+        # Anonyme -> redirection connexion.
+        self.assertEqual(self.client.get(url_t1).status_code, 302)
+
+        # Compte MED-GEN : T1 OK, T3 / T13a / non-pilote -> 403, filtre autre service -> 403.
+        self.client.force_login(self.user_med)
+        r_ok = self.client.get(url_t1)
+        self.assertEqual(r_ok.status_code, 200)
+        self.assertTemplateUsed(r_ok, "gestion/sig_tableau.html")
+        self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=["3"])).status_code, 403)
+        self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=["13a"])).status_code, 403)
+        self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=["2"])).status_code, 403)
+        self.assertEqual(self.client.get(url_t1 + "?service=MATERNITE").status_code, 403)
+        self.assertEqual(self.client.get(url_t1 + f"?service={self.maternite.pk}").status_code, 403)
+        self.assertEqual(self.client.get(url_t1 + "?service=MED-GEN").status_code, 200)
+
+        # PED ouvre T1 (attribué) et T13a, pas T3.
+        self.client.force_login(self.user_ped)
+        self.assertEqual(self.client.get(url_t1).status_code, 200)
+        self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=["13a"])).status_code, 200)
+        self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=["3"])).status_code, 403)
+
+        # Statisticien / admin ouvrent tous les pilotes, mais pas les non-pilotes.
+        for u in (self.user_stat, self.admin):
+            self.client.force_login(u)
+            for code in ("1", "3", "13a"):
+                self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=[code])).status_code, 200)
+            self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=["2"])).status_code, 403)
+
+    def test_post_cloisonnement_verbes_http_et_csrf(self):
+        url_save_t1 = reverse("sig_cellule_sauvegarder", args=["1"])
+        # Anonyme : login_required en tête -> 302 (pas 405).
+        self.assertEqual(self.client.get(url_save_t1).status_code, 302)
+        self.assertEqual(self.client.post(url_save_t1, data={}, content_type="application/json").status_code, 302)
+
+        self.client.force_login(self.user_med)
+        # Utilisateur authentifié en GET -> 405.
+        self.assertEqual(self.client.get(url_save_t1).status_code, 405)
+
+        # POST cross-tableau -> 403.
+        self.assertEqual(self._post_cellule(self.client, "3").status_code, 403)
+        self.assertEqual(self._post_cellule(self.client, "13a").status_code, 403)
+        self.assertEqual(self._post_cellule(self.client, "2").status_code, 403)  # non pilote même service
+
+        # POST cross-service explicite (code ou pk) -> 403 et rien en base.
+        self.assertEqual(self._post_cellule(self.client, "1", service="MATERNITE").status_code, 403)
+        self.assertEqual(self._post_cellule(self.client, "1", service=self.maternite.pk).status_code, 403)
+        self.assertEqual(self._post_cellule(self.client, "1", service_id="MATERNITE").status_code, 403)
+        self.assertEqual(ValeurCelluleSIG.objects.count(), 0)
+
+        # Sans `service` explicite, le compte service est automatiquement verrouillé sur le sien.
+        r_auto = self._post_cellule(self.client, "1")
+        self.assertEqual(r_auto.status_code, 200)
+        self.assertEqual(ValeurCelluleSIG.objects.get().service, self.med_gen)
+
+        # JSON malformé -> 400.
+        r_bad_json = self.client.post(
+            url_save_t1, data="{invalide", content_type="application/json"
+        )
+        self.assertEqual(r_bad_json.status_code, 400)
+
+        # CSRF strict : sans jeton 403, avec jeton 200.
+        client_csrf = Client(enforce_csrf_checks=True)
+        client_csrf.force_login(self.user_med)
+        r_sans = client_csrf.post(
+            url_save_t1,
+            data=json.dumps({"ligne": "L2", "colonne": "C3", "valeur": "5", "annee": 2026, "mois": 5}),
+            content_type="application/json",
+        )
+        self.assertEqual(r_sans.status_code, 403)
+        r_page = client_csrf.get(url_save_t1.replace("/cellule/", "/"))
+        self.assertEqual(r_page.status_code, 200)
+        token = client_csrf.cookies["csrftoken"].value
+        r_avec = client_csrf.post(
+            url_save_t1,
+            data=json.dumps({"ligne": "L2", "colonne": "C3", "valeur": "5", "annee": 2026, "mois": 5}),
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=token,
+        )
+        self.assertEqual(r_avec.status_code, 200)
+
+    # ---------------- 3. Persistance, blocages, arrondis et rendu HTML ----------------
+
+    def test_persistance_par_periode_arrondi_format_et_totaux_non_stockes(self):
+        self.client.force_login(self.user_med)
+        # Valeur entière 100 : ne doit jamais être tronquée en "1".
+        r100 = self._post_cellule(self.client, "1", ligne="L2", colonne="C2", valeur="100")
+        self.assertEqual(r100.status_code, 200)
+        j100 = r100.json()
+        self.assertEqual(j100["valeur"], "100")
+        self.assertEqual(j100["totaux"]["L2.C9"], "100")
+        self.assertEqual(ValeurCelluleSIG.objects.get().valeur, Decimal("100.00"))
+
+        # Aucune cellule calculée n'est enregistrée en base (uniquement C2).
+        self.assertEqual(ValeurCelluleSIG.objects.count(), 1)
+        self.assertFalse(ValeurCelluleSIG.objects.filter(colonne="C9").exists())
+
+        # Mise à jour de la même clé métier : update_or_create -> toujours 1 ligne.
+        r_arr = self._post_cellule(self.client, "1", ligne="L2", colonne="C2", valeur="10.256")
+        self.assertEqual(r_arr.status_code, 200)
+        self.assertEqual(r_arr.json()["valeur"], "10.26")
+        self.assertEqual(ValeurCelluleSIG.objects.count(), 1)
+
+        # Même case, mois différent -> nouvelle ligne distincte.
+        self._post_cellule(self.client, "1", ligne="L2", colonne="C2", valeur="20.00", mois=6)
+        self.assertEqual(ValeurCelluleSIG.objects.count(), 2)
+
+        # Rechargement GET de la page en mai 2026 : valeur persistée visible dans l'input.
+        r_get = self.client.get(reverse("sig_tableau_detail", args=["1"]), {"annee": 2026, "mois": 5})
+        self.assertEqual(r_get.status_code, 200)
+        self.assertContains(r_get, 'value="10.26"')
+        # La page GET ne crée aucune valeur calculée en base.
+        self.assertEqual(ValeurCelluleSIG.objects.count(), 2)
+
+        # Valeur vide -> suppression de la ligne de la période uniquement.
+        r_del = self._post_cellule(self.client, "1", ligne="L2", colonne="C2", valeur="", mois=5)
+        self.assertEqual(r_del.status_code, 200)
+        self.assertEqual(r_del.json()["valeur"], "")
+        self.assertEqual(ValeurCelluleSIG.objects.count(), 1)
+        self.assertEqual(ValeurCelluleSIG.objects.get().mois, 6)
+
+    def test_saisie_interdite_sur_calculees_bloquees_et_inconnues(self):
+        self.client.force_login(self.user_med)
+        # T1 : Total de ligne (L2.C9), blk Pédiatrie (L7.C5, L7.C8), libellé (L1.C1), hors grille.
+        for lig, col in (("L2", "C9"), ("L7", "C5"), ("L7", "C8"), ("L1", "C1"), ("L99", "C2"), ("L2", "C99")):
+            r = self._post_cellule(self.client, "1", ligne=lig, colonne=col)
+            self.assertEqual(r.status_code, 400, f"{lig}.{col} aurait dû être refusé")
+        self.assertEqual(ValeurCelluleSIG.objects.count(), 0)
+
+        # Statisticien : mêmes interdictions structurelles sur T3 et T13a.
+        self.client.force_login(self.user_stat)
+        for code, lig, col in (
+            ("3", "L3", "C2"),    # Total CPN 1 (calculé sc)
+            ("13a", "L1", "C22"), # Total ligne (calculé sl)
+            ("13a", "L4", "C2"),  # blk 0-5 mois MAM
+            ("13a", "L5", "C3"),  # blk 0-5 mois Surpoids
+            ("13a", "L7", "C22"), # blk Total retard de croissance (pas une calculée !)
+        ):
+            r = self._post_cellule(self.client, code, ligne=lig, colonne=col, service="PED")
+            self.assertEqual(r.status_code, 400, f"T{code} {lig}.{col} aurait dû être refusé")
+        self.assertEqual(ValeurCelluleSIG.objects.count(), 0)
+
+    def test_rendu_html_grille_fidele_sans_input_sur_calculees_ou_bloquees(self):
+        self.client.force_login(self.user_ped)
+        html13 = self.client.get(reverse("sig_tableau_detail", args=["13a"])).content.decode("utf-8")
+        self.assertIn('rowspan="2"', html13)
+        self.assertIn('colspan="2"', html13)
+        self.assertRegex(html13, r'<td[^>]*data-bloque="L4\.C2"[^>]*>\s*</td>')
+        self.assertRegex(html13, r'<td[^>]*data-bloque="L7\.C22"[^>]*>\s*</td>')
+        self.assertRegex(html13, r'<td[^>]*data-total="L1\.C22"[^>]*>[^<]*</td>')
+        # Exactement 122 inputs de saisie pour T13a (pas un de plus, pas un de moins).
+        self.assertEqual(html13.count('class="form-control form-control-sm sig-input"'), 122)
+
+        self.client.force_login(self.user_med)
+        html1 = self.client.get(reverse("sig_tableau_detail", args=["1"])).content.decode("utf-8")
+        self.assertIn('<tr class="cat-row">', html1)
+        self.assertIn('colspan="9"', html1)
+        self.assertEqual(html1.count('class="form-control form-control-sm sig-input"'), 264)
+
+        # T3 en MATERNITE : 7 saisies, 1 calculée Total CPN 1, classe total-row.
+        self.client.force_login(self.user_mat)
+        html3 = self.client.get(reverse("sig_tableau_detail", args=["3"])).content.decode("utf-8")
+        self.assertEqual(html3.count('class="form-control form-control-sm sig-input"'), 7)
+        self.assertRegex(html3, r'<td[^>]*data-total="L3\.C2"[^>]*>[^<]*</td>')
+        self.assertIn("total-row", html3)
+
+    # ---------------- 4. Consolidation multi-services et correction statisticien ----------------
+
+    def test_consolidation_isolation_service_et_correction_tracee(self):
+        t1 = TableauSIG.objects.get(code="1")
+        # 1) MED-GEN saisit 10 en L2.C3 (mois 5, 2026).
+        self.client.force_login(self.user_med)
+        r1 = self._post_cellule(self.client, "1", ligne="L2", colonne="C3", valeur="10")
+        self.assertEqual(r1.status_code, 200)
+
+        # 2) PED (attribué à T1) saisit 20 sur la même case et la même période.
+        self.client.force_login(self.user_ped)
+        r2 = self._post_cellule(self.client, "1", ligne="L2", colonne="C3", valeur="20")
+        self.assertEqual(r2.status_code, 200)
+
+        # 3) MATERNITE (non listé dans services_attribues de T1) ne peut pas écrire sur T1.
+        self.client.force_login(self.user_mat)
+        self.assertEqual(self._post_cellule(self.client, "1", ligne="L2", colonne="C3", valeur="99").status_code, 403)
+
+        # 4) Le compte MED-GEN voit SA valeur (10), pas la consolidation (30) ni la valeur PED.
+        self.client.force_login(self.user_med)
+        r_med = self.client.get(reverse("sig_tableau_detail", args=["1"]), {"annee": 2026, "mois": 5})
+        cell_l2c3 = next(
+            c for c in r_med.context["grille"]["lignes"][1] if (c["ligne"], c["colonne"]) == ("L2", "C3")
+        )
+        self.assertEqual(cell_l2c3["valeur"], "10")
+        # Et ses totaux calculés ne portent que sur son périmètre (L2.C9 = 10).
+        c9_l2 = next(c for c in r_med.context["grille"]["lignes"][1] if c["type"] == "calcul" and c["colonne"] == "C9")
+        self.assertEqual(c9_l2["valeur"], "10")
+        # Même en tentant d'injecter service_filtre dans le POST, la réponse reste cloisonnée à MED-GEN.
+        r_fuite = self._post_cellule(
+            self.client, "1", ligne="L2", colonne="C2", valeur="1", service_filtre="PED"
+        )
+        self.assertEqual(r_fuite.status_code, 200)
+        self.assertEqual(r_fuite.json()["consolide_tous_services"], r_fuite.json()["consolide"])
+
+        # 5) Le statisticien voit la consolidation (30) sans filtre, avec le détail par service.
+        self.client.force_login(self.user_stat)
+        r_consol = self.client.get(reverse("sig_tableau_detail", args=["1"]), {"annee": 2026, "mois": 5})
+        ligne2 = r_consol.context["grille"]["lignes"][1]
+        c3 = next(c for c in ligne2 if (c["ligne"], c["colonne"]) == ("L2", "C3"))
+        self.assertEqual(c3["valeur"], "30")
+        self.assertEqual({d["service_code"] for d in c3["details"]}, {"MED-GEN", "PED"})
+
+        # Le statisticien peut corriger le service MATERNITE (non attribué à la saisie directe) : droit global de correction.
+        r_corr_mat = self._post_cellule(
+            self.client, "1", ligne="L2", colonne="C3", valeur="5", service="MATERNITE"
+        )
+        self.assertEqual(r_corr_mat.status_code, 200)
+        self.assertEqual(r_corr_mat.json()["consolide"], "35")  # 10 + 20 + 5 tous services
+        self.assertEqual(len(r_corr_mat.json()["details"]), 3)
+
+        # 6) Correction tracée du statisticien sur la donnée MED-GEN, filtrée sur MED-GEN.
+        r_corr = self._post_cellule(
+            self.client, "1", ligne="L2", colonne="C3", valeur="25",
+            service="MED-GEN", service_filtre="MED-GEN"
+        )
+        self.assertEqual(r_corr.status_code, 200)
+        j = r_corr.json()
+        self.assertEqual(j["valeur"], "25")
+        self.assertEqual(j["consolide"], "25")               # périmètre filtré MED-GEN
+        self.assertEqual(j["consolide_tous_services"], "50") # consolidation tous services (25+20+5)
+        self.assertEqual(j["totaux"]["L2.C9"], "26")         # total ligne L2 MED-GEN = C2 (1) + C3 (25)
+        self.assertIn("stat_sig", j["trace"]["modifie_par"])
+        self.assertTrue(j["trace"]["date_modification"])
+
+        # Une seule ligne MED-GEN (mise à jour, pas doublon) et modifie_par = statisticien.
+        qs_med = ValeurCelluleSIG.objects.filter(
+            tableau=t1, service=self.med_gen, ligne="L2", colonne="C3", annee=2026, mois=5
+        )
+        self.assertEqual(qs_med.count(), 1)
+        self.assertEqual(qs_med.get().valeur, Decimal("25.00"))
+        self.assertEqual(qs_med.get().modifie_par, self.user_stat)
+
+        # Journal d'audit HistoriqueOperation alimenté (qui, quoi, ancienne -> nouvelle valeur).
+        logs = HistoriqueOperation.objects.filter(action="saisie_cellule_sig", acteur=self.user_stat)
+        self.assertTrue(logs.exists())
+        self.assertTrue(any("MED-GEN" in l.details and "25" in l.details for l in logs))
+
+        # 7) Traçabilité visible au rechargement par le statisticien (filtre service) et par le service MED-GEN.
+        r_stat_med = self.client.get(
+            reverse("sig_tableau_detail", args=["1"]), {"annee": 2026, "mois": 5, "service": "MED-GEN"}
+        )
+        self.assertIn("stat_sig", r_stat_med.content.decode("utf-8"))
+
+        self.client.force_login(self.user_med)
+        r_apres = self.client.get(reverse("sig_tableau_detail", args=["1"]), {"annee": 2026, "mois": 5})
+        self.assertIn('value="25"', r_apres.content.decode("utf-8"))
+        self.assertIn("stat_sig", r_apres.context["trace"]["modifie_par"])
+
+        # 8) Vue globale sans service cible et sans service de profil -> refus explicite 403 (pas de repli muet).
+        self.client.force_login(self.user_stat)
+        r_sans_cible = self._post_cellule(self.client, "1", service="")
+        self.assertEqual(r_sans_cible.status_code, 403)
 
 
 

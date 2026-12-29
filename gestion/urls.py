@@ -67,6 +67,8 @@ urlpatterns = [
     path("examens/<int:pk>/resultat/", views.resultat_examen_deposer, name="resultat_examen_deposer"),
 
     path("statistiques/sig/", views.sig_tableaux, name="sig_tableaux"),
+    path("statistiques/sig/<slug:code>/", views.sig_tableau_detail, name="sig_tableau_detail"),
+    path("statistiques/sig/<slug:code>/cellule/", views.sig_cellule_sauvegarder, name="sig_cellule_sauvegarder"),
     path("statistiques/indicateurs/", views.indicateur_list, name="indicateur_list"),
     path("statistiques/indicateurs/nouveau/", views.indicateur_create, name="indicateur_create"),
     path("statistiques/saisie/", views.donnee_statistique_create, name="donnee_statistique_create"),

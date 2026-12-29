@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hmd.ci/schemas/grilles_sig_pilotes.schema.json",
+  "title": "Schéma pivot des grilles officielles SIG-DIIS",
+  "description": "Représentation pivot JSON d'un tableau officiel SIG-DIIS : codes, titre, section, services attribués, lignes, colonnes, fusions (rowspan/colspan), cases bloquées et cellules calculées en lecture seule. Seules les cases S sont persistées.",
+  "type": "object",
+  "required": ["version_schema", "tableaux"],
+  "properties": {
+    "version_schema": {"type": "string"},
+    "source": {"type": "string"},
+    "tableaux": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/tableauPivot"}
+    }
+  },
+  "$defs": {
+    "tableauPivot": {
+      "type": "object",
+      "required": [
+        "code_tableau", "titre", "section", "services_attribues",
+        "lignes", "colonnes", "fusions", "cellules_calculees"
+      ],
+      "properties": {
+        "code_tableau": {"type": "string", "minLength": 1},
+        "titre": {"type": "string", "minLength": 1},
+        "titre_complet": {"type": "string"},
+        "section": {"type": "string", "minLength": 1},
+        "sous_section": {"type": "string"},
+        "unite": {"type": "string"},
+        "note": {"type": "string"},
+        "services_attribues": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1},
+          "description": "Codes Service autorisés à consulter et saisir ce tableau (hors statisticien/admin en vue globale)."
+        },
+        "colonnes": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": ["cle", "libelle"],
+            "properties": {
+              "cle": {"type": "string", "minLength": 1},
+              "libelle": {"type": "string"},
+              "position": {"type": "integer", "minimum": 1}
+            }
+          },
+          "description": "Colonnes feuilles dans l'ordre de la grille (position 1 = colonne de libellé, 1-based)."
+        },
+        "fusions": {
+          "type": "array",
+          "description": "Cellules d'en-tête avec leurs fusions HTML : couvre exactement une fois le rectangle entetes x colonnes (ligne et colonne 1-based).",
+          "items": {
+            "type": "object",
+            "required": ["ligne", "colonne", "rowspan", "colspan", "texte"],
+            "properties": {
+              "zone": {"type": "string", "enum": ["entete"]},
+              "ligne": {"type": "integer", "minimum": 1},
+              "colonne": {"type": "integer", "minimum": 1},
+              "rowspan": {"type": "integer", "minimum": 1},
+              "colspan": {"type": "integer", "minimum": 1},
+              "texte": {"type": "string"},
+              "type": {"type": "string", "enum": ["entete"]},
+              "cls": {"type": "string"}
+            }
+          }
+        },
+        "lignes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["cle", "libelle", "type"],
+            "properties": {
+              "cle": {"type": "string", "minLength": 1},
+              "libelle": {"type": "string"},
+              "type": {
+                "type": "string",
+                "enum": ["S", "T", "SECTION"],
+                "description": "S = ligne de saisie (hors calcul/bloque) ; T = ligne de totaux (100 % calculée ou bloquée) ; SECTION = bandeau fusionné (cat-row)."
+              },
+              "classe_html": {"type": "string"},
+              "colspan_libelle": {"type": "integer", "minimum": 1},
+              "rowspan_libelle": {"type": "integer", "minimum": 1},
+              "colonnes_bloquees": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Clés des colonnes (ou positions entières acceptées à la normalisation) grisées 'blk' sur cette ligne."
+              }
+            }
+          }
+        },
+        "cellules_calculees": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["ligne", "colonne", "formule"],
+            "properties": {
+              "ligne": {"type": "string", "description": "Clé de ligne cible."},
+              "colonne": {"type": "string", "description": "Clé de colonne cible."},
+              "formule": {"type": "string", "enum": ["sl", "sc", "somme", "dms", "to"]},
+              "colonne_debut": {"type": "string"},
+              "colonne_fin": {"type": "string"},
+              "ligne_debut": {"type": "string"},
+              "ligne_fin": {"type": "string"},
+              "sources": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["ligne", "colonne"],
+                  "properties": {
+                    "ligne": {"type": "string"},
+                    "colonne": {"type": "string"}
+                  }
+                }
+              }
+            },
+            "description": "Toutes les formules ne puisent que dans des cases S (jamais dans une case calculée ou bloquée)."
+          }
+        }
+      }
+    }
+  }
+}

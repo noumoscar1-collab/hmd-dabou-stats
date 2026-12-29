@@ -1,0 +1,330 @@
+{% extends "base.html" %}
+{% block title %}T{{ tableau.code }} - {{ tableau.titre }} - SIG-DIIS{% endblock %}
+{% block content %}
+<style>
+  /* Fidélité visuelle au tableau officiel DIIS (bandeaux cat-row, total-row, blk) */
+  #grille-sig table.sig-grille { border-collapse: collapse; }
+  #grille-sig table.sig-grille th,
+  #grille-sig table.sig-grille td { vertical-align: middle; border: 1px solid #adb5bd; }
+  #grille-sig table.sig-grille thead th { background-color: #e9ecef; font-weight: 700; text-align: center; }
+  #grille-sig table.sig-grille tr.cat-row > th { background-color: #d9e8fb; font-weight: 700; }
+  #grille-sig table.sig-grille tr.total-row > th,
+  #grille-sig table.sig-grille tr.total-row > td { background-color: #f1f3f5; font-weight: 700; }
+  #grille-sig td[data-bloque] { background-color: #ced4da !important; min-width: 48px; }
+  #grille-sig td[data-total] { background-color: #f8f9fa; font-weight: 600; min-width: 56px; }
+  #grille-sig .sig-input { min-width: 76px; text-align: right; }
+  #grille-sig .sig-input.is-invalid-sig { border-color: #dc3545; background-color: #fff5f5; }
+</style>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <div class="section-kicker">Grille officielle SIG-DIIS · Section {{ tableau.section }}</div>
+    <h2 class="page-title mb-1">
+      <span class="badge text-bg-primary">T{{ tableau.code }}</span> {{ grille.titre_complet|default:tableau.titre }}
+    </h2>
+    <div class="text-muted small">
+      {% if tableau.sous_section %}{{ tableau.sous_section }} · {% endif %}
+      {% if vue_globale %}
+        Vue statisticien / administrateur : consolidation multi-services et correction tracée.
+      {% else %}
+        Espace service <strong>{{ mon_service.code }}</strong> ({{ mon_service.nom }}) : saisie limitée à vos données.
+      {% endif %}
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'sig_tableaux' %}"><i class="bi bi-arrow-left me-1"></i>Plan SIG</a>
+    <a class="btn btn-outline-primary" href="{% url 'bilan_statistique' %}">Bilan</a>
+    <a class="btn btn-outline-secondary" href="{% url 'indicateur_list' %}?tableau={{ tableau.code }}">Indicateurs</a>
+  </div>
+</div>
+
+{% if grille.note %}
+<div class="alert alert-info py-2 small"><i class="bi bi-info-circle me-1"></i>{{ grille.note }}</div>
+{% endif %}
+
+<div id="grille-sig"
+     data-url-sauvegarde="{% url 'sig_cellule_sauvegarder' tableau.code %}"
+     data-annee="{{ annee }}"
+     data-mois="{{ mois }}"
+     data-service-filtre="{{ service_code }}"
+     data-est-global="{% if vue_globale %}1{% else %}0{% endif %}">
+
+  <!-- Sélection de la période (mois / année) et du filtre de consolidation -->
+  <div class="card mb-3"><div class="card-body py-3">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-auto">
+        <label for="sig-annee" class="form-label small fw-semibold mb-1">Année</label>
+        <select class="form-select form-select-sm" id="sig-annee" name="annee">
+          {% for a in annees %}<option value="{{ a }}" {% if a == annee %}selected{% endif %}>{{ a }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-auto">
+        <label for="sig-mois" class="form-label small fw-semibold mb-1">Mois</label>
+        <select class="form-select form-select-sm" id="sig-mois" name="mois">
+          {% for val, label in mois_choices %}<option value="{{ val }}" {% if val == mois %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      {% if vue_globale %}
+      <div class="col-md-3">
+        <label for="sig-service-filtre" class="form-label small fw-semibold mb-1">Périmètre affiché</label>
+        <select class="form-select form-select-sm" id="sig-service-filtre" name="service">
+          <option value="">Consolidation tous services</option>
+          {% for s in services %}<option value="{{ s.code }}" {% if service_code == s.code %}selected{% endif %}>{{ s.code }} — {{ s.nom }}</option>{% endfor %}
+        </select>
+      </div>
+      {% endif %}
+      <div class="col-auto">
+        <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-calendar-check me-1"></i>Afficher la période</button>
+      </div>
+    </form>
+
+    {% if vue_globale %}
+    <hr class="my-2">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-5">
+        <label for="sig-service-cible" class="form-label small fw-semibold mb-1 text-danger">
+          Service auquel appliquer la saisie / correction (traçabilité nominative)
+        </label>
+        <select class="form-select form-select-sm border-danger" id="sig-service-cible">
+          {% for s in services_disponibles %}
+          <option value="{{ s.code }}" {% if s.code == service_correction_code %}selected{% endif %}>{{ s.code }} — {{ s.nom }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-auto">
+        <a class="btn btn-outline-danger btn-sm"
+           href="?annee={{ annee }}&amp;mois={{ mois }}&amp;service={{ service_correction_code }}"
+           id="sig-lien-isoler">Afficher ce service seul</a>
+      </div>
+      <div class="col text-muted small">
+        Astuce : pour corriger la donnée d'un service précis sans ambiguïté, choisissez ce service dans
+        « Périmètre affiché ». Sans filtre, vous voyez la consolidation multi-services et chaque saisie
+        met à jour la ligne du service choisi ci-dessus (le total consolidé est recalculé).
+      </div>
+    </div>
+    {% endif %}
+  </div></div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 small text-muted">
+    <div>
+      <span class="badge text-bg-light border text-dark me-1">Case blanche : saisie</span>
+      <span class="badge table-light border text-dark me-1">Case gris clair : calculée (lecture seule)</span>
+      <span class="badge text-bg-secondary me-1">Case grisée foncée : bloquée (interdite)</span>
+    </div>
+    <div id="sig-trace">
+      Dernière modification :
+      {% if trace.modifie_par %}<strong>{{ trace.modifie_par }}</strong> le {{ trace.date_modification }}{% else %}aucune saisie pour cette période{% endif %}
+    </div>
+  </div>
+
+  <div id="sig-alert" class="alert d-none" role="alert"></div>
+
+  <div class="table-responsive mb-3">
+    <table class="table table-bordered table-sm sig-grille mb-0">
+      <thead>
+        {% for ligne_entete in grille.entetes %}
+        <tr>
+          {% for h in ligne_entete %}
+          <th scope="col" colspan="{{ h.colspan }}" rowspan="{{ h.rowspan }}" class="{{ h.cls }}">{{ h.texte }}</th>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </thead>
+      <tbody>
+        {% for ligne in grille.lignes %}
+        <tr{% if ligne.0.sous_type == "section" %} class="cat-row"{% elif ligne.0.cls == "total-row" %} class="total-row"{% endif %}>
+          {% for cell in ligne %}
+            {% if cell.type == "libelle" %}
+              <th scope="row" colspan="{{ cell.colspan }}" rowspan="{{ cell.rowspan }}" class="{{ cell.cls }}">{{ cell.texte }}</th>
+            {% elif cell.type == "saisie" %}
+              <td colspan="{{ cell.colspan }}" rowspan="{{ cell.rowspan }}" class="p-1">
+                <input type="number" step="0.01"
+                       class="form-control form-control-sm sig-input"
+                       value="{{ cell.valeur }}"
+                       data-ligne="{{ cell.ligne }}"
+                       data-colonne="{{ cell.colonne }}"
+                       data-coord="{{ cell.ligne }}.{{ cell.colonne }}"
+                       data-initial="{{ cell.valeur }}"
+                       title="{{ cell.infobulle }}"
+                       aria-label="{{ ligne.0.texte }} — {{ cell.ligne }} {{ cell.colonne }}">
+              </td>
+            {% elif cell.type == "calcul" %}
+              <td colspan="{{ cell.colspan }}" rowspan="{{ cell.rowspan }}" class="text-center {{ cell.cls }}" data-total="{{ cell.ligne }}.{{ cell.colonne }}">{{ cell.valeur }}</td>
+            {% elif cell.type == "bloque" %}
+              <td colspan="{{ cell.colspan }}" rowspan="{{ cell.rowspan }}" class="text-center" data-bloque="{{ cell.ligne }}.{{ cell.colonne }}" aria-label="Case bloquée"></td>
+            {% endif %}
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Détail de traçabilité par service de la cellule sélectionnée ou modifiée -->
+  <div class="card mb-4">
+    <div class="card-header py-2 small fw-semibold">
+      Détail par service et traçabilité — cellule <span id="sig-details-coord">(sélectionnez une case)</span>
+    </div>
+    <div class="card-body py-2">
+      <div id="sig-details" class="small text-muted">Cliquez ou modifiez une case saisissable pour afficher les contributions par service (qui, quand, valeur).</div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  "use strict";
+  // JavaScript vanilla : sauvegarde cellule par cellule sans rechargement de page.
+  var conteneur = document.getElementById("grille-sig");
+  if (!conteneur) return;
+
+  var urlSauvegarde = conteneur.getAttribute("data-url-sauvegarde");
+  var annee = parseInt(conteneur.getAttribute("data-annee"), 10);
+  var mois = parseInt(conteneur.getAttribute("data-mois"), 10);
+  var estGlobal = conteneur.getAttribute("data-est-global") === "1";
+  var filtreServiceInitial = conteneur.getAttribute("data-service-filtre") || "";
+  var selectCible = document.getElementById("sig-service-cible");
+  var selectFiltre = document.getElementById("sig-service-filtre");
+  var alerte = document.getElementById("sig-alert");
+  var zoneTrace = document.getElementById("sig-trace");
+  var zoneDetails = document.getElementById("sig-details");
+  var zoneDetailsCoord = document.getElementById("sig-details-coord");
+  var lienIsoler = document.getElementById("sig-lien-isoler");
+
+  // Jeton CSRF lu dans le cookie Django (compatible requêtes JSON fetch).
+  function getCookie(nom) {
+    var parts = document.cookie ? document.cookie.split(";") : [];
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i].trim();
+      if (p.indexOf(nom + "=") === 0) return decodeURIComponent(p.substring(nom.length + 1));
+    }
+    return "{{ csrf_token|escapejs }}";
+  }
+
+  function afficherAlerte(message, type) {
+    alerte.textContent = message;
+    alerte.className = "alert alert-" + (type || "info");
+  }
+
+  function rendreDetails(coord, details) {
+    zoneDetailsCoord.textContent = coord;
+    zoneDetails.innerHTML = "";
+    if (!details || !details.length) {
+      zoneDetails.textContent = "Aucune valeur enregistrée en base pour cette cellule sur le périmètre affiché.";
+      return;
+    }
+    var ul = document.createElement("ul");
+    ul.className = "mb-0";
+    details.forEach(function (d) {
+      var li = document.createElement("li");
+      li.textContent = d.service_code + " : " + d.valeur + " — par " + (d.modifie_par || "inconnu") + " le " + d.date_modification;
+      ul.appendChild(li);
+    });
+    zoneDetails.appendChild(ul);
+  }
+
+  if (selectCible && lienIsoler) {
+    selectCible.addEventListener("change", function () {
+      lienIsoler.setAttribute("href", "?annee=" + annee + "&mois=" + mois + "&service=" + encodeURIComponent(selectCible.value));
+    });
+  }
+
+  var inputs = document.querySelectorAll(".sig-input");
+  inputs.forEach(function (input) {
+    input.addEventListener("focus", function () {
+      zoneDetailsCoord.textContent = input.getAttribute("data-coord");
+      if (input.title) {
+        zoneDetails.textContent = input.title.replace(/\n/g, " · ");
+      }
+    });
+
+    input.addEventListener("change", function () {
+      var valeur = input.value.trim();
+      if (valeur === (input.getAttribute("data-initial") || "")) return;
+
+      var ligne = input.getAttribute("data-ligne");
+      var colonne = input.getAttribute("data-colonne");
+      var coordKey = ligne + "." + colonne;
+      var serviceCible = selectCible ? selectCible.value : "";
+      // Périmètre affiché transmis au serveur pour qu'il renvoie les bons totaux.
+      var serviceFiltre = filtreServiceInitial;
+      if (selectFiltre) serviceFiltre = selectFiltre.value;
+
+      var payload = {
+        ligne: ligne,
+        colonne: colonne,
+        valeur: valeur,
+        annee: annee,
+        mois: mois
+      };
+      if (serviceCible) payload.service = serviceCible;
+      if (estGlobal && serviceFiltre) payload.service_filtre = serviceFiltre;
+
+      input.disabled = true;
+      fetch(urlSauvegarde, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": getCookie("csrftoken")
+        },
+        body: JSON.stringify(payload)
+      })
+        .then(function (res) {
+          return res.json().catch(function () { return null; }).then(function (data) {
+            return { ok: res.ok, status: res.status, data: data };
+          });
+        })
+        .then(function (rep) {
+          input.disabled = false;
+          if (rep.ok && rep.data && rep.data.ok) {
+            // Met à jour les totaux calculés côté serveur (jamais calculés en dur côté client).
+            if (rep.data.totaux) {
+              Object.keys(rep.data.totaux).forEach(function (k) {
+                var td = document.querySelector('td[data-total="' + k + '"]');
+                if (td) td.textContent = rep.data.totaux[k];
+              });
+            }
+            var nouvelleAffichee = (typeof rep.data.valeur_affichee !== "undefined") ? rep.data.valeur_affichee : rep.data.valeur;
+            input.value = nouvelleAffichee;
+            input.setAttribute("data-initial", nouvelleAffichee);
+            input.classList.remove("is-invalid-sig");
+
+            if (rep.data.details && rep.data.details.length) {
+              input.title = rep.data.details.map(function (d) {
+                return d.service_code + " : " + d.valeur + " (par " + d.modifie_par + ", le " + d.date_modification + ")";
+              }).join("\n");
+            } else {
+              input.title = "";
+            }
+
+            var t = rep.data.trace || {};
+            if (t.modifie_par) {
+              zoneTrace.textContent = "Dernière modification : " + t.modifie_par + " le " + t.date_modification;
+            } else {
+              zoneTrace.textContent = "Dernière modification : cellule vidée";
+            }
+            rendreDetails(coordKey, rep.data.details);
+            afficherAlerte("Cellule " + coordKey + " enregistrée (" + rep.data.service_nom + ").", "success");
+          } else {
+            var msg = (rep.data && rep.data.erreur) ? rep.data.erreur : ("Erreur serveur (" + rep.status + ").");
+            if (rep.status === 403 && (!msg || msg.indexOf("<") !== -1)) {
+              msg = "Action refusée (403) : ce tableau ou ce service ne vous est pas attribué.";
+            }
+            input.value = input.getAttribute("data-initial") || "";
+            input.classList.add("is-invalid-sig");
+            afficherAlerte(msg, "danger");
+          }
+        })
+        .catch(function () {
+          input.disabled = false;
+          input.value = input.getAttribute("data-initial") || "";
+          afficherAlerte("Impossible de joindre le serveur. La valeur a été restaurée.", "danger");
+        });
+    });
+  });
+})();
+</script>
+{% endblock %}

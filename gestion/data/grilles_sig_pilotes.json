@@ -1,0 +1,1536 @@
+{
+  "version_schema": "1.0",
+  "source": "Rapport Mensuel de l'Hôpital Général (SIG - DIIS).html (tables 1, 3, 15) recoupé avec le Plan du Rapport Mensuel PDF officiel scanné (DIIS, août 2020).",
+  "tableaux": [
+    {
+      "code_tableau": "1",
+      "titre": "Activités de consultations curatives",
+      "titre_complet": "Tableau 1 : Activités de consultations curatives",
+      "section": "I",
+      "sous_section": "I.1. Activités de consultations et de soins",
+      "unite": "nombre",
+      "note": "Noter par service le nombre de consultations, consultants, cas référés d'une autre structure, cas référés vers une autre structure au cours du mois. Les cases grisées (Pédiatrie : 15 ans et plus) sont bloquées et exclues des totaux.",
+      "services_attribues": [
+        "MED-GEN",
+        "PED",
+        "GYNECO",
+        "ORL",
+        "CHIR",
+        "OPHTALMO",
+        "DERMATO",
+        "DENTAIRE",
+        "URGENCES"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Activités par service",
+          "position": 1
+        },
+        {
+          "cle": "0_4",
+          "libelle": "0-4 ans",
+          "position": 2
+        },
+        {
+          "cle": "5_9",
+          "libelle": "5-9 ans",
+          "position": 3
+        },
+        {
+          "cle": "10_14",
+          "libelle": "10-14 ans",
+          "position": 4
+        },
+        {
+          "cle": "15_19",
+          "libelle": "15-19 ans",
+          "position": 5
+        },
+        {
+          "cle": "20_24",
+          "libelle": "20-24 ans",
+          "position": 6
+        },
+        {
+          "cle": "25_49",
+          "libelle": "25-49 ans",
+          "position": 7
+        },
+        {
+          "cle": "50_plus",
+          "libelle": "50 ans et +",
+          "position": 8
+        },
+        {
+          "cle": "total",
+          "libelle": "Total",
+          "position": 9
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Activités par service",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "0-4 ans",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 3,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "5-9 ans",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 4,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "10-14 ans",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 5,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "15-19 ans",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 6,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "20-24 ans",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 7,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "25-49 ans",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 8,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "50 ans et +",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 9,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Total",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "medecine_generale",
+          "libelle": "Médecine Générale",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 9,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "medecine_generale_r1",
+          "libelle": "Nombre de consultants",
+          "type": "S",
+          "classe_html": "",
+          "parent": "medecine_generale",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "medecine_generale_r2",
+          "libelle": "Nombre de consultations",
+          "type": "S",
+          "classe_html": "",
+          "parent": "medecine_generale",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "medecine_generale_r3",
+          "libelle": "Nombre de référés d'une autre structure sanitaire reçus",
+          "type": "S",
+          "classe_html": "",
+          "parent": "medecine_generale",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "medecine_generale_r4",
+          "libelle": "Nombre de référés vers une autre structure sanitaire",
+          "type": "S",
+          "classe_html": "",
+          "parent": "medecine_generale",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "pediatrie",
+          "libelle": "Pédiatrie",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 9,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "pediatrie_r1",
+          "libelle": "Nombre de consultants",
+          "type": "S",
+          "classe_html": "",
+          "parent": "pediatrie",
+          "colonnes_bloquees": [
+            "15_19",
+            "20_24",
+            "25_49",
+            "50_plus"
+          ]
+        },
+        {
+          "cle": "pediatrie_r2",
+          "libelle": "Nombre de consultations",
+          "type": "S",
+          "classe_html": "",
+          "parent": "pediatrie",
+          "colonnes_bloquees": [
+            "15_19",
+            "20_24",
+            "25_49",
+            "50_plus"
+          ]
+        },
+        {
+          "cle": "pediatrie_r3",
+          "libelle": "Nombre de référés d'une autre structure sanitaire reçus",
+          "type": "S",
+          "classe_html": "",
+          "parent": "pediatrie",
+          "colonnes_bloquees": [
+            "15_19",
+            "20_24",
+            "25_49",
+            "50_plus"
+          ]
+        },
+        {
+          "cle": "pediatrie_r4",
+          "libelle": "Nombre de cas référés vers une autre structure sanitaire",
+          "type": "S",
+          "classe_html": "",
+          "parent": "pediatrie",
+          "colonnes_bloquees": [
+            "15_19",
+            "20_24",
+            "25_49",
+            "50_plus"
+          ]
+        },
+        {
+          "cle": "gynecologie_obstetrique",
+          "libelle": "Gynécologie-obstétrique",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 9,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "gynecologie_obstetrique_r1",
+          "libelle": "Nombre de consultants",
+          "type": "S",
+          "classe_html": "",
+          "parent": "gynecologie_obstetrique",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "gynecologie_obstetrique_r2",
+          "libelle": "Nombre de consultations",
+          "type": "S",
+          "classe_html": "",
+          "parent": "gynecologie_obstetrique",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "gynecologie_obstetrique_r3",
+          "libelle": "Nombre de référés d'une autre structure sanitaire reçus",
+          "type": "S",
+          "classe_html": "",
+          "parent": "gynecologie_obstetrique",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "gynecologie_obstetrique_r4",
+          "libelle": "Nombre de référés vers une autre structure sanitaire",
+          "type": "S",
+          "classe_html": "",
+          "parent": "gynecologie_obstetrique",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "orl",
+          "libelle": "ORL",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 9,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "orl_r1",
+          "libelle": "Nombre de consultants",
+          "type": "S",
+          "classe_html": "",
+          "parent": "orl",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "orl_r2",
+          "libelle": "Nombre de consultations",
+          "type": "S",
+          "classe_html": "",
+          "parent": "orl",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "orl_r3",
+          "libelle": "Nombre de référés d'une autre structure sanitaire reçus",
+          "type": "S",
+          "classe_html": "",
+          "parent": "orl",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "orl_r4",
+          "libelle": "Nombre de référés vers une autre structure sanitaire",
+          "type": "S",
+          "classe_html": "",
+          "parent": "orl",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "chirurgie",
+          "libelle": "Chirurgie",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 9,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "chirurgie_r1",
+          "libelle": "Nombre de consultants",
+          "type": "S",
+          "classe_html": "",
+          "parent": "chirurgie",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "chirurgie_r2",
+          "libelle": "Nombre de consultations",
+          "type": "S",
+          "classe_html": "",
+          "parent": "chirurgie",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "chirurgie_r3",
+          "libelle": "Nombre de référés d'une autre structure sanitaire reçus",
+          "type": "S",
+          "classe_html": "",
+          "parent": "chirurgie",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "chirurgie_r4",
+          "libelle": "Nombre de référés vers une autre structure sanitaire",
+          "type": "S",
+          "classe_html": "",
+          "parent": "chirurgie",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "ophtalmologie",
+          "libelle": "Ophtalmologie",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 9,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "ophtalmologie_r1",
+          "libelle": "Nombre de consultants",
+          "type": "S",
+          "classe_html": "",
+          "parent": "ophtalmologie",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "ophtalmologie_r2",
+          "libelle": "Nombre de consultations",
+          "type": "S",
+          "classe_html": "",
+          "parent": "ophtalmologie",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "ophtalmologie_r3",
+          "libelle": "Nombre de référés d'une autre structure sanitaire reçus",
+          "type": "S",
+          "classe_html": "",
+          "parent": "ophtalmologie",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "ophtalmologie_r4",
+          "libelle": "Nombre de référés vers une autre structure sanitaire",
+          "type": "S",
+          "classe_html": "",
+          "parent": "ophtalmologie",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "dermatologie",
+          "libelle": "Dermatologie",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 9,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "dermatologie_r1",
+          "libelle": "Nombre de consultants",
+          "type": "S",
+          "classe_html": "",
+          "parent": "dermatologie",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "dermatologie_r2",
+          "libelle": "Nombre de consultations",
+          "type": "S",
+          "classe_html": "",
+          "parent": "dermatologie",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "dermatologie_r3",
+          "libelle": "Nombre de référés d'une autre structure sanitaire reçus",
+          "type": "S",
+          "classe_html": "",
+          "parent": "dermatologie",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "dermatologie_r4",
+          "libelle": "Nombre de référés vers une autre structure sanitaire",
+          "type": "S",
+          "classe_html": "",
+          "parent": "dermatologie",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "cabinet_dentaire",
+          "libelle": "Cabinet Dentaire",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 9,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "cabinet_dentaire_r1",
+          "libelle": "Nombre de consultants",
+          "type": "S",
+          "classe_html": "",
+          "parent": "cabinet_dentaire",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "cabinet_dentaire_r2",
+          "libelle": "Nombre de consultations",
+          "type": "S",
+          "classe_html": "",
+          "parent": "cabinet_dentaire",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "cabinet_dentaire_r3",
+          "libelle": "Nombre de référés d'une autre structure sanitaire reçus",
+          "type": "S",
+          "classe_html": "",
+          "parent": "cabinet_dentaire",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "cabinet_dentaire_r4",
+          "libelle": "Nombre de référés vers une autre structure sanitaire",
+          "type": "S",
+          "classe_html": "",
+          "parent": "cabinet_dentaire",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "urgences",
+          "libelle": "Urgences",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 9,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "urgences_r1",
+          "libelle": "Nombre de consultants",
+          "type": "S",
+          "classe_html": "",
+          "parent": "urgences",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "urgences_r2",
+          "libelle": "Nombre de consultations",
+          "type": "S",
+          "classe_html": "",
+          "parent": "urgences",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "urgences_r3",
+          "libelle": "Nombre de référés d'une autre structure sanitaire reçus",
+          "type": "S",
+          "classe_html": "",
+          "parent": "urgences",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "urgences_r4",
+          "libelle": "Nombre de référés vers une autre structure sanitaire",
+          "type": "S",
+          "classe_html": "",
+          "parent": "urgences",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "autres_services",
+          "libelle": "Autres services",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 9,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "autres_services_r1",
+          "libelle": "Nombre de consultants",
+          "type": "S",
+          "classe_html": "",
+          "parent": "autres_services",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "autres_services_r2",
+          "libelle": "Nombre de consultations",
+          "type": "S",
+          "classe_html": "",
+          "parent": "autres_services",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "autres_services_r3",
+          "libelle": "Nombre de référés d'une autre structure sanitaire reçus",
+          "type": "S",
+          "classe_html": "",
+          "parent": "autres_services",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "autres_services_r4",
+          "libelle": "Nombre de référés vers une autre structure sanitaire",
+          "type": "S",
+          "classe_html": "",
+          "parent": "autres_services",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": [
+        {
+          "ligne": "medecine_generale_r1",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "medecine_generale_r2",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "medecine_generale_r3",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "medecine_generale_r4",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "pediatrie_r1",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "pediatrie_r2",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "pediatrie_r3",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "pediatrie_r4",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "gynecologie_obstetrique_r1",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "gynecologie_obstetrique_r2",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "gynecologie_obstetrique_r3",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "gynecologie_obstetrique_r4",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "orl_r1",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "orl_r2",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "orl_r3",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "orl_r4",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "chirurgie_r1",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "chirurgie_r2",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "chirurgie_r3",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "chirurgie_r4",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "ophtalmologie_r1",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "ophtalmologie_r2",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "ophtalmologie_r3",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "ophtalmologie_r4",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "dermatologie_r1",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "dermatologie_r2",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "dermatologie_r3",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "dermatologie_r4",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "cabinet_dentaire_r1",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "cabinet_dentaire_r2",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "cabinet_dentaire_r3",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "cabinet_dentaire_r4",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "urgences_r1",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "urgences_r2",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "urgences_r3",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "urgences_r4",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "autres_services_r1",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "autres_services_r2",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "autres_services_r3",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "autres_services_r4",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_4",
+          "colonne_fin": "50_plus"
+        }
+      ]
+    },
+    {
+      "code_tableau": "3",
+      "titre": "Consultations prénatales",
+      "titre_complet": "Tableau 3 : Consultations Prénatales",
+      "section": "I",
+      "sous_section": "I.2.1. Consultations prénatales",
+      "unite": "femmes",
+      "note": "Noter le nombre de consultations prénatales de 1er, 2ème, 3ème, 4ème, 5ème rang et plus. Ne renseigner que si des séances de CPN ont été réalisées dans l'établissement au cours du mois.",
+      "services_attribues": [
+        "MATERNITE"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Femmes enceintes reçues",
+          "position": 1
+        },
+        {
+          "cle": "nombre",
+          "libelle": "Nombre",
+          "position": 2
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Femmes enceintes reçues",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Nombre",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "cpn1_1er_trimestre",
+          "libelle": "CPN1 au cours du 1er trimestre de la grossesse",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "cpn1_autre_trimestre",
+          "libelle": "CPN1 autre trimestre de la grossesse",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "total_cpn1",
+          "libelle": "Total CPN 1",
+          "type": "T",
+          "classe_html": "total-row",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "cpn2",
+          "libelle": "CPN2",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "cpn3",
+          "libelle": "CPN3",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "cpn4_9e_mois",
+          "libelle": "CPN4 au 9ème mois de la grossesse",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "cpn4_autre_trimestre",
+          "libelle": "CPN4 autre trimestre de la grossesse",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "cpn5_et_plus",
+          "libelle": "CPN5 et plus",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": [
+        {
+          "ligne": "total_cpn1",
+          "colonne": "nombre",
+          "formule": "sc",
+          "ligne_debut": "cpn1_1er_trimestre",
+          "ligne_fin": "cpn1_autre_trimestre"
+        }
+      ]
+    },
+    {
+      "code_tableau": "13a",
+      "titre": "État nutritionnel",
+      "titre_complet": "Tableau 13a : État nutritionnel",
+      "section": "I",
+      "sous_section": "I.2.4. Évaluation nutritionnelle et malnutrition",
+      "unite": "personnes",
+      "note": "Les PVVIH sont compris dans ce tableau. F.E. = Femme Enceinte, F.A. = Femme Allaitante. Les cases grisées (0-5 mois pour MAM, surpoids, obésité ; 5 ans et plus / F.E. / F.A. / Total pour le retard de croissance) sont bloquées.",
+      "services_attribues": [
+        "PED"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Indicateurs",
+          "position": 1
+        },
+        {
+          "cle": "0_5_m",
+          "libelle": "0-5 mois — M",
+          "position": 2
+        },
+        {
+          "cle": "0_5_f",
+          "libelle": "0-5 mois — F",
+          "position": 3
+        },
+        {
+          "cle": "6_11_m",
+          "libelle": "6-11 mois — M",
+          "position": 4
+        },
+        {
+          "cle": "6_11_f",
+          "libelle": "6-11 mois — F",
+          "position": 5
+        },
+        {
+          "cle": "12_23_m",
+          "libelle": "12-23 mois — M",
+          "position": 6
+        },
+        {
+          "cle": "12_23_f",
+          "libelle": "12-23 mois — F",
+          "position": 7
+        },
+        {
+          "cle": "24_59_m",
+          "libelle": "24-59 mois — M",
+          "position": 8
+        },
+        {
+          "cle": "24_59_f",
+          "libelle": "24-59 mois — F",
+          "position": 9
+        },
+        {
+          "cle": "5_9_m",
+          "libelle": "5-9 ans — M",
+          "position": 10
+        },
+        {
+          "cle": "5_9_f",
+          "libelle": "5-9 ans — F",
+          "position": 11
+        },
+        {
+          "cle": "10_14_m",
+          "libelle": "10-14 ans — M",
+          "position": 12
+        },
+        {
+          "cle": "10_14_f",
+          "libelle": "10-14 ans — F",
+          "position": 13
+        },
+        {
+          "cle": "15_19_m",
+          "libelle": "15-19 ans — M",
+          "position": 14
+        },
+        {
+          "cle": "15_19_f",
+          "libelle": "15-19 ans — F",
+          "position": 15
+        },
+        {
+          "cle": "20_24_m",
+          "libelle": "20-24 ans — M",
+          "position": 16
+        },
+        {
+          "cle": "20_24_f",
+          "libelle": "20-24 ans — F",
+          "position": 17
+        },
+        {
+          "cle": "25_plus_m",
+          "libelle": "25 ans et + — M",
+          "position": 18
+        },
+        {
+          "cle": "25_plus_f",
+          "libelle": "25 ans et + — F",
+          "position": 19
+        },
+        {
+          "cle": "fe",
+          "libelle": "F.E.",
+          "position": 20
+        },
+        {
+          "cle": "fa",
+          "libelle": "F.A.",
+          "position": 21
+        },
+        {
+          "cle": "total",
+          "libelle": "Total",
+          "position": 22
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 2,
+          "colspan": 1,
+          "texte": "Indicateurs",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 2,
+          "texte": "0-5 mois",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 4,
+          "rowspan": 1,
+          "colspan": 2,
+          "texte": "6-11 mois",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 6,
+          "rowspan": 1,
+          "colspan": 2,
+          "texte": "12-23 mois",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 8,
+          "rowspan": 1,
+          "colspan": 2,
+          "texte": "24-59 mois",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 10,
+          "rowspan": 1,
+          "colspan": 2,
+          "texte": "5-9 ans",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 12,
+          "rowspan": 1,
+          "colspan": 2,
+          "texte": "10-14 ans",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 14,
+          "rowspan": 1,
+          "colspan": 2,
+          "texte": "15-19 ans",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 16,
+          "rowspan": 1,
+          "colspan": 2,
+          "texte": "20-24 ans",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 18,
+          "rowspan": 1,
+          "colspan": 2,
+          "texte": "25 ans et +",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 20,
+          "rowspan": 2,
+          "colspan": 1,
+          "texte": "F.E.",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 21,
+          "rowspan": 2,
+          "colspan": 1,
+          "texte": "F.A.",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 22,
+          "rowspan": 2,
+          "colspan": 1,
+          "texte": "Total",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "M",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 3,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "F",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 4,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "M",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 5,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "F",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 6,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "M",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 7,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "F",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 8,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "M",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 9,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "F",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 10,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "M",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 11,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "F",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 12,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "M",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 13,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "F",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 14,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "M",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 15,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "F",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 16,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "M",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 17,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "F",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 18,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "M",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 19,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "F",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "evaluation_nutritionnelle",
+          "libelle": "Nombre de personnes ayant bénéficié d'une évaluation nutritionnelle (prise poids et taille)",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "mas_sans_complication",
+          "libelle": "Malnutris aiguës sévères sans complication",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "mas_avec_complication",
+          "libelle": "Malnutris aiguës sévères avec complication",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "mam",
+          "libelle": "Malnutris aiguës modérés",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": [
+            "0_5_m",
+            "0_5_f"
+          ]
+        },
+        {
+          "cle": "surpoids",
+          "libelle": "Surpoids",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": [
+            "0_5_m",
+            "0_5_f"
+          ]
+        },
+        {
+          "cle": "obesite",
+          "libelle": "Obésité",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": [
+            "0_5_m",
+            "0_5_f"
+          ]
+        },
+        {
+          "cle": "retard_croissance",
+          "libelle": "Retard de croissance",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": [
+            "5_9_m",
+            "5_9_f",
+            "10_14_m",
+            "10_14_f",
+            "15_19_m",
+            "15_19_f",
+            "20_24_m",
+            "20_24_f",
+            "25_plus_m",
+            "25_plus_f",
+            "fe",
+            "fa",
+            "total"
+          ]
+        }
+      ],
+      "cellules_calculees": [
+        {
+          "ligne": "evaluation_nutritionnelle",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_5_m",
+          "colonne_fin": "fa"
+        },
+        {
+          "ligne": "mas_sans_complication",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_5_m",
+          "colonne_fin": "fa"
+        },
+        {
+          "ligne": "mas_avec_complication",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_5_m",
+          "colonne_fin": "fa"
+        },
+        {
+          "ligne": "mam",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_5_m",
+          "colonne_fin": "fa"
+        },
+        {
+          "ligne": "surpoids",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_5_m",
+          "colonne_fin": "fa"
+        },
+        {
+          "ligne": "obesite",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_5_m",
+          "colonne_fin": "fa"
+        }
+      ]
+    }
+  ]
+}

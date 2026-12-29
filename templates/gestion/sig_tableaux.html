@@ -10,6 +10,17 @@
   </div>
 </div>
 <p class="text-muted">Référentiel officiel (DIIS, version août 2020) : <strong>{{ total_tableaux }} tableaux</strong> (82 numéros, dont déclinaisons a/b/c) en 8 parties. Chaque service renseigne ses rubriques ; le statisticien compile le bilan mensuel.</p>
+{% if vue_globale %}
+<p class="small text-muted mb-3">
+  Phase pilote : les grilles officielles <strong>T{{ pilotes_codes|join:", T" }}</strong> sont ouvertes à la saisie cellule par cellule ;
+  les autres tableaux du référentiel restent visibles ci-dessous mais ne sont pas encore ouverts (accès direct bloqué côté serveur).
+</p>
+{% else %}
+<p class="small text-muted mb-3">
+  Compte du service <strong>{{ mon_service.code|default:"-" }}</strong> : seuls les tableaux attribués à votre service sont affichés ;
+  seuls les pilotes ouverts acceptent la saisie directe en grille officielle.
+</p>
+{% endif %}
 
 <div class="card mb-4"><div class="card-body py-2">
 <form class="row g-2 align-items-center" method="get">
@@ -32,16 +43,29 @@
         {% if sous_section != "-" %}<h6 class="text-primary mt-3 mb-2">{{ sous_section }}</h6>{% endif %}
         <div class="table-responsive">
           <table class="table table-sm table-hover mb-0">
-            <thead><tr><th style="width:90px">Tableau</th><th>Intitulé</th><th style="width:170px">Service référent</th><th style="width:150px">Indicateurs rattachés</th></tr></thead>
+            <thead><tr><th style="width:90px">Tableau</th><th>Intitulé</th><th style="width:150px">Service référent</th><th style="width:220px">Grille officielle</th><th style="width:170px">Indicateurs rattachés</th></tr></thead>
             <tbody>
             {% for item in items %}
               <tr>
-                <td><span class="badge text-bg-secondary">T{{ item.tableau.code }}</span></td>
+                <td>
+                  {% if item.est_pilote %}
+                    <a class="badge text-bg-primary text-decoration-none" href="{% url 'sig_tableau_detail' item.tableau.code %}">T{{ item.tableau.code }}</a>
+                  {% else %}
+                    <span class="badge text-bg-secondary">T{{ item.tableau.code }}</span>
+                  {% endif %}
+                </td>
                 <td>{{ item.tableau.titre }}</td>
                 <td>{{ item.tableau.service_cible.code|default:"-" }}</td>
                 <td>
+                  {% if item.est_pilote %}
+                    <a class="btn btn-sm btn-outline-primary py-0" href="{% url 'sig_tableau_detail' item.tableau.code %}"><i class="bi bi-table me-1"></i>Ouvrir la grille</a>
+                  {% else %}
+                    <span class="badge text-bg-light border text-muted" title="Ce tableau n'est pas encore mappé en grille officielle">Non encore ouvert</span>
+                  {% endif %}
+                </td>
+                <td>
                   <a href="{% url 'indicateur_list' %}?tableau={{ item.tableau.code }}">{{ item.nb_indicateurs }} indicateur(s)</a>
-                  · <a href="{% url 'donnee_statistique_create' %}?tableau={{ item.tableau.code }}">Saisir</a>
+                  {% if vue_globale %} · <a href="{% url 'donnee_statistique_create' %}?tableau={{ item.tableau.code }}">Saisir</a>{% endif %}
                 </td>
               </tr>
             {% endfor %}

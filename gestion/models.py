@@ -946,6 +946,67 @@ class DonneeStatistique(models.Model):
         return f"{self.get_mois_display()} {self.annee}" if self.mois else f"Année {self.annee}"
 
 
+class ValeurCelluleSIG(models.Model):
+    """Valeur saisie directement dans une cellule d'un tableau officiel SIG-DIIS.
+
+    Une cellule est identifiée par ses coordonnées dans la grille officielle
+    (`ligne`, `colonne`), le service auquel la donnée appartient et la période
+    (`annee`, `mois`). Les cellules calculées (sous-totaux / totaux) ne sont
+    jamais stockées : elles sont recalculées à partir des valeurs saisies.
+    """
+
+    tableau = models.ForeignKey(
+        TableauSIG,
+        on_delete=models.CASCADE,
+        related_name="valeurs_cellules",
+        verbose_name="Tableau SIG-DIIS",
+    )
+    service = models.ForeignKey(
+        Service,
+        on_delete=models.CASCADE,
+        related_name="valeurs_cellules_sig",
+        verbose_name="Service de la donnée",
+    )
+    ligne = models.CharField("Coordonnée ligne", max_length=30)
+    colonne = models.CharField("Coordonnée colonne", max_length=30)
+    annee = models.PositiveIntegerField("Année")
+    mois = models.PositiveSmallIntegerField(
+        "Mois", choices=DonneeStatistique.Mois.choices, null=True, blank=True
+    )
+    valeur = models.DecimalField("Valeur saisie", max_digits=14, decimal_places=2)
+    modifie_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="cellules_sig_modifiees",
+        verbose_name="Dernière modification par",
+    )
+    date_modification = models.DateTimeField("Date de modification", auto_now=True)
+
+    class Meta:
+        verbose_name = "Valeur de cellule SIG-DIIS"
+        verbose_name_plural = "Valeurs de cellules SIG-DIIS"
+        ordering = ["tableau__ordre", "annee", "mois", "service__nom", "ligne", "colonne"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["tableau", "service", "ligne", "colonne", "annee", "mois"],
+                name="unique_valeur_cellule_sig_periode",
+            ),
+            # PostgreSQL considère NULL comme distinct : une contrainte partielle
+            # verrouille aussi les saisies annuelles (sans mois).
+            models.UniqueConstraint(
+                fields=["tableau", "service", "ligne", "colonne", "annee"],
+                condition=models.Q(mois__isnull=True),
+                name="unique_valeur_cellule_sig_annee",
+            ),
+        ]
+
+    def __str__(self):
+        periode = f"{self.get_mois_display()} {self.annee}" if self.mois else str(self.annee)
+        return f"T{self.tableau.code} / {self.service.code} / {periode} / {self.ligne}.{self.colonne} = {self.valeur}"
+
+
 class RapportStatistique(models.Model):
     """Rapport/bilan généré (mensuel, annuel ou global)."""
 

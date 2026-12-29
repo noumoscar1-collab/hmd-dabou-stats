@@ -219,6 +219,92 @@ def peut_gerer_apparence(user):
     return est_admin_like(user) or a_capacite(user, CapaciteCode.GERER_APPARENCE)
 
 
+def peut_voir_tous_tableaux_sig(user):
+    """Vue consolidée de tous les tableaux SIG-DIIS : statisticien, admin ou capacité transversale."""
+    return peut_acces_multi_services(user)
+
+
+def tableaux_sig_visibles(user):
+    """Tableaux SIG-DIIS visibles dans la liste `/statistiques/sig/`.
+
+    - Statisticien / admin / vue globale : tout le référentiel (88 tableaux).
+    - Compte de service : uniquement les tableaux de son service — pour les
+      pilotes, ceux dont son code figure dans `services_attribues` du JSON pivot ;
+      pour les autres, ceux dont il est le service référent ou rattaché par
+      indicateur (affichés non ouverts tant qu'ils ne sont pas mappés).
+    """
+    from .grilles_sig import codes_pilotes_sig, services_attribues_tableau
+    from .models import TableauSIG
+
+    qs = TableauSIG.objects.select_related("service_cible").all()
+    if peut_voir_tous_tableaux_sig(user):
+        return qs
+    service = service_utilisateur(user)
+    if not service:
+        return qs.none()
+
+    codes_pilotes = list(codes_pilotes_sig())
+    codes_pilotes_autorises = [
+        code for code in codes_pilotes if service.code in services_attribues_tableau(code)
+    ]
+    non_pilotes_du_service = (
+        models.Q(models.Q(service_cible=service) | models.Q(indicateurs__service=service))
+        & ~models.Q(code__in=codes_pilotes)
+    )
+    return qs.filter(
+        models.Q(code__in=codes_pilotes_autorises) | non_pilotes_du_service
+    ).distinct()
+
+
+def peut_modifier_tableau_sig_pour(user, tableau):
+    """Vrai si l'utilisateur peut ouvrir et saisir ce tableau (contrôle serveur strict).
+
+    Seuls les tableaux pilotes mappés dans le JSON pivot sont ouverts. Un compte
+    non global doit en outre appartenir à `services_attribues` du pilote ; tout
+    autre tableau (autre tableau pilote non attribué, tableau non pilote) est
+    refusé par `403` en GET comme en POST.
+    """
+    from .grilles_sig import est_pilote_sig, services_attribues_tableau
+
+    if not user or not user.is_authenticated:
+        return False
+    if tableau is None or not est_pilote_sig(tableau.code):
+        return False
+    if peut_voir_tous_tableaux_sig(user):
+        return True
+    service = service_utilisateur(user)
+    if not service:
+        return False
+    return service.code in services_attribues_tableau(tableau.code)
+
+
+def service_saisie_sig(user, service_demande=None):
+    """Service auquel appartient une saisie de cellule SIG-DIIS.
+
+    - Compte non global : toujours verrouillé sur `service_utilisateur(user)` (la vue
+      rejette par ailleurs en `403` tout `service` POST différent du sien).
+    - Vue globale : `service_demande` explicite résolu par `pk` si numérique, sinon
+      par `code` (`None` si inexistant → `403`). Si absent, repli documenté sur le
+      service rattaché au profil du statisticien/admin (souvent `None` → la vue
+      exige alors un `service` explicite et répond `403`).
+    """
+    from .models import Service
+
+    if not user or not user.is_authenticated:
+        return None
+    if not peut_voir_tous_tableaux_sig(user):
+        return service_utilisateur(user)
+
+    brut = str(service_demande if service_demande is not None else "").strip()
+    if not brut:
+        return service_utilisateur(user)
+    if brut.isdigit():
+        service = Service.objects.filter(pk=int(brut)).first()
+        if service is not None:
+            return service
+    return Service.objects.filter(code=brut).first()
+
+
 def contexte_permissions(user):
     """Dictionnaire de booléens exposé aux templates pour le masquage UI."""
     if not user or not user.is_authenticated:
@@ -240,6 +326,7 @@ def contexte_permissions(user):
         "gerer_services": peut_gerer_services(user),
         "gerer_comptes": peut_gerer_comptes(user),
         "gerer_apparence": peut_gerer_apparence(user),
+        "voir_tous_tableaux_sig": peut_voir_tous_tableaux_sig(user),
     }
 
 

@@ -1,4 +1,6 @@
-from decimal import Decimal
+import calendar
+import json
+from decimal import Decimal, InvalidOperation
 
 from django.contrib import messages
 from django.contrib.auth import get_user_model, views as auth_views
@@ -61,8 +63,10 @@ from .models import (
     SequenceDossier,
     Service,
     TableauSIG,
+    ValeurCelluleSIG,
     format_numero_dossier,
 )
+from .grilles_sig import calculer_valeurs, codes_pilotes_sig, compiler_grille, est_pilote_sig
 from .permissions import (
     AnimationConnexion,
     CapaciteCode,
@@ -84,7 +88,10 @@ from .permissions import (
     peut_saisir_stats,
     peut_saisir_stats_multi_services,
     peut_voir_stats,
+    peut_voir_tous_tableaux_sig,
     reprise_dossier_obligatoire,
+    service_saisie_sig,
+    tableaux_sig_visibles,
     role_utilisateur,
     service_utilisateur,
 )
@@ -1765,11 +1772,14 @@ def resultat_examen_deposer(request, pk):
 
 @login_required
 def sig_tableaux(request):
-    """Plan officiel du rapport mensuel SIG-DIIS : 82 tableaux groupés par section."""
-    tableaux = TableauSIG.objects.select_related("service_cible").all()
+    """Plan officiel du rapport mensuel SIG-DIIS, cloisonné par service.
+
+    Un compte de service ne voit que les tableaux attribués à son service ;
+    le statisticien et l'administrateur voient les 88 tableaux / 8 parties.
+    """
+    visibles = tableaux_sig_visibles(request.user)
     section = request.GET.get("section") or ""
-    if section:
-        tableaux = tableaux.filter(section=section)
+    tableaux = visibles.filter(section=section) if section else visibles
     nb_indicateurs = {
         row["tableau_sig_id"]: row["total"]
         for row in IndicateurStatistique.objects.filter(tableau_sig__isnull=False)
@@ -1779,12 +1789,412 @@ def sig_tableaux(request):
     for t in tableaux:
         groupe = groupes.setdefault(t.section, {"label": t.get_section_display(), "sous_sections": {}})
         sous = groupe["sous_sections"].setdefault(t.sous_section or "-", [])
-        sous.append({"tableau": t, "nb_indicateurs": nb_indicateurs.get(t.id, 0)})
+        sous.append({
+            "tableau": t,
+            "nb_indicateurs": nb_indicateurs.get(t.id, 0),
+            "est_pilote": est_pilote_sig(t.code),
+        })
     return render(request, "gestion/sig_tableaux.html", {
         "groupes": groupes,
         "sections": TableauSIG.Section.choices,
         "section": section,
-        "total_tableaux": TableauSIG.objects.count(),
+        "total_tableaux": visibles.count(),
+        "vue_globale": peut_voir_tous_tableaux_sig(request.user),
+        "mon_service": service_utilisateur(request.user),
+        "pilotes_codes": list(codes_pilotes_sig()),
+    })
+
+
+def _periode_sig(request):
+    """Lit la période (mois/année) demandée pour une grille SIG-DIIS."""
+    aujourd_hui = timezone.localdate()
+    try:
+        annee = int(request.GET.get("annee") or aujourd_hui.year)
+    except (TypeError, ValueError):
+        annee = aujourd_hui.year
+    if not 1900 <= annee <= 2100:
+        annee = aujourd_hui.year
+    mois_brut = request.GET.get("mois")
+    if mois_brut in (None, "", "0"):
+        mois = aujourd_hui.month
+    else:
+        try:
+            mois = int(mois_brut)
+        except (TypeError, ValueError):
+            mois = aujourd_hui.month
+        if not 1 <= mois <= 12:
+            mois = aujourd_hui.month
+    return annee, mois
+
+
+def _fmt_dec(v):
+    """Formate un Decimal pour l'affichage sans tronquer les zéros entiers.
+
+    Corrige le bug historique de `.rstrip("0")` appliqué sans point décimal qui
+    transformait `"100"` en `"1"`. Ex. `Decimal("100.00")` -> `"100"`, `Decimal("0.50")` -> `"0.5"`.
+    """
+    if v is None or v == "":
+        return ""
+    d = Decimal(str(v))
+    if d == 0:
+        return "0"
+    s = format(d, "f")
+    return s.rstrip("0").rstrip(".") if "." in s else s
+
+
+def _resoudre_service_sig(brut):
+    """Résout un service par `pk` (si numérique) ou par `code` (None si introuvable)."""
+    brut = str(brut or "").strip()
+    if not brut:
+        return None
+    if brut.isdigit():
+        s = Service.objects.filter(pk=int(brut)).first()
+        if s is not None:
+            return s
+    return Service.objects.filter(code=brut).first()
+
+
+def _nom_affichage_user(user):
+    return (user.get_full_name() or user.username) if user else ""
+
+
+def _trace_ligne(row):
+    date_txt = ""
+    if row.date_modification:
+        dt = timezone.localtime(row.date_modification) if timezone.is_aware(row.date_modification) else row.date_modification
+        date_txt = dt.strftime("%d/%m/%Y %H:%M:%S")
+    return {
+        "modifie_par": _nom_affichage_user(row.modifie_par),
+        "username": row.modifie_par.username if row.modifie_par else "",
+        "date_modification": date_txt,
+    }
+
+
+def _valeurs_sig_pour_periode(tableau, annee, mois, service=None, service_code=None):
+    """Valeurs d'une grille pour une période, consolidées ou filtrées par service.
+
+    Retourne `(valeurs_par_coord, details_par_coord, traces_par_coord, derniere_trace)`.
+    Le filtrage `service` / `service_code` est impératif côté appelant : un compte
+    de service ne doit jamais appeler cette fonction sans périmètre service.
+    """
+    qs = ValeurCelluleSIG.objects.filter(tableau=tableau, annee=annee, mois=mois).select_related(
+        "service", "modifie_par"
+    )
+    if service is not None:
+        qs = qs.filter(service=service)
+    elif service_code:
+        qs = qs.filter(service__code=service_code)
+    valeurs = {}
+    details = {}
+    traces = {}
+    dernieres_dates = {}
+    trace_globale = None
+    date_max_globale = None
+    for row in qs.order_by("service__nom", "id"):
+        coord = (row.ligne, row.colonne)
+        valeurs[coord] = (valeurs.get(coord, Decimal("0")) or Decimal("0")) + row.valeur
+        date_txt = _trace_ligne(row)["date_modification"]
+        details.setdefault(coord, []).append({
+            "service": row.service.nom,
+            "service_code": row.service.code,
+            "valeur": _fmt_dec(row.valeur),
+            "modifie_par": _nom_affichage_user(row.modifie_par),
+            "date_modification": date_txt,
+        })
+        if row.date_modification and (
+            coord not in dernieres_dates or row.date_modification > dernieres_dates[coord]
+        ):
+            dernieres_dates[coord] = row.date_modification
+            traces[coord] = _trace_ligne(row)
+        if row.date_modification and (date_max_globale is None or row.date_modification > date_max_globale):
+            date_max_globale = row.date_modification
+            trace_globale = _trace_ligne(row)
+    return valeurs, details, traces, trace_globale
+
+
+def _injecter_valeurs_grille(grille, valeurs, details=None, totaux=None, traces=None):
+    """Attache les valeurs saisies / calculées et la traçabilité aux cellules."""
+    details = details or {}
+    totaux = totaux or {}
+    traces = traces or {}
+    for ligne in grille["lignes"]:
+        for cell in ligne:
+            coord = (cell["ligne"], cell["colonne"])
+            if cell["type"] == "saisie":
+                cell["valeur"] = _fmt_dec(valeurs.get(coord))
+                cell["details"] = details.get(coord, [])
+                cell["trace"] = traces.get(coord) or {}
+                cell["infobulle"] = "\n".join(
+                    f"{d['service_code']} : {d['valeur']} (par {d['modifie_par']}, le {d['date_modification']})"
+                    for d in cell["details"]
+                )
+            elif cell["type"] == "calcul":
+                cell["valeur"] = _fmt_dec(totaux.get(coord))
+            elif cell["type"] == "bloque":
+                cell["valeur"] = ""
+    return grille
+
+
+@login_required
+def sig_tableau_detail(request, code):
+    """Affiche la grille HTML officielle d'un tableau pilote SIG-DIIS (GET cloisonné)."""
+    from .permissions import peut_modifier_tableau_sig_pour
+
+    tableau = get_object_or_404(TableauSIG, code=code)
+    if not peut_modifier_tableau_sig_pour(request.user, tableau):
+        if not est_pilote_sig(tableau.code):
+            raise PermissionDenied(
+                "Ce tableau n'est pas encore ouvert à la saisie (pilotes en cours : "
+                + ", ".join(f"T{c}" for c in codes_pilotes_sig()) + ")."
+            )
+        raise PermissionDenied("Ce tableau SIG-DIIS n'est pas attribué à votre service.")
+
+    annee, mois = _periode_sig(request)
+    jours_mois = calendar.monthrange(annee, mois)[1]
+    vue_globale = peut_voir_tous_tableaux_sig(request.user)
+    service_user = service_utilisateur(request.user)
+
+    if not vue_globale and not service_user:
+        raise PermissionDenied("Aucun service rattaché à votre compte.")
+
+    service_param = (request.GET.get("service") or "").strip()
+    service_filtre = None
+    service_inconnu = False
+    if vue_globale:
+        if service_param:
+            service_filtre = _resoudre_service_sig(service_param)
+            service_inconnu = service_filtre is None
+    else:
+        # Un compte de service ne peut ni consulter ni filtrer sur un autre service.
+        if service_param and service_param not in (str(service_user.pk), service_user.code):
+            raise PermissionDenied("Vous ne pouvez pas consulter les données d'un autre service.")
+        service_filtre = service_user
+
+    grille = compiler_grille(code)
+    grille["titre"] = tableau.titre or grille["titre"]
+
+    if not vue_globale:
+        valeurs, details, traces, trace_globale = _valeurs_sig_pour_periode(
+            tableau, annee, mois, service=service_user
+        )
+    elif service_filtre is not None:
+        valeurs, details, traces, trace_globale = _valeurs_sig_pour_periode(
+            tableau, annee, mois, service=service_filtre
+        )
+    elif service_inconnu:
+        valeurs, details, traces, trace_globale = _valeurs_sig_pour_periode(
+            tableau, annee, mois, service_code=service_param
+        )
+    else:
+        # Consolidation multi-services (statisticien / admin uniquement).
+        valeurs, details, traces, trace_globale = _valeurs_sig_pour_periode(
+            tableau, annee, mois
+        )
+
+    totaux = calculer_valeurs(code, valeurs, jours_mois=jours_mois)
+    _injecter_valeurs_grille(grille, valeurs, details, totaux, traces)
+
+    services = list(Service.objects.filter(actif=True).order_by("nom")) if vue_globale else []
+    service_ref = getattr(tableau, "service_cible", None)
+    service_correction_code = (
+        service_filtre.code if service_filtre
+        else (service_ref.code if service_ref else (services[0].code if services else ""))
+    )
+
+    return render(request, "gestion/sig_tableau.html", {
+        "tableau": tableau,
+        "grille": grille,
+        "annee": annee,
+        "mois": mois,
+        "mois_choices": DonneeStatistique.Mois.choices,
+        "annees": list(range(annee - 2, annee + 3)),
+        "jours_mois": jours_mois,
+        "vue_globale": vue_globale,
+        "mon_service": service_user,
+        "services": services,
+        "services_disponibles": services,
+        "service_code": service_filtre.code if service_filtre else (service_param if service_inconnu else ""),
+        "service_filtre": service_filtre,
+        "service_correction_code": service_correction_code,
+        "trace": trace_globale or {"modifie_par": "", "date_modification": ""},
+        "pilotes_codes": list(codes_pilotes_sig()),
+        "est_pilote": True,
+        "total_tableaux": tableaux_sig_visibles(request.user).count(),
+        "nb_cellules": len(grille["saisissables"]),
+    })
+
+
+@login_required
+@require_POST
+def sig_cellule_sauvegarder(request, code):
+    """Sauvegarde AJAX d'une case d'un pilote SIG-DIIS, avec traçabilité (POST uniquement).
+
+    Sécurité serveur :
+    - GET refusé (`405`), anonyme redirigé (`302`) et protégé par CSRF ;
+    - `403` si le tableau n'est pas un pilote ouvert / attribué au service ;
+    - `403` si un compte de service tente de poster pour un autre `service` ;
+    - `400` si la case est calculée, bloquée (`blk`), libellée ou inconnue ;
+    - persistance uniquement sur `(tableau, service, ligne, colonne, annee, mois)`,
+      recalcul des totaux non stockés et journalisation `HistoriqueOperation`.
+    """
+    from .permissions import peut_modifier_tableau_sig_pour
+
+    tableau = get_object_or_404(TableauSIG, code=code)
+    if not peut_modifier_tableau_sig_pour(request.user, tableau):
+        raise PermissionDenied("Ce tableau SIG-DIIS n'est pas ouvert à votre saisie.")
+
+    grille = compiler_grille(code)
+    if grille is None:
+        raise PermissionDenied("Grille non disponible.")
+
+    if request.POST:
+        data = request.POST.dict()
+    else:
+        try:
+            data = json.loads(request.body.decode("utf-8") or "{}")
+        except (ValueError, UnicodeDecodeError):
+            return JsonResponse({"ok": False, "erreur": "Requête JSON invalide."}, status=400)
+        if not isinstance(data, dict):
+            return JsonResponse({"ok": False, "erreur": "Requête JSON invalide."}, status=400)
+
+    ligne = str(data.get("ligne") or "").strip()
+    colonne = str(data.get("colonne") or "").strip()
+    if (not ligne or not colonne) and data.get("coord") and "." in str(data["coord"]):
+        ligne_brute, col_brute = str(data["coord"]).split(".", 1)
+        ligne = ligne or ligne_brute.strip()
+        colonne = colonne or col_brute.strip()
+    if (not ligne or not colonne) and data.get("cle"):
+        coords_cle = grille["cle_coords"].get(str(data["cle"]))
+        if coords_cle:
+            ligne, colonne = coords_cle
+
+    coord = (ligne, colonne)
+    if coord in grille["calculees"]:
+        return JsonResponse({"ok": False, "erreur": "Cellule calculée en lecture seule : saisie interdite."}, status=400)
+    if coord in grille["bloquees"]:
+        return JsonResponse({"ok": False, "erreur": "Cellule bloquée (grisée) : saisie interdite."}, status=400)
+    if coord not in grille["saisissables"]:
+        return JsonResponse({"ok": False, "erreur": "Coordonnée de cellule inconnue ou non saisissable."}, status=400)
+
+    try:
+        annee = int(data.get("annee"))
+        if not 1900 <= annee <= 2100:
+            raise ValueError
+    except (TypeError, ValueError):
+        return JsonResponse({"ok": False, "erreur": "Année invalide."}, status=400)
+
+    mois_brut = data.get("mois")
+    if mois_brut in ("", None, 0, "0"):
+        mois = None
+    else:
+        try:
+            mois = int(mois_brut)
+            if not 1 <= mois <= 12:
+                raise ValueError
+        except (TypeError, ValueError):
+            return JsonResponse({"ok": False, "erreur": "Mois invalide."}, status=400)
+    jours_mois = calendar.monthrange(annee, mois)[1] if mois else 30
+
+    vue_globale = peut_voir_tous_tableaux_sig(request.user)
+    service_user = service_utilisateur(request.user)
+    service_demande = data.get("service", data.get("service_id"))
+    service_demande_txt = str(service_demande).strip() if service_demande is not None else ""
+
+    if not vue_globale:
+        if service_user is None:
+            raise PermissionDenied("Aucun service rattaché à votre compte.")
+        if service_demande_txt and service_demande_txt not in (str(service_user.pk), service_user.code):
+            raise PermissionDenied("Vous ne pouvez pas modifier les données d'un autre service.")
+
+    service = service_saisie_sig(request.user, service_demande_txt or None)
+    if service is None:
+        raise PermissionDenied("Service de saisie invalide ou obligatoire (précisez le service à corriger).")
+
+    brut = data.get("valeur")
+    with transaction.atomic():
+        if brut is None or str(brut).strip() == "":
+            supprimes, _ = ValeurCelluleSIG.objects.filter(
+                tableau=tableau, service=service, ligne=ligne, colonne=colonne, annee=annee, mois=mois
+            ).delete()
+            if supprimes:
+                _log(request.user, "suppression_cellule_sig", tableau,
+                     f"T{tableau.code} | {service.code} | {annee}/{mois or '-'} | {ligne}.{colonne} : suppression | par {request.user.username}")
+            valeur_sauvee = None
+        else:
+            try:
+                valeur_dec = Decimal(str(brut).strip().replace(",", "."))
+                if not valeur_dec.is_finite() or abs(valeur_dec) >= Decimal("1000000000000"):
+                    raise InvalidOperation
+                valeur_dec = valeur_dec.quantize(Decimal("0.01"))
+            except (InvalidOperation, ValueError):
+                return JsonResponse({"ok": False, "erreur": "Valeur numérique invalide."}, status=400)
+
+            ancienne = ValeurCelluleSIG.objects.filter(
+                tableau=tableau, service=service, ligne=ligne, colonne=colonne, annee=annee, mois=mois
+            ).first()
+            ancienne_valeur = _fmt_dec(ancienne.valeur) if ancienne else ""
+            cellule, _ = ValeurCelluleSIG.objects.update_or_create(
+                tableau=tableau, service=service, ligne=ligne, colonne=colonne, annee=annee, mois=mois,
+                defaults={"valeur": valeur_dec, "modifie_par": request.user},
+            )
+            valeur_sauvee = cellule.valeur
+            _log(
+                request.user,
+                "saisie_cellule_sig",
+                tableau,
+                f"T{tableau.code} | {service.code} | {annee}/{mois or '-'} | {ligne}.{colonne} : "
+                f"{ancienne_valeur or 'vide'} -> {_fmt_dec(valeur_dec)} | par {request.user.username}",
+            )
+
+    # Recalcul des valeurs visibles et des totaux SANS FUITE inter-services :
+    # - compte de service : toujours limité à son propre service ;
+    # - vue globale : limité à `service_filtre` si précisé, sinon consolidation multi-services.
+    service_filtre_param = str(data.get("service_filtre") or "").strip()
+    scope_service_code = None
+    if not vue_globale:
+        scope_service = service
+    elif service_filtre_param:
+        scope_service = _resoudre_service_sig(service_filtre_param)
+        scope_service_code = service_filtre_param if scope_service is None else None
+    else:
+        scope_service = None
+
+    valeurs, details, traces, trace_globale = _valeurs_sig_pour_periode(
+        tableau, annee, mois, service=scope_service, service_code=scope_service_code
+    )
+    totaux = calculer_valeurs(code, valeurs, jours_mois=jours_mois)
+    consolide_affiche = _fmt_dec(valeurs.get(coord))
+
+    # Consolidation tous services (indicateur complémentaire pour le statisticien).
+    if vue_globale and (scope_service is not None or scope_service_code):
+        somme_tous = sum(
+            (r.valeur for r in ValeurCelluleSIG.objects.filter(
+                tableau=tableau, annee=annee, mois=mois, ligne=ligne, colonne=colonne
+            )),
+            Decimal("0"),
+        )
+        consolide_tous = _fmt_dec(somme_tous)
+    else:
+        consolide_tous = consolide_affiche
+
+    trace_vide = {"modifie_par": "", "username": "", "date_modification": ""}
+    return JsonResponse({
+        "ok": True,
+        "ligne": ligne,
+        "colonne": colonne,
+        "coord": f"{ligne}.{colonne}",
+        "annee": annee,
+        "mois": mois,
+        "service": service.code,
+        "service_nom": service.nom,
+        "valeur": _fmt_dec(valeur_sauvee),
+        "valeur_affichee": consolide_affiche,
+        "consolide": consolide_affiche,
+        "consolide_tous_services": consolide_tous,
+        "trace": traces.get(coord, trace_vide),
+        "trace_globale": trace_globale or trace_vide,
+        "details": details.get(coord, []),
+        "totaux": {f"{c[0]}.{c[1]}": _fmt_dec(v) for c, v in totaux.items()},
     })
 
 
