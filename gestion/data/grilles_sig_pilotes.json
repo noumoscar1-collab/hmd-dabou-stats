@@ -3332,6 +3332,60 @@
         {"ligne": "personnes_depistees_par_retesting", "colonne": "total_m", "formule": "sl", "colonne_debut": "0_4_m", "colonne_fin": "50_plus_m"},
         {"ligne": "personnes_depistees_par_retesting", "colonne": "total_f", "formule": "sl", "colonne_debut": "0_4_f", "colonne_fin": "50_plus_f"}
       ]
+    },
+    {
+      "code_tableau": "15",
+      "titre": "Conseils et dépistage VIH chez la population à haut risque",
+      "titre_complet": "Tableau 15 : Conseils et dépistage VIH chez la population à haut risque",
+      "section": "I",
+      "sous_section": "I.3. Lutte contre le VIH/Sida",
+      "unite": "personnes",
+      "note": "Noter au cours du mois le nombre de clients conseillés pour le VIH, ceux ayant retiré leur résultat et ceux dépistés positifs, parmi les populations à haut risque : travailleuses du sexe (TS), usagers de drogues (UD) et hommes ayant des rapports sexuels avec des hommes (HSH). Le total par ligne est calculé automatiquement.",
+      "services_attribues": [
+        "MED-GEN"
+      ],
+      "colonnes": [
+        {"cle": "libelle", "libelle": "Indicateurs", "position": 1},
+        {"cle": "ts", "libelle": "TS*", "position": 2},
+        {"cle": "ud", "libelle": "UD*", "position": 3},
+        {"cle": "hsh", "libelle": "HSH*", "position": 4},
+        {"cle": "total", "libelle": "Total", "position": 5}
+      ],
+      "fusions": [
+        {"zone": "entete", "ligne": 1, "colonne": 1, "rowspan": 1, "colspan": 1, "texte": "Indicateurs", "type": "entete", "cls": ""},
+        {"zone": "entete", "ligne": 1, "colonne": 2, "rowspan": 1, "colspan": 1, "texte": "TS*", "type": "entete", "cls": ""},
+        {"zone": "entete", "ligne": 1, "colonne": 3, "rowspan": 1, "colspan": 1, "texte": "UD*", "type": "entete", "cls": ""},
+        {"zone": "entete", "ligne": 1, "colonne": 4, "rowspan": 1, "colspan": 1, "texte": "HSH*", "type": "entete", "cls": ""},
+        {"zone": "entete", "ligne": 1, "colonne": 5, "rowspan": 1, "colspan": 1, "texte": "Total", "type": "entete", "cls": ""}
+      ],
+      "lignes": [
+        {
+          "cle": "nombre_de_clients_conseilles_pour_le_vih",
+          "libelle": "Nombre de clients conseillés pour le VIH",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "clients_conseilles_et_depistes_ayant_retire_le_resultat",
+          "libelle": "Clients conseillés et dépistés ayant retiré le résultat",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "nombre_de_clients_depistes_positif_au_vih",
+          "libelle": "Nombre de clients dépistés positif au VIH",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": [
+        {"ligne": "nombre_de_clients_conseilles_pour_le_vih", "colonne": "total", "formule": "sl", "colonne_debut": "ts", "colonne_fin": "hsh"},
+        {"ligne": "clients_conseilles_et_depistes_ayant_retire_le_resultat", "colonne": "total", "formule": "sl", "colonne_debut": "ts", "colonne_fin": "hsh"},
+        {"ligne": "nombre_de_clients_depistes_positif_au_vih", "colonne": "total", "formule": "sl", "colonne_debut": "ts", "colonne_fin": "hsh"}
+      ]
     }
   ]
 }
