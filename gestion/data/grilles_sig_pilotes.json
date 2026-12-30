@@ -3538,6 +3538,83 @@
         {"ligne": "femmes_enceintes_allaitantes_seropositives_nouvellement_mises_sous_arv", "colonne": "total", "formule": "sl", "colonne_debut": "cpn", "colonne_fin": "post_natal"},
         {"ligne": "femmes_sous_arv_avec_charge_virale_inferieure_ou_egale_1000_copies_ml_dernier_trimestre", "colonne": "total", "formule": "sl", "colonne_debut": "cpn", "colonne_fin": "post_natal"}
       ]
+    },
+    {
+      "code_tableau": "18",
+      "titre": "Suivi des mères et des enfants nés de mères séropositives au VIH",
+      "titre_complet": "Tableau 18 : Suivi des mères et des enfants nés de mères séropositives au VIH",
+      "section": "I",
+      "sous_section": "I.3. Lutte contre le VIH/Sida",
+      "unite": "nombre",
+      "note": "Noter au cours du mois, dans le service de maternité, les effectifs liés au suivi des mères séropositives au VIH et de leurs enfants : accouchements enregistrés de femmes enceintes séropositives, enfants nés vivants de mères séropositives, enfants ayant reçu des ARV dans les 72 heures après la naissance et enfants ayant initié la prophylaxie au cotrimoxazole avant 2 mois.",
+      "services_attribues": [
+        "MATERNITE"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "INFORMATIONS",
+          "position": 1
+        },
+        {
+          "cle": "effectifs",
+          "libelle": "Effectifs",
+          "position": 2
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "INFORMATIONS",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Effectifs",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "femmes_enceintes_seropositives_accouchement_enregistre",
+          "libelle": "Femmes enceintes séropositives dont l'accouchement a été enregistré",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "enfants_nes_vivants_de_meres_seropositives_au_vih",
+          "libelle": "Enfants nés vivants de mères séropositives au VIH",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "enfants_ayant_recu_des_arv_dans_les_72_h_apres_la_naissance",
+          "libelle": "Enfants ayant reçu des ARV dans les 72 h après la naissance",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "enfants_initiant_la_prophylaxie_au_cotrimoxazole_avant_02_mois",
+          "libelle": "Enfants initiant la prophylaxie au Cotrimoxazole avant 02 mois",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": []
     }
   ]
 }
