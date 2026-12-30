@@ -1846,6 +1846,232 @@
         }
       ],
       "cellules_calculees": []
+    },
+    {
+      "code_tableau": "6",
+      "titre": "Lieu d'accouchement",
+      "titre_complet": "Tableau 6 : Lieu d'accouchement",
+      "section": "I",
+      "sous_section": "I.2.2. Accouchements et consultations postnatales",
+      "unite": "accouchements",
+      "note": "Noter au cours du mois, dans le service de maternité, le nombre d'accouchements par tranche d'âge de la mère, selon qu'ils ont eu lieu dans l'établissement ou à domicile, ainsi que le nombre de cas référés vers une autre structure sanitaire. Les totaux par tranche d'âge et le total général sont calculés automatiquement.",
+      "services_attribues": [
+        "MATERNITE"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Lieu d'accouchement",
+          "position": 1
+        },
+        {
+          "cle": "8_14",
+          "libelle": "8-14 ans",
+          "position": 2
+        },
+        {
+          "cle": "15_19",
+          "libelle": "15-19 ans",
+          "position": 3
+        },
+        {
+          "cle": "20_24",
+          "libelle": "20-24 ans",
+          "position": 4
+        },
+        {
+          "cle": "25_49",
+          "libelle": "25-49 ans",
+          "position": 5
+        },
+        {
+          "cle": "50_plus",
+          "libelle": "50 ans et +",
+          "position": 6
+        },
+        {
+          "cle": "total",
+          "libelle": "Total",
+          "position": 7
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Lieu d'accouchement",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "8-14 ans",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 3,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "15-19 ans",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 4,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "20-24 ans",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 5,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "25-49 ans",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 6,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "50 ans et +",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 7,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Total",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "accouchement_dans_l_etablissement",
+          "libelle": "Accouchement dans l'établissement",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "accouchement_a_domicile",
+          "libelle": "Accouchement à domicile",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "total",
+          "libelle": "Total",
+          "type": "T",
+          "classe_html": "total-row",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "nombre_de_cas_referes_vers_une_autre_structure_sanitaire",
+          "libelle": "Nombre de cas référés vers une autre structure sanitaire",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": [
+        {
+          "ligne": "accouchement_dans_l_etablissement",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "8_14",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "accouchement_a_domicile",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "8_14",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "total",
+          "colonne": "8_14",
+          "formule": "sc",
+          "ligne_debut": "accouchement_dans_l_etablissement",
+          "ligne_fin": "accouchement_a_domicile"
+        },
+        {
+          "ligne": "total",
+          "colonne": "15_19",
+          "formule": "sc",
+          "ligne_debut": "accouchement_dans_l_etablissement",
+          "ligne_fin": "accouchement_a_domicile"
+        },
+        {
+          "ligne": "total",
+          "colonne": "20_24",
+          "formule": "sc",
+          "ligne_debut": "accouchement_dans_l_etablissement",
+          "ligne_fin": "accouchement_a_domicile"
+        },
+        {
+          "ligne": "total",
+          "colonne": "25_49",
+          "formule": "sc",
+          "ligne_debut": "accouchement_dans_l_etablissement",
+          "ligne_fin": "accouchement_a_domicile"
+        },
+        {
+          "ligne": "total",
+          "colonne": "50_plus",
+          "formule": "sc",
+          "ligne_debut": "accouchement_dans_l_etablissement",
+          "ligne_fin": "accouchement_a_domicile"
+        },
+        {
+          "ligne": "total",
+          "colonne": "total",
+          "formule": "somme",
+          "sources": [
+            {"ligne": "accouchement_dans_l_etablissement", "colonne": "8_14"},
+            {"ligne": "accouchement_dans_l_etablissement", "colonne": "15_19"},
+            {"ligne": "accouchement_dans_l_etablissement", "colonne": "20_24"},
+            {"ligne": "accouchement_dans_l_etablissement", "colonne": "25_49"},
+            {"ligne": "accouchement_dans_l_etablissement", "colonne": "50_plus"},
+            {"ligne": "accouchement_a_domicile", "colonne": "8_14"},
+            {"ligne": "accouchement_a_domicile", "colonne": "15_19"},
+            {"ligne": "accouchement_a_domicile", "colonne": "20_24"},
+            {"ligne": "accouchement_a_domicile", "colonne": "25_49"},
+            {"ligne": "accouchement_a_domicile", "colonne": "50_plus"}
+          ]
+        },
+        {
+          "ligne": "nombre_de_cas_referes_vers_une_autre_structure_sanitaire",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "8_14",
+          "colonne_fin": "50_plus"
+        }
+      ]
     }
   ]
 }
