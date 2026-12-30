@@ -3232,6 +3232,106 @@
           "colonne_fin": "fa"
         }
       ]
+    },
+    {
+      "code_tableau": "14",
+      "titre": "Conseils et dépistage (hormis PTME)",
+      "titre_complet": "Tableau 14 : Conseils et dépistage (hormis PTME)",
+      "section": "I",
+      "sous_section": "I.3. Lutte contre le VIH/Sida",
+      "unite": "personnes",
+      "note": "Noter au cours du mois le nombre de clients conseillés, de clients conseillés et dépistés ayant reçu leur résultat, de clients dépistés positifs, de personnes dépistées après un auto-test VIH réactif et de personnes dépistées par retesting, par tranche d'âge et par sexe, hors prévention de la transmission mère-enfant (PTME). Les totaux par sexe sont calculés automatiquement.",
+      "services_attribues": [
+        "MED-GEN"
+      ],
+      "colonnes": [
+        {"cle": "libelle", "libelle": "Indicateurs", "position": 1},
+        {"cle": "0_4_m", "libelle": "0-4 ans — M", "position": 2},
+        {"cle": "0_4_f", "libelle": "0-4 ans — F", "position": 3},
+        {"cle": "5_9_m", "libelle": "5-9 ans — M", "position": 4},
+        {"cle": "5_9_f", "libelle": "5-9 ans — F", "position": 5},
+        {"cle": "10_14_m", "libelle": "10-14 ans — M", "position": 6},
+        {"cle": "10_14_f", "libelle": "10-14 ans — F", "position": 7},
+        {"cle": "15_19_m", "libelle": "15-19 ans — M", "position": 8},
+        {"cle": "15_19_f", "libelle": "15-19 ans — F", "position": 9},
+        {"cle": "20_24_m", "libelle": "20-24 ans — M", "position": 10},
+        {"cle": "20_24_f", "libelle": "20-24 ans — F", "position": 11},
+        {"cle": "25_49_m", "libelle": "25-49 ans — M", "position": 12},
+        {"cle": "25_49_f", "libelle": "25-49 ans — F", "position": 13},
+        {"cle": "50_plus_m", "libelle": "50 ans+ — M", "position": 14},
+        {"cle": "50_plus_f", "libelle": "50 ans+ — F", "position": 15},
+        {"cle": "total_m", "libelle": "TOTAL — M", "position": 16},
+        {"cle": "total_f", "libelle": "TOTAL — F", "position": 17}
+      ],
+      "fusions": [
+        {"zone": "entete", "ligne": 1, "colonne": 1, "rowspan": 1, "colspan": 1, "texte": "Indicateurs", "type": "entete", "cls": ""},
+        {"zone": "entete", "ligne": 1, "colonne": 2, "rowspan": 1, "colspan": 2, "texte": "0-4 ans", "type": "entete", "cls": ""},
+        {"zone": "entete", "ligne": 1, "colonne": 4, "rowspan": 1, "colspan": 2, "texte": "5-9 ans", "type": "entete", "cls": ""},
+        {"zone": "entete", "ligne": 1, "colonne": 6, "rowspan": 1, "colspan": 2, "texte": "10-14 ans", "type": "entete", "cls": ""},
+        {"zone": "entete", "ligne": 1, "colonne": 8, "rowspan": 1, "colspan": 2, "texte": "15-19 ans", "type": "entete", "cls": ""},
+        {"zone": "entete", "ligne": 1, "colonne": 10, "rowspan": 1, "colspan": 2, "texte": "20-24 ans", "type": "entete", "cls": ""},
+        {"zone": "entete", "ligne": 1, "colonne": 12, "rowspan": 1, "colspan": 2, "texte": "25-49 ans", "type": "entete", "cls": ""},
+        {"zone": "entete", "ligne": 1, "colonne": 14, "rowspan": 1, "colspan": 2, "texte": "50 ans+", "type": "entete", "cls": ""},
+        {"zone": "entete", "ligne": 1, "colonne": 16, "rowspan": 1, "colspan": 2, "texte": "TOTAL", "type": "entete", "cls": ""}
+      ],
+      "lignes": [
+        {
+          "cle": "nombre_de_clients_conseilles",
+          "libelle": "Nombre de clients conseillés",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "clients_conseilles_et_depistes_ayant_recu_le_resultat",
+          "libelle": "Clients conseillés et dépistés ayant reçu le résultat",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "nombre_de_clients_depistes_positif",
+          "libelle": "Nombre de clients dépistés positif",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "depistes_apres_autotest_vih_reactif",
+          "libelle": "Dépistés après auto-test VIH réactif*",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "confirmes_positifs_apres_autotest_vih_reactif",
+          "libelle": "Confirmés positifs après auto-test VIH réactif*",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "personnes_depistees_par_retesting",
+          "libelle": "Personnes dépistées par retesting",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": [
+        {"ligne": "nombre_de_clients_conseilles", "colonne": "total_m", "formule": "sl", "colonne_debut": "0_4_m", "colonne_fin": "50_plus_m"},
+        {"ligne": "nombre_de_clients_conseilles", "colonne": "total_f", "formule": "sl", "colonne_debut": "0_4_f", "colonne_fin": "50_plus_f"},
+        {"ligne": "clients_conseilles_et_depistes_ayant_recu_le_resultat", "colonne": "total_m", "formule": "sl", "colonne_debut": "0_4_m", "colonne_fin": "50_plus_m"},
+        {"ligne": "clients_conseilles_et_depistes_ayant_recu_le_resultat", "colonne": "total_f", "formule": "sl", "colonne_debut": "0_4_f", "colonne_fin": "50_plus_f"},
+        {"ligne": "nombre_de_clients_depistes_positif", "colonne": "total_m", "formule": "sl", "colonne_debut": "0_4_m", "colonne_fin": "50_plus_m"},
+        {"ligne": "nombre_de_clients_depistes_positif", "colonne": "total_f", "formule": "sl", "colonne_debut": "0_4_f", "colonne_fin": "50_plus_f"},
+        {"ligne": "depistes_apres_autotest_vih_reactif", "colonne": "total_m", "formule": "sl", "colonne_debut": "0_4_m", "colonne_fin": "50_plus_m"},
+        {"ligne": "depistes_apres_autotest_vih_reactif", "colonne": "total_f", "formule": "sl", "colonne_debut": "0_4_f", "colonne_fin": "50_plus_f"},
+        {"ligne": "confirmes_positifs_apres_autotest_vih_reactif", "colonne": "total_m", "formule": "sl", "colonne_debut": "0_4_m", "colonne_fin": "50_plus_m"},
+        {"ligne": "confirmes_positifs_apres_autotest_vih_reactif", "colonne": "total_f", "formule": "sl", "colonne_debut": "0_4_f", "colonne_fin": "50_plus_f"},
+        {"ligne": "personnes_depistees_par_retesting", "colonne": "total_m", "formule": "sl", "colonne_debut": "0_4_m", "colonne_fin": "50_plus_m"},
+        {"ligne": "personnes_depistees_par_retesting", "colonne": "total_f", "formule": "sl", "colonne_debut": "0_4_f", "colonne_fin": "50_plus_f"}
+      ]
     }
   ]
 }
