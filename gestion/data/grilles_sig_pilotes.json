@@ -4475,6 +4475,179 @@
           "ligne_fin": "feminin_0_4_a_50_plus"
         }
       ]
+    },
+    {
+      "code_tableau": "23",
+      "titre": "Patients sous traitement ARV",
+      "titre_complet": "Tableau 23 : Patient sous Traitement ARV",
+      "section": "I",
+      "sous_section": "I.3. Lutte contre le VIH/Sida",
+      "unite": "personnes",
+      "note": "Noter au cours du mois le nombre de patients sous traitement ARV, ventilés par sexe : dépistés positifs et mis sous ARV dans le mois, patients des mois antérieurs mis sous ARV, patients référés d'un autre établissement ou de la communauté mis sous ARV, patients naïfs nouvellement initiés au traitement et file active sous ARV. Les femmes enceintes et allaitantes sont renseignées séparément. Le total des lignes masculin et féminin est calculé automatiquement.",
+      "services_attribues": [
+        "MED-GEN"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Sexe / Âge",
+          "position": 1
+        },
+        {
+          "cle": "depistes_plus_et_mis_sous_arv_mois",
+          "libelle": "Dépistés + et mis sous ARV (mois)",
+          "position": 2
+        },
+        {
+          "cle": "mois_anterieurs_mis_sous_arv",
+          "libelle": "Mois antérieurs mis sous ARV",
+          "position": 3
+        },
+        {
+          "cle": "autre_etab_comm_mis_sous_arv",
+          "libelle": "Autre étab./comm. mis sous ARV",
+          "position": 4
+        },
+        {
+          "cle": "nouvellement_inities_naif",
+          "libelle": "Nouvellement initiés (naïf)",
+          "position": 5
+        },
+        {
+          "cle": "file_active_sous_arv",
+          "libelle": "File active sous ARV",
+          "position": 6
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Sexe / Âge",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Dépistés + et mis sous ARV (mois)",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 3,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Mois antérieurs mis sous ARV",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 4,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Autre étab./comm. mis sous ARV",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 5,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Nouvellement initiés (naïf)",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 6,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "File active sous ARV",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "masculin_0_4_a_50_plus",
+          "libelle": "Masculin (0-4 à 50+)",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "feminin_0_4_a_50_plus",
+          "libelle": "Féminin (0-4 à 50+)",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "total",
+          "libelle": "Total",
+          "type": "T",
+          "classe_html": "total-row",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "femmes_enceintes_allaitantes",
+          "libelle": "Femmes enceintes* / allaitantes*",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": [
+        {
+          "ligne": "total",
+          "colonne": "depistes_plus_et_mis_sous_arv_mois",
+          "formule": "sc",
+          "ligne_debut": "masculin_0_4_a_50_plus",
+          "ligne_fin": "feminin_0_4_a_50_plus"
+        },
+        {
+          "ligne": "total",
+          "colonne": "mois_anterieurs_mis_sous_arv",
+          "formule": "sc",
+          "ligne_debut": "masculin_0_4_a_50_plus",
+          "ligne_fin": "feminin_0_4_a_50_plus"
+        },
+        {
+          "ligne": "total",
+          "colonne": "autre_etab_comm_mis_sous_arv",
+          "formule": "sc",
+          "ligne_debut": "masculin_0_4_a_50_plus",
+          "ligne_fin": "feminin_0_4_a_50_plus"
+        },
+        {
+          "ligne": "total",
+          "colonne": "nouvellement_inities_naif",
+          "formule": "sc",
+          "ligne_debut": "masculin_0_4_a_50_plus",
+          "ligne_fin": "feminin_0_4_a_50_plus"
+        },
+        {
+          "ligne": "total",
+          "colonne": "file_active_sous_arv",
+          "formule": "sc",
+          "ligne_debut": "masculin_0_4_a_50_plus",
+          "ligne_fin": "feminin_0_4_a_50_plus"
+        }
+      ]
     }
   ]
 }
