@@ -2157,6 +2157,118 @@
           "ligne_fin": "femmes_non_vaccinee"
         }
       ]
+    },
+    {
+      "code_tableau": "8",
+      "titre": "Issue de la grossesse",
+      "titre_complet": "Tableau 8 : Issue de la grossesse",
+      "section": "I",
+      "sous_section": "I.2.2. Accouchements et consultations postnatales",
+      "unite": "nombre",
+      "note": "Noter au cours du mois, dans le service de maternité, le nombre de naissances vivantes, de mort-nés frais et macérés, d'enfants nés vivants pesant moins de 2500 g, de prématurés, de nouveau-nés protégés à la naissance contre le tétanos, d'accouchements multiples ainsi que d'avortements spontanés et provoqués.",
+      "services_attribues": [
+        "MATERNITE"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Indicateurs",
+          "position": 1
+        },
+        {
+          "cle": "nombre",
+          "libelle": "Nombre",
+          "position": 2
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Indicateurs",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Nombre",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "naissances_vivantes",
+          "libelle": "Naissances vivantes",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "mort_nes_frais",
+          "libelle": "Mort-nés frais",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "mort_nes_macerees",
+          "libelle": "Mort-nés macérés",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "enfants_nes_vivants_moins_2500_g",
+          "libelle": "Enfants nés vivants dont le poids de naissance est inférieur à 2500 g",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "prematures",
+          "libelle": "Prématurés",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "nouveau_nes_proteges_a_la_naissance_contre_le_tetanos",
+          "libelle": "Nouveau-nés protégés à la naissance contre le tétanos",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "accouchements_multiples",
+          "libelle": "Accouchements multiples",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "avortements_spontanes",
+          "libelle": "Avortements spontanés",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "avortements_provoques",
+          "libelle": "Avortements provoqués",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": []
     }
   ]
 }
