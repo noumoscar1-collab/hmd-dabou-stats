@@ -1734,6 +1734,118 @@
           "colonne_fin": "fa"
         }
       ]
+    },
+    {
+      "code_tableau": "5",
+      "titre": "Prévention au cours de la grossesse",
+      "titre_complet": "Tableau 5 : Prévention au cours de la grossesse",
+      "section": "I",
+      "sous_section": "I.2.1. Consultations prénatales",
+      "unite": "femmes",
+      "note": "Noter au cours du mois, dans le service de maternité, le nombre de doses de sulfadoxine-pyriméthamine administrées aux femmes enceintes suivies en CPN (de la 1ère à la 5ème dose et plus), ainsi que le nombre de femmes enceintes vues en CPN ayant reçu une MILDA, été mises sous fer + acide folique, déparasitées ou bénéficié d'un counseling PFPPI et de conseils nutritionnels.",
+      "services_attribues": [
+        "MATERNITE"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Indicateurs",
+          "position": 1
+        },
+        {
+          "cle": "nombre",
+          "libelle": "Nombre",
+          "position": 2
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Indicateurs",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Nombre",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "sulfadoxine_pyrimethamine_1ere_dose",
+          "libelle": "Sulfadoxine pyrimétamine (1ère dose)",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "sulfadoxine_pyrimethamine_2eme_dose",
+          "libelle": "Sulfadoxine pyrimétamine (2ème dose)",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "sulfadoxine_pyrimethamine_3eme_dose",
+          "libelle": "Sulfadoxine pyrimétamine (3ème dose)",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "sulfadoxine_pyrimethamine_4eme_dose",
+          "libelle": "Sulfadoxine pyrimétamine (4ème dose)",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "sulfadoxine_pyrimethamine_5eme_dose_et_plus",
+          "libelle": "Sulfadoxine pyrimétamine (5ème dose et plus)",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "femmes_enceintes_vues_en_cpn_ayant_recu_une_milda",
+          "libelle": "Nombre de femmes enceintes vues en CPN et ayant reçu une MILDA",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "femmes_enceintes_vues_en_cpn_mises_sous_fer_folate_cp",
+          "libelle": "Nombre de femmes enceintes vues en CPN et mise sous Fer + folate Cp",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "femmes_enceintes_vues_en_cpn_deparasidees",
+          "libelle": "Femmes enceintes vues en CPN et déparasitées",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "femmes_recues_en_cpn_counseling_pfppi_conseils_nutritionnels",
+          "libelle": "Nombre de femmes reçues en CPN qui ont bénéficié d'un counseling PFPPI et de conseils nutritionnels",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": []
     }
   ]
 }
