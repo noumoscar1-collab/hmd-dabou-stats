@@ -3615,6 +3615,97 @@
         }
       ],
       "cellules_calculees": []
+    },
+    {
+      "code_tableau": "19",
+      "titre": "Dépistage du VIH chez les enfants nés de mère séropositive",
+      "titre_complet": "Tableau 19 : Dépistage du VIH chez les enfants nés de mère séropositive",
+      "section": "I",
+      "sous_section": "I.3. Lutte contre le VIH/Sida",
+      "unite": "enfants",
+      "note": "Noter au cours du mois le nombre d'enfants nés de mère séropositive dépistés du VIH, selon le moment du dépistage (avant 2 mois, de 2 à 9 mois, ou de 10 à 18 mois), ainsi que le nombre d'enfants dépistés positifs, nouvellement mis sous traitement ARV ou référés vers un autre établissement pour la prise en charge.",
+      "services_attribues": [
+        "PED"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "INFORMATION",
+          "position": 1
+        },
+        {
+          "cle": "effectifs",
+          "libelle": "Effectifs",
+          "position": 2
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "INFORMATION",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Effectifs",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "depistes_precocement_avant_2_mois",
+          "libelle": "Dépistés précocement (avant 2 mois)",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "depistes_precocement_2_a_09_mois",
+          "libelle": "Dépistés précocement (2 à 09 mois)",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "depistes_tardivement_10_a_18_mois",
+          "libelle": "Dépistés tardivement (10 à 18 mois)",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "depistes_vih_positif",
+          "libelle": "Dépistés VIH positif",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "depistes_vih_positif_nouvellement_mis_sous_traitement_arv",
+          "libelle": "Dépistés VIH positif, nouvellement mis sous traitement ARV",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "depistes_vih_positif_et_referes_vers_un_autre_etablissement_offrant_la_pec",
+          "libelle": "Dépistés VIH positif et référés vers un autre établissement offrant la PEC*",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": []
     }
   ]
 }
