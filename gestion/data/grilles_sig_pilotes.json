@@ -1098,6 +1098,90 @@
       ]
     },
     {
+      "code_tableau": "4",
+      "titre": "Dépistage des grossesses à risque",
+      "titre_complet": "Tableau 4 : Dépistage des grossesses à risque",
+      "section": "I",
+      "sous_section": "I.2.1. Consultations prénatales",
+      "unite": "femmes",
+      "note": "Noter au cours du mois le nombre de grossesses à risque dépistées en CPN1 et de femmes enceintes dépistées en CPN pour malnutrition, anémie, syphilis et AgHBs dans le service de maternité.",
+      "services_attribues": [
+        "MATERNITE"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Indicateurs",
+          "position": 1
+        },
+        {
+          "cle": "nombre",
+          "libelle": "Nombre",
+          "position": 2
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Indicateurs",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Nombre",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "grossesses_a_risque_depistees_en_cpn1",
+          "libelle": "Grossesses à risque dépistées en CPN1",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "femmes_enceintes_malnutries_depistees_en_cpn",
+          "libelle": "Femmes enceintes malnutries dépistées en CPN",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "femmes_enceintes_anemiees_depistees_en_cpn",
+          "libelle": "Femmes enceintes anémiées dépistées en CPN",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "femmes_enceintes_depistees_positives_a_la_syphilis_en_cpn",
+          "libelle": "Femmes enceintes dépistées positives à la syphilis en CPN",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "femmes_enceintes_depistees_positives_a_l_aghbs_en_cpn",
+          "libelle": "Femmes enceintes dépistées positives à l'AgHBs en CPN",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": []
+    },
+    {
       "code_tableau": "13a",
       "titre": "État nutritionnel",
       "titre_complet": "Tableau 13a : État nutritionnel",
