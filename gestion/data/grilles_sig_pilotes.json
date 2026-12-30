@@ -872,7 +872,7 @@
       "section": "I",
       "sous_section": "I.1. Activités de consultations et de soins",
       "unite": "nombre",
-      "note": "Noter au cours du mois le nombre de soins infirmiers et d'actes de petite chirurgie réalisés par le service MED-GEN. Structure à 2 colonnes (Soins, Nombre) sans ligne de total ni case bloquée dans le HTML officiel ; note PDF non recoupée (OCR non relancé).",
+      "note": "Noter au cours du mois le nombre de soins infirmiers et d'actes de petite chirurgie réalisés par le service MED-GEN (structure à 2 colonnes : Soins, Nombre).",
       "services_attribues": [
         "MED-GEN"
       ],
