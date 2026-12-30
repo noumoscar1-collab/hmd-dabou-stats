@@ -2538,6 +2538,279 @@
         }
       ],
       "cellules_calculees": []
+    },
+    {
+      "code_tableau": "11a",
+      "titre": "Distribution de MILDA aux enfants",
+      "titre_complet": "Tableau 11a : Distribution de MILDA aux enfants",
+      "section": "I",
+      "sous_section": "I.2.3. Distribution de MILDA et Vitamine A",
+      "unite": "enfants",
+      "note": "Noter au cours du mois le nombre d'enfants vus en séance PEV de routine ou en consultations et soins curatifs, ainsi que ceux ayant reçu une MILDA, par tranche d'âge. Les cases grisées ne concernent pas la tranche d'âge correspondante et sont exclues du total, calculé automatiquement par ligne.",
+      "services_attribues": [
+        "MATERNITE"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Indicateurs",
+          "position": 1
+        },
+        {
+          "cle": "0_5",
+          "libelle": "0-5 mois",
+          "position": 2
+        },
+        {
+          "cle": "6_11",
+          "libelle": "6-11 mois",
+          "position": 3
+        },
+        {
+          "cle": "12_59",
+          "libelle": "12-59 mois",
+          "position": 4
+        },
+        {
+          "cle": "total",
+          "libelle": "Total",
+          "position": 5
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Indicateurs",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "0-5 mois",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 3,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "6-11 mois",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 4,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "12-59 mois",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 5,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Total",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "enfants_vus_en_seance_pev_de_routine",
+          "libelle": "Nombre d'enfants vus en séance PEV de routine",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": ["12_59"]
+        },
+        {
+          "cle": "enfants_ayant_recu_une_milda_au_cours_du_pev",
+          "libelle": "Nombre d'enfants ayant reçu une MILDA au cours du PEV",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": ["12_59"]
+        },
+        {
+          "cle": "enfants_eligibles_a_la_milda_vus_en_consultations_et_soins_curatifs",
+          "libelle": "Nombre d'enfants « éligible » à la MILDA vus en consultations et soins curatifs",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": ["0_5"]
+        },
+        {
+          "cle": "enfants_ayant_recu_une_milda_au_cours_des_consultations_et_soins_curatifs",
+          "libelle": "Nombre d'enfants ayant reçu une MILDA au cours des consultations et soins curatifs",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": ["0_5"]
+        }
+      ],
+      "cellules_calculees": [
+        {
+          "ligne": "enfants_vus_en_seance_pev_de_routine",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_5",
+          "colonne_fin": "12_59"
+        },
+        {
+          "ligne": "enfants_ayant_recu_une_milda_au_cours_du_pev",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_5",
+          "colonne_fin": "12_59"
+        },
+        {
+          "ligne": "enfants_eligibles_a_la_milda_vus_en_consultations_et_soins_curatifs",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_5",
+          "colonne_fin": "12_59"
+        },
+        {
+          "ligne": "enfants_ayant_recu_une_milda_au_cours_des_consultations_et_soins_curatifs",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_5",
+          "colonne_fin": "12_59"
+        }
+      ]
+    },
+    {
+      "code_tableau": "11b",
+      "titre": "Déclaration de naissance en séance de vaccination",
+      "titre_complet": "Tableau 11b : Déclaration de naissance en séance de vaccination",
+      "section": "I",
+      "sous_section": "I.2.3. Distribution de MILDA et Vitamine A",
+      "unite": "enfants",
+      "note": "Noter au cours du mois le nombre d'enfants reçus à la vaccination ne disposant pas d'acte de naissance, ventilé par sexe, dont la fiche de déclaration de naissance a été renseignée et comporte les informations nécessaires à l'attribution d'un numéro d'acte de naissance. Le total par ligne est calculé automatiquement.",
+      "services_attribues": [
+        "MATERNITE"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Indicateurs",
+          "position": 1
+        },
+        {
+          "cle": "sexe_masculin",
+          "libelle": "Sexe Masculin",
+          "position": 2
+        },
+        {
+          "cle": "sexe_feminin",
+          "libelle": "Sexe Féminin",
+          "position": 3
+        },
+        {
+          "cle": "total",
+          "libelle": "TOTAL",
+          "position": 4
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Indicateurs",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Sexe Masculin",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 3,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Sexe Féminin",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 4,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "TOTAL",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "enfants_recus_a_la_vaccination_sans_acte_de_naissance",
+          "libelle": "Nombre d'enfants reçus à la vaccination ne disposant pas d'acte de naissance",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "enfants_recus_a_la_vaccination_sans_acte_de_naissance_fiche_renseignee",
+          "libelle": "Nombre d'enfants reçus à la vaccination ne disposant pas d'acte de naissance dont la fiche de déclaration de naissance a été renseignée",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "enfants_recus_a_la_vaccination_sans_acte_de_naissance_fiche_informations_necessaires_acte_naissance",
+          "libelle": "Nombre d'enfants reçus à la vaccination ne disposant pas d'acte de naissance dont la fiche de déclaration de naissance renseignée comporte les « informations nécessaires » pour l'attribution d'un numéro d'acte de naissance",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": [
+        {
+          "ligne": "enfants_recus_a_la_vaccination_sans_acte_de_naissance",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "sexe_masculin",
+          "colonne_fin": "sexe_feminin"
+        },
+        {
+          "ligne": "enfants_recus_a_la_vaccination_sans_acte_de_naissance_fiche_renseignee",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "sexe_masculin",
+          "colonne_fin": "sexe_feminin"
+        },
+        {
+          "ligne": "enfants_recus_a_la_vaccination_sans_acte_de_naissance_fiche_informations_necessaires_acte_naissance",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "sexe_masculin",
+          "colonne_fin": "sexe_feminin"
+        }
+      ]
     }
   ]
 }
