@@ -3386,6 +3386,64 @@
         {"ligne": "clients_conseilles_et_depistes_ayant_retire_le_resultat", "colonne": "total", "formule": "sl", "colonne_debut": "ts", "colonne_fin": "hsh"},
         {"ligne": "nombre_de_clients_depistes_positif_au_vih", "colonne": "total", "formule": "sl", "colonne_debut": "ts", "colonne_fin": "hsh"}
       ]
+    },
+    {
+      "code_tableau": "16",
+      "titre": "Dépistage du VIH chez les patients présentant une IST",
+      "titre_complet": "Tableau 16 : Dépistage du VIH chez les patients présentant une IST",
+      "section": "I",
+      "sous_section": "I.3. Lutte contre le VIH/Sida",
+      "unite": "personnes",
+      "note": "Noter au cours du mois le nombre de personnes atteintes d'une infection sexuellement transmissible (IST) dépistées au VIH, et parmi elles celles dépistées positives, par tranche d'âge et par sexe. Les totaux par sexe sont calculés automatiquement.",
+      "services_attribues": [
+        "MED-GEN"
+      ],
+      "colonnes": [
+        {"cle": "libelle", "libelle": "Indicateurs", "position": 1},
+        {"cle": "10_14_m", "libelle": "10-14 — M", "position": 2},
+        {"cle": "10_14_f", "libelle": "10-14 — F", "position": 3},
+        {"cle": "15_19_m", "libelle": "15-19 — M", "position": 4},
+        {"cle": "15_19_f", "libelle": "15-19 — F", "position": 5},
+        {"cle": "20_24_m", "libelle": "20-24 — M", "position": 6},
+        {"cle": "20_24_f", "libelle": "20-24 — F", "position": 7},
+        {"cle": "25_49_m", "libelle": "25-49 — M", "position": 8},
+        {"cle": "25_49_f", "libelle": "25-49 — F", "position": 9},
+        {"cle": "50_plus_m", "libelle": "50+ — M", "position": 10},
+        {"cle": "50_plus_f", "libelle": "50+ — F", "position": 11},
+        {"cle": "total_m", "libelle": "Total — M", "position": 12},
+        {"cle": "total_f", "libelle": "Total — F", "position": 13}
+      ],
+      "fusions": [
+        {"zone": "entete", "ligne": 1, "colonne": 1, "rowspan": 1, "colspan": 1, "texte": "Indicateurs", "type": "entete", "cls": ""},
+        {"zone": "entete", "ligne": 1, "colonne": 2, "rowspan": 1, "colspan": 2, "texte": "10-14", "type": "entete", "cls": ""},
+        {"zone": "entete", "ligne": 1, "colonne": 4, "rowspan": 1, "colspan": 2, "texte": "15-19", "type": "entete", "cls": ""},
+        {"zone": "entete", "ligne": 1, "colonne": 6, "rowspan": 1, "colspan": 2, "texte": "20-24", "type": "entete", "cls": ""},
+        {"zone": "entete", "ligne": 1, "colonne": 8, "rowspan": 1, "colspan": 2, "texte": "25-49", "type": "entete", "cls": ""},
+        {"zone": "entete", "ligne": 1, "colonne": 10, "rowspan": 1, "colspan": 2, "texte": "50+", "type": "entete", "cls": ""},
+        {"zone": "entete", "ligne": 1, "colonne": 12, "rowspan": 1, "colspan": 2, "texte": "Total", "type": "entete", "cls": ""}
+      ],
+      "lignes": [
+        {
+          "cle": "personnes_atteintes_ist_depistees_au_vih",
+          "libelle": "Personnes atteintes d'une IST dépistées au VIH",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "personnes_atteintes_ist_depistees_positives_au_vih",
+          "libelle": "Personnes atteintes d'une IST dépistées positives au VIH",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": [
+        {"ligne": "personnes_atteintes_ist_depistees_au_vih", "colonne": "total_m", "formule": "sl", "colonne_debut": "10_14_m", "colonne_fin": "50_plus_m"},
+        {"ligne": "personnes_atteintes_ist_depistees_au_vih", "colonne": "total_f", "formule": "sl", "colonne_debut": "10_14_f", "colonne_fin": "50_plus_f"},
+        {"ligne": "personnes_atteintes_ist_depistees_positives_au_vih", "colonne": "total_m", "formule": "sl", "colonne_debut": "10_14_m", "colonne_fin": "50_plus_m"},
+        {"ligne": "personnes_atteintes_ist_depistees_positives_au_vih", "colonne": "total_f", "formule": "sl", "colonne_debut": "10_14_f", "colonne_fin": "50_plus_f"}
+      ]
     }
   ]
 }
