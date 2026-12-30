@@ -2072,6 +2072,91 @@
           "colonne_fin": "50_plus"
         }
       ]
+    },
+    {
+      "code_tableau": "7",
+      "titre": "Statut vaccinal au VAT à l'accouchement",
+      "titre_complet": "Tableau 7 : Statut Vaccinal au VAT à l'accouchement",
+      "section": "I",
+      "sous_section": "I.2.2. Accouchements et consultations postnatales",
+      "unite": "femmes",
+      "note": "Noter au cours du mois, dans le service de maternité, le nombre de femmes selon leur statut vaccinal au VAT (vaccination antitétanique) à l'accouchement : correctement vaccinées, incomplètement vaccinées ou non vaccinées. Le total est calculé automatiquement.",
+      "services_attribues": [
+        "MATERNITE"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Statut Vaccinal au VAT à l'accouchement",
+          "position": 1
+        },
+        {
+          "cle": "nombre",
+          "libelle": "Nombre",
+          "position": 2
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Statut Vaccinal au VAT à l'accouchement",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Nombre",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "femmes_correctement_vaccinees",
+          "libelle": "Femmes Correctement vaccinées",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "femmes_incompletement_vaccinees",
+          "libelle": "Femmes Incomplètement vaccinées",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "femmes_non_vaccinee",
+          "libelle": "Femmes Non vaccinée",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "total",
+          "libelle": "Total",
+          "type": "T",
+          "classe_html": "total-row",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": [
+        {
+          "ligne": "total",
+          "colonne": "nombre",
+          "formule": "sc",
+          "ligne_debut": "femmes_correctement_vaccinees",
+          "ligne_fin": "femmes_non_vaccinee"
+        }
+      ]
     }
   ]
 }
