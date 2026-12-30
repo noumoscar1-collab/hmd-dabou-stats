@@ -4407,15 +4407,63 @@
       "lignes": [
         {
           "cle": "masculin",
-          "libelle": "Masculin (0-4, 5-09, 10-14, 15-19, 20-24, 25-49, 50+)",
+          "libelle": "Masculin",
           "type": "SECTION",
           "classe_html": "cat-row",
           "colspan_libelle": 4,
           "colonnes_bloquees": []
         },
         {
-          "cle": "masculin_0_4_a_50_plus",
-          "libelle": "0-4 ans à 50 ans et plus",
+          "cle": "m_0_4",
+          "libelle": "0-4 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "masculin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "m_5_09",
+          "libelle": "5-09 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "masculin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "m_10_14",
+          "libelle": "10-14 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "masculin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "m_15_19",
+          "libelle": "15-19 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "masculin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "m_20_24",
+          "libelle": "20-24 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "masculin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "m_25_49",
+          "libelle": "25-49 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "masculin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "m_50_plus",
+          "libelle": "50 ans et plus",
           "type": "S",
           "classe_html": "",
           "parent": "masculin",
@@ -4423,15 +4471,63 @@
         },
         {
           "cle": "feminin",
-          "libelle": "Féminin (0-4, 5-09, 10-14, 15-19, 20-24, 25-49, 50+)",
+          "libelle": "Féminin",
           "type": "SECTION",
           "classe_html": "cat-row",
           "colspan_libelle": 4,
           "colonnes_bloquees": []
         },
         {
-          "cle": "feminin_0_4_a_50_plus",
-          "libelle": "0-4 ans à 50 ans et plus",
+          "cle": "f_0_4",
+          "libelle": "0-4 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "feminin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "f_5_09",
+          "libelle": "5-09 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "feminin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "f_10_14",
+          "libelle": "10-14 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "feminin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "f_15_19",
+          "libelle": "15-19 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "feminin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "f_20_24",
+          "libelle": "20-24 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "feminin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "f_25_49",
+          "libelle": "25-49 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "feminin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "f_50_plus",
+          "libelle": "50 ans et plus",
           "type": "S",
           "classe_html": "",
           "parent": "feminin",
@@ -4445,8 +4541,15 @@
           "colonnes_bloquees": []
         },
         {
-          "cle": "femmes_enceintes_allaitantes",
-          "libelle": "Femmes enceintes* / allaitantes*",
+          "cle": "femmes_enceintes",
+          "libelle": "Femmes enceintes*",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "femmes_allaitantes",
+          "libelle": "Femmes allaitantes*",
           "type": "S",
           "classe_html": "",
           "colonnes_bloquees": []
@@ -4457,22 +4560,22 @@
           "ligne": "total",
           "colonne": "evaluation_nutritionnelle",
           "formule": "sc",
-          "ligne_debut": "masculin_0_4_a_50_plus",
-          "ligne_fin": "feminin_0_4_a_50_plus"
+          "ligne_debut": "m_0_4",
+          "ligne_fin": "f_50_plus"
         },
         {
           "ligne": "total",
           "colonne": "depistes_malnutris",
           "formule": "sc",
-          "ligne_debut": "masculin_0_4_a_50_plus",
-          "ligne_fin": "feminin_0_4_a_50_plus"
+          "ligne_debut": "m_0_4",
+          "ligne_fin": "f_50_plus"
         },
         {
           "ligne": "total",
           "colonne": "traitement_nutritionnel",
           "formule": "sc",
-          "ligne_debut": "masculin_0_4_a_50_plus",
-          "ligne_fin": "feminin_0_4_a_50_plus"
+          "ligne_debut": "m_0_4",
+          "ligne_fin": "f_50_plus"
         }
       ]
     },
@@ -4583,17 +4686,131 @@
       ],
       "lignes": [
         {
-          "cle": "masculin_0_4_a_50_plus",
-          "libelle": "Masculin (0-4 à 50+)",
-          "type": "S",
-          "classe_html": "",
+          "cle": "masculin",
+          "libelle": "Masculin",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 6,
           "colonnes_bloquees": []
         },
         {
-          "cle": "feminin_0_4_a_50_plus",
-          "libelle": "Féminin (0-4 à 50+)",
+          "cle": "m_0_4",
+          "libelle": "0-4 ans",
           "type": "S",
           "classe_html": "",
+          "parent": "masculin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "m_5_09",
+          "libelle": "5-09 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "masculin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "m_10_14",
+          "libelle": "10-14 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "masculin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "m_15_19",
+          "libelle": "15-19 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "masculin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "m_20_24",
+          "libelle": "20-24 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "masculin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "m_25_49",
+          "libelle": "25-49 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "masculin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "m_50_plus",
+          "libelle": "50 ans et plus",
+          "type": "S",
+          "classe_html": "",
+          "parent": "masculin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "feminin",
+          "libelle": "Féminin",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 6,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "f_0_4",
+          "libelle": "0-4 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "feminin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "f_5_09",
+          "libelle": "5-09 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "feminin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "f_10_14",
+          "libelle": "10-14 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "feminin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "f_15_19",
+          "libelle": "15-19 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "feminin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "f_20_24",
+          "libelle": "20-24 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "feminin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "f_25_49",
+          "libelle": "25-49 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "feminin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "f_50_plus",
+          "libelle": "50 ans et plus",
+          "type": "S",
+          "classe_html": "",
+          "parent": "feminin",
           "colonnes_bloquees": []
         },
         {
@@ -4604,8 +4821,15 @@
           "colonnes_bloquees": []
         },
         {
-          "cle": "femmes_enceintes_allaitantes",
-          "libelle": "Femmes enceintes* / allaitantes*",
+          "cle": "femmes_enceintes",
+          "libelle": "Femmes enceintes*",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "femmes_allaitantes",
+          "libelle": "Femmes allaitantes*",
           "type": "S",
           "classe_html": "",
           "colonnes_bloquees": []
@@ -4616,36 +4840,36 @@
           "ligne": "total",
           "colonne": "depistes_plus_et_mis_sous_arv_mois",
           "formule": "sc",
-          "ligne_debut": "masculin_0_4_a_50_plus",
-          "ligne_fin": "feminin_0_4_a_50_plus"
+          "ligne_debut": "m_0_4",
+          "ligne_fin": "f_50_plus"
         },
         {
           "ligne": "total",
           "colonne": "mois_anterieurs_mis_sous_arv",
           "formule": "sc",
-          "ligne_debut": "masculin_0_4_a_50_plus",
-          "ligne_fin": "feminin_0_4_a_50_plus"
+          "ligne_debut": "m_0_4",
+          "ligne_fin": "f_50_plus"
         },
         {
           "ligne": "total",
           "colonne": "autre_etab_comm_mis_sous_arv",
           "formule": "sc",
-          "ligne_debut": "masculin_0_4_a_50_plus",
-          "ligne_fin": "feminin_0_4_a_50_plus"
+          "ligne_debut": "m_0_4",
+          "ligne_fin": "f_50_plus"
         },
         {
           "ligne": "total",
           "colonne": "nouvellement_inities_naif",
           "formule": "sc",
-          "ligne_debut": "masculin_0_4_a_50_plus",
-          "ligne_fin": "feminin_0_4_a_50_plus"
+          "ligne_debut": "m_0_4",
+          "ligne_fin": "f_50_plus"
         },
         {
           "ligne": "total",
           "colonne": "file_active_sous_arv",
           "formule": "sc",
-          "ligne_debut": "masculin_0_4_a_50_plus",
-          "ligne_fin": "feminin_0_4_a_50_plus"
+          "ligne_debut": "m_0_4",
+          "ligne_fin": "f_50_plus"
         }
       ]
     }
