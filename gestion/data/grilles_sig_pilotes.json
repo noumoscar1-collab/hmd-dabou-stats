@@ -5166,6 +5166,156 @@
           "ligne_fin": "f_50_plus"
         }
       ]
+    },
+    {
+      "code_tableau": "25",
+      "titre": "Accident d'exposition au sang (AES) / Prophylaxie pré-exposition (PrEP)",
+      "titre_complet": "Tableau 25 : Accident d'exposition au sang (AES) / Prophylaxie pré exposition (PrEP)",
+      "section": "I",
+      "sous_section": "I.3. Lutte contre le VIH/Sida",
+      "unite": "personnes",
+      "note": "Noter au cours du mois le nombre d'accidents d'exposition au sang (AES) selon le type : professionnel survenu chez un agent de santé, violence sexuelle, rupture de préservatif ou autre type d'AES, ainsi que le nombre de nouveaux cas de prophylaxie pré-exposition (PrEP). Les effectifs sont ventilés par sexe et le total de chaque ligne est calculé automatiquement.",
+      "services_attribues": [
+        "URGENCES"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Indicateurs",
+          "position": 1
+        },
+        {
+          "cle": "masculin",
+          "libelle": "Masculin",
+          "position": 2
+        },
+        {
+          "cle": "feminin",
+          "libelle": "Féminin",
+          "position": 3
+        },
+        {
+          "cle": "total",
+          "libelle": "Total",
+          "position": 4
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Indicateurs",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Masculin",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 3,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Féminin",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 4,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Total",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "aes_professionnel_agent_de_sante",
+          "libelle": "AES Professionnel (agent de santé)",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "aes_violence_sexuelle",
+          "libelle": "AES Violence sexuelle",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "aes_rupture_de_preservatif",
+          "libelle": "AES Rupture de préservatif",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "autres_types_de_aes",
+          "libelle": "Autres types de AES",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "nouveau_cas_de_prep",
+          "libelle": "Nouveau cas de PrEP",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": [
+        {
+          "ligne": "aes_professionnel_agent_de_sante",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "masculin",
+          "colonne_fin": "feminin"
+        },
+        {
+          "ligne": "aes_violence_sexuelle",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "masculin",
+          "colonne_fin": "feminin"
+        },
+        {
+          "ligne": "aes_rupture_de_preservatif",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "masculin",
+          "colonne_fin": "feminin"
+        },
+        {
+          "ligne": "autres_types_de_aes",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "masculin",
+          "colonne_fin": "feminin"
+        },
+        {
+          "ligne": "nouveau_cas_de_prep",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "masculin",
+          "colonne_fin": "feminin"
+        }
+      ]
     }
   ]
 }
