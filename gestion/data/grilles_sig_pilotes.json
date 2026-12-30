@@ -2933,6 +2933,305 @@
           "colonne_fin": "12_59"
         }
       ]
+    },
+    {
+      "code_tableau": "13b",
+      "titre": "Prise en charge de la malnutrition aiguë",
+      "titre_complet": "Tableau 13b : Prise en charge de la Malnutrition aiguë",
+      "section": "I",
+      "sous_section": "I.2.4. Évaluation nutritionnelle et malnutrition",
+      "unite": "personnes",
+      "note": "Noter au cours du mois le nombre de personnes prises en charge pour malnutrition aiguë, par tranche d'âge, ainsi que les issues de cette prise en charge (guérison, stabilisation, abandon de traitement, décès). Le total par ligne est calculé automatiquement. F.E. = Femme Enceinte, F.A. = Femme Allaitante.",
+      "services_attribues": [
+        "PED"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Indicateurs",
+          "position": 1
+        },
+        {
+          "cle": "0_5m",
+          "libelle": "0-5m",
+          "position": 2
+        },
+        {
+          "cle": "6_11m",
+          "libelle": "6-11m",
+          "position": 3
+        },
+        {
+          "cle": "12_23m",
+          "libelle": "12-23m",
+          "position": 4
+        },
+        {
+          "cle": "24_59m",
+          "libelle": "24-59m",
+          "position": 5
+        },
+        {
+          "cle": "5_9a",
+          "libelle": "5-9a",
+          "position": 6
+        },
+        {
+          "cle": "10_14a",
+          "libelle": "10-14a",
+          "position": 7
+        },
+        {
+          "cle": "15_19a",
+          "libelle": "15-19a",
+          "position": 8
+        },
+        {
+          "cle": "20_24a",
+          "libelle": "20-24a",
+          "position": 9
+        },
+        {
+          "cle": "25a_plus",
+          "libelle": "25a+",
+          "position": 10
+        },
+        {
+          "cle": "fe",
+          "libelle": "F.E.",
+          "position": 11
+        },
+        {
+          "cle": "fa",
+          "libelle": "F.A.",
+          "position": 12
+        },
+        {
+          "cle": "total",
+          "libelle": "Total",
+          "position": 13
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Indicateurs",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "0-5m",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 3,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "6-11m",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 4,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "12-23m",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 5,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "24-59m",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 6,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "5-9a",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 7,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "10-14a",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 8,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "15-19a",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 9,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "20-24a",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 10,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "25a+",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 11,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "F.E.",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 12,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "F.A.",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 13,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Total",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "nombre_de_malnutris_pris_en_charge",
+          "libelle": "Nombre de malnutris pris en charge",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "mas_sans_complication_declaries_gueris",
+          "libelle": "Malnutris aiguë sévère sans complication déclarés guéris",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "mas_avec_complication_stabilise",
+          "libelle": "Malnutris aiguë sévère avec complication stabilisé",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "mam_declaries_gueris",
+          "libelle": "Malnutris aiguë modérés déclarés guéris",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "abandon_traitement",
+          "libelle": "Abandon traitement",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "deces",
+          "libelle": "Décès*",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": [
+        {
+          "ligne": "nombre_de_malnutris_pris_en_charge",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_5m",
+          "colonne_fin": "fa"
+        },
+        {
+          "ligne": "mas_sans_complication_declaries_gueris",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_5m",
+          "colonne_fin": "fa"
+        },
+        {
+          "ligne": "mas_avec_complication_stabilise",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_5m",
+          "colonne_fin": "fa"
+        },
+        {
+          "ligne": "mam_declaries_gueris",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_5m",
+          "colonne_fin": "fa"
+        },
+        {
+          "ligne": "abandon_traitement",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_5m",
+          "colonne_fin": "fa"
+        },
+        {
+          "ligne": "deces",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "0_5m",
+          "colonne_fin": "fa"
+        }
+      ]
     }
   ]
 }
