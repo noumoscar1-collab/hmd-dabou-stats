@@ -2269,6 +2269,90 @@
         }
       ],
       "cellules_calculees": []
+    },
+    {
+      "code_tableau": "9",
+      "titre": "Évacuation des mères et des nouveau-nés / Complications obstétricales",
+      "titre_complet": "Tableau 9 : Évacuation des mères et des nouveau-nés / Complications obstétricales",
+      "section": "I",
+      "sous_section": "I.2.2. Accouchements et consultations postnatales",
+      "unite": "nombre",
+      "note": "Noter au cours du mois, dans le service de maternité, le nombre d'évacuations de mères avant ou après l'accouchement et de nouveau-nés, ainsi que le nombre de femmes ayant présenté une complication obstétricale (CO) et de celles référées vers une autre structure sanitaire.",
+      "services_attribues": [
+        "MATERNITE"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Indicateurs",
+          "position": 1
+        },
+        {
+          "cle": "nombre",
+          "libelle": "Nombre",
+          "position": 2
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Indicateurs",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Nombre",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "evacuation_des_meres_avant_l_accouchement",
+          "libelle": "Évacuation des mères avant l'accouchement",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "evacuation_des_meres_apres_l_accouchement",
+          "libelle": "Évacuation des mères après l'accouchement",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "evacuation_des_nouveau_nes",
+          "libelle": "Évacuation des nouveau-nés",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "nombre_de_femmes_ayant_presente_une_co",
+          "libelle": "Nombre de femmes ayant présenté une CO*",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "nombre_de_femmes_presentant_une_co_referees_vers_une_autre_structure_sanitaire",
+          "libelle": "Nombre de femmes présentant une CO* référées vers une autre structure sanitaire",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": []
     }
   ]
 }
