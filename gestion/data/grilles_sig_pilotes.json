@@ -3444,6 +3444,100 @@
         {"ligne": "personnes_atteintes_ist_depistees_positives_au_vih", "colonne": "total_m", "formule": "sl", "colonne_debut": "10_14_m", "colonne_fin": "50_plus_m"},
         {"ligne": "personnes_atteintes_ist_depistees_positives_au_vih", "colonne": "total_f", "formule": "sl", "colonne_debut": "10_14_f", "colonne_fin": "50_plus_f"}
       ]
+    },
+    {
+      "code_tableau": "17",
+      "titre": "Conseil et dépistage en CPN, maternité et postnatal (PTME)",
+      "titre_complet": "Tableau 17 : Conseil et dépistage en CPN, maternité et postnatal (PTME)",
+      "section": "I",
+      "sous_section": "I.3. Lutte contre le VIH/Sida",
+      "unite": "femmes",
+      "note": "Noter au cours du mois, en CPN, en maternité et en consultation postnatale, les informations de prévention de la transmission mère-enfant du VIH (PTME) : femmes enceintes reçues en CPN 1 se connaissant déjà séropositives ou déjà sous ARV, femmes conseillées et testées ayant reçu leur résultat, retesting, dépistages positifs, mises sous ARV et femmes sous ARV avec charge virale ≤ 1 000 copies/ml au dernier trimestre. Les cases grisées ne s'appliquent pas au service correspondant et sont exclues du total, calculé automatiquement par ligne.",
+      "services_attribues": [
+        "MATERNITE"
+      ],
+      "colonnes": [
+        {"cle": "libelle", "libelle": "INFORMATIONS", "position": 1},
+        {"cle": "cpn", "libelle": "CPN", "position": 2},
+        {"cle": "maternite", "libelle": "MATERNITE", "position": 3},
+        {"cle": "post_natal", "libelle": "POST NATAL", "position": 4},
+        {"cle": "total", "libelle": "TOTAL", "position": 5}
+      ],
+      "fusions": [
+        {"zone": "entete", "ligne": 1, "colonne": 1, "rowspan": 1, "colspan": 1, "texte": "INFORMATIONS", "type": "entete", "cls": ""},
+        {"zone": "entete", "ligne": 1, "colonne": 2, "rowspan": 1, "colspan": 1, "texte": "CPN", "type": "entete", "cls": ""},
+        {"zone": "entete", "ligne": 1, "colonne": 3, "rowspan": 1, "colspan": 1, "texte": "MATERNITE", "type": "entete", "cls": ""},
+        {"zone": "entete", "ligne": 1, "colonne": 4, "rowspan": 1, "colspan": 1, "texte": "POST NATAL", "type": "entete", "cls": ""},
+        {"zone": "entete", "ligne": 1, "colonne": 5, "rowspan": 1, "colspan": 1, "texte": "TOTAL", "type": "entete", "cls": ""}
+      ],
+      "lignes": [
+        {
+          "cle": "femmes_enceintes_recues_en_cpn1_se_connaissant_deja_seropositives",
+          "libelle": "Femmes enceintes reçues en CPN 1 se connaissant déjà séropositives",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": ["maternite", "post_natal"]
+        },
+        {
+          "cle": "femmes_enceintes_deja_sous_arv_et_recues_en_cpn1",
+          "libelle": "Femmes enceintes déjà sous ARV et reçues en CPN 1",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": ["maternite", "post_natal"]
+        },
+        {
+          "cle": "femmes_conseillees_et_testees_ayant_recu_le_resultat_en_cpn1",
+          "libelle": "Femmes conseillées et testées ayant reçu leur résultat en CPN 1",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": ["maternite", "post_natal"]
+        },
+        {
+          "cle": "femmes_enceintes_allaitantes_conseillees_et_testees_ayant_recu_le_resultat",
+          "libelle": "Femmes enceintes/allaitantes conseillées et testées ayant reçu leur résultat",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "femmes_seronegatives_ayant_beneficie_d_un_retesting",
+          "libelle": "Femmes séronégatives ayant bénéficié d'un « retesting »",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "femmes_enceintes_allaitantes_depistees_positives",
+          "libelle": "Femmes enceintes/allaitantes dépistées positives",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "femmes_enceintes_allaitantes_seropositives_nouvellement_mises_sous_arv",
+          "libelle": "Femmes enceintes/allaitantes séropositives nouvellement mises sous ARV",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "femmes_sous_arv_avec_charge_virale_inferieure_ou_egale_1000_copies_ml_dernier_trimestre",
+          "libelle": "Femmes sous ARV avec charge virale ≤ 1000 copies/ml (dernier trimestre)",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": ["maternite", "post_natal"]
+        }
+      ],
+      "cellules_calculees": [
+        {"ligne": "femmes_enceintes_recues_en_cpn1_se_connaissant_deja_seropositives", "colonne": "total", "formule": "sl", "colonne_debut": "cpn", "colonne_fin": "post_natal"},
+        {"ligne": "femmes_enceintes_deja_sous_arv_et_recues_en_cpn1", "colonne": "total", "formule": "sl", "colonne_debut": "cpn", "colonne_fin": "post_natal"},
+        {"ligne": "femmes_conseillees_et_testees_ayant_recu_le_resultat_en_cpn1", "colonne": "total", "formule": "sl", "colonne_debut": "cpn", "colonne_fin": "post_natal"},
+        {"ligne": "femmes_enceintes_allaitantes_conseillees_et_testees_ayant_recu_le_resultat", "colonne": "total", "formule": "sl", "colonne_debut": "cpn", "colonne_fin": "post_natal"},
+        {"ligne": "femmes_seronegatives_ayant_beneficie_d_un_retesting", "colonne": "total", "formule": "sl", "colonne_debut": "cpn", "colonne_fin": "post_natal"},
+        {"ligne": "femmes_enceintes_allaitantes_depistees_positives", "colonne": "total", "formule": "sl", "colonne_debut": "cpn", "colonne_fin": "post_natal"},
+        {"ligne": "femmes_enceintes_allaitantes_seropositives_nouvellement_mises_sous_arv", "colonne": "total", "formule": "sl", "colonne_debut": "cpn", "colonne_fin": "post_natal"},
+        {"ligne": "femmes_sous_arv_avec_charge_virale_inferieure_ou_egale_1000_copies_ml_dernier_trimestre", "colonne": "total", "formule": "sl", "colonne_debut": "cpn", "colonne_fin": "post_natal"}
+      ]
     }
   ]
 }
