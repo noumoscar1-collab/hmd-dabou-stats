@@ -4250,6 +4250,84 @@
           "ligne_fin": "f_50_plus"
         }
       ]
+    },
+    {
+      "code_tableau": "21b",
+      "titre": "Suivi des patients stables et soins différenciés",
+      "titre_complet": "Tableau 21b : Suivi des patients stables et soins différenciés",
+      "section": "I",
+      "sous_section": "I.3. Lutte contre le VIH/Sida",
+      "unite": "personnes",
+      "note": "Noter au cours du mois le nombre de patients vivant avec le VIH sous traitement ARV considérés comme stables, ainsi que le nombre de ceux enrôlés dans les soins différenciés, en distinguant les enfants de moins de 15 ans et les adultes de 15 ans et plus.",
+      "services_attribues": [
+        "LABO"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Catégorie",
+          "position": 1
+        },
+        {
+          "cle": "patients_vih_sous_arv_stables",
+          "libelle": "Patients VIH+ sous ARV stables",
+          "position": 2
+        },
+        {
+          "cle": "enroles_dans_les_soins_differencies",
+          "libelle": "Enrôlés dans les soins différenciés",
+          "position": 3
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Catégorie",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Patients VIH+ sous ARV stables",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 3,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Enrôlés dans les soins différenciés",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "enfant_moins_15_ans",
+          "libelle": "Enfant < 15 ans",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "adulte_15_ans_et_plus",
+          "libelle": "Adulte ≥ 15 ans",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": []
     }
   ]
 }
