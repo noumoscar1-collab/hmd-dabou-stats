@@ -4328,6 +4328,153 @@
         }
       ],
       "cellules_calculees": []
+    },
+    {
+      "code_tableau": "22",
+      "titre": "Évaluation nutritionnelle des PVVIH",
+      "titre_complet": "Tableau 22 : Évaluation nutritionnelle des PVVIH",
+      "section": "I",
+      "sous_section": "I.3. Lutte contre le VIH/Sida",
+      "unite": "personnes",
+      "note": "Noter au cours du mois, pour les personnes vivant avec le VIH (PVVIH), le nombre de personnes ayant bénéficié d'une évaluation nutritionnelle, le nombre de personnes dépistées malnutries et le nombre de personnes ayant reçu un traitement nutritionnel, ventilés par sexe. Les femmes enceintes et allaitantes sont renseignées séparément. Le total des lignes masculin et féminin est calculé automatiquement.",
+      "services_attribues": [
+        "MED-GEN"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Sexe / Âge",
+          "position": 1
+        },
+        {
+          "cle": "evaluation_nutritionnelle",
+          "libelle": "Évaluation nutritionnelle",
+          "position": 2
+        },
+        {
+          "cle": "depistes_malnutris",
+          "libelle": "Dépistés malnutris",
+          "position": 3
+        },
+        {
+          "cle": "traitement_nutritionnel",
+          "libelle": "Traitement nutritionnel",
+          "position": 4
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Sexe / Âge",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Évaluation nutritionnelle",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 3,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Dépistés malnutris",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 4,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Traitement nutritionnel",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "masculin",
+          "libelle": "Masculin (0-4, 5-09, 10-14, 15-19, 20-24, 25-49, 50+)",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 4,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "masculin_0_4_a_50_plus",
+          "libelle": "0-4 ans à 50 ans et plus",
+          "type": "S",
+          "classe_html": "",
+          "parent": "masculin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "feminin",
+          "libelle": "Féminin (0-4, 5-09, 10-14, 15-19, 20-24, 25-49, 50+)",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 4,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "feminin_0_4_a_50_plus",
+          "libelle": "0-4 ans à 50 ans et plus",
+          "type": "S",
+          "classe_html": "",
+          "parent": "feminin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "total",
+          "libelle": "Total",
+          "type": "T",
+          "classe_html": "total-row",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "femmes_enceintes_allaitantes",
+          "libelle": "Femmes enceintes* / allaitantes*",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": [
+        {
+          "ligne": "total",
+          "colonne": "evaluation_nutritionnelle",
+          "formule": "sc",
+          "ligne_debut": "masculin_0_4_a_50_plus",
+          "ligne_fin": "feminin_0_4_a_50_plus"
+        },
+        {
+          "ligne": "total",
+          "colonne": "depistes_malnutris",
+          "formule": "sc",
+          "ligne_debut": "masculin_0_4_a_50_plus",
+          "ligne_fin": "feminin_0_4_a_50_plus"
+        },
+        {
+          "ligne": "total",
+          "colonne": "traitement_nutritionnel",
+          "formule": "sc",
+          "ligne_debut": "masculin_0_4_a_50_plus",
+          "ligne_fin": "feminin_0_4_a_50_plus"
+        }
+      ]
     }
   ]
 }
