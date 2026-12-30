@@ -2811,6 +2811,128 @@
           "colonne_fin": "sexe_feminin"
         }
       ]
+    },
+    {
+      "code_tableau": "12",
+      "titre": "Supplémentation en vitamine A et déparasitage des enfants de moins de 5 ans",
+      "titre_complet": "Tableau 12 : Supplémentation en vitamine A et déparasitage des enfants de moins de 5 ans",
+      "section": "I",
+      "sous_section": "I.2.3. Distribution de MILDA et Vitamine A",
+      "unite": "enfants",
+      "note": "Noter au cours du mois le nombre d'enfants de moins de 5 ans ayant reçu la 1ère ou la 2ème dose de vitamine A, ainsi que celui des enfants déparasités, par tranche d'âge. Le déparasitage ne concerne pas les 06 à 11 mois (case grisée, exclue du total) ; le total par ligne est calculé automatiquement.",
+      "services_attribues": [
+        "PED"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Indicateurs",
+          "position": 1
+        },
+        {
+          "cle": "06_11",
+          "libelle": "06 à 11 mois",
+          "position": 2
+        },
+        {
+          "cle": "12_59",
+          "libelle": "12 à 59 mois",
+          "position": 3
+        },
+        {
+          "cle": "total",
+          "libelle": "TOTAL",
+          "position": 4
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Indicateurs",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "06 à 11 mois",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 3,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "12 à 59 mois",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 4,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "TOTAL",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "enfants_supplementes_vitamine_a_1iere_dose",
+          "libelle": "Nombre d'enfants supplémentés Vitamine A, 1ière dose",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "enfants_supplementes_vitamine_a_2ieme_dose",
+          "libelle": "Nombre d'enfants supplémentés Vitamine A, 2ième dose",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "enfants_deparasites",
+          "libelle": "Nombre d'enfants déparasités",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": ["06_11"]
+        }
+      ],
+      "cellules_calculees": [
+        {
+          "ligne": "enfants_supplementes_vitamine_a_1iere_dose",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "06_11",
+          "colonne_fin": "12_59"
+        },
+        {
+          "ligne": "enfants_supplementes_vitamine_a_2ieme_dose",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "06_11",
+          "colonne_fin": "12_59"
+        },
+        {
+          "ligne": "enfants_deparasites",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "06_11",
+          "colonne_fin": "12_59"
+        }
+      ]
     }
   ]
 }
