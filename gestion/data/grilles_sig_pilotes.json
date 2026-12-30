@@ -4872,6 +4872,300 @@
           "ligne_fin": "f_50_plus"
         }
       ]
+    },
+    {
+      "code_tableau": "24",
+      "titre": "Soins préventifs / Coïnfection TB/VIH",
+      "titre_complet": "Tableau 24 : Soins préventifs / Coïnfection TB/VIH",
+      "section": "I",
+      "sous_section": "I.3. Lutte contre le VIH/Sida",
+      "unite": "personnes",
+      "note": "Noter au cours du mois, pour les personnes vivant avec le VIH (PVVIH), le nombre de personnes ayant fait l'objet d'une recherche active de tuberculose (TB), de cas présumés TB diagnostiqués, de patients ayant débuté un traitement TB, de patients sous ARV associés au traitement TB et de personnes ayant reçu une thérapie préventive du TB (TPT). Les données sont ventilées par tranche d'âge et par sexe ; les femmes enceintes et les femmes allaitantes sont renseignées séparément. Le total des lignes par colonne est calculé automatiquement sur les tranches d'âge.",
+      "services_attribues": [
+        "MED-GEN"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Sexe / Âge",
+          "position": 1
+        },
+        {
+          "cle": "recherche_active_tb",
+          "libelle": "Recherche active TB",
+          "position": 2
+        },
+        {
+          "cle": "presumes_tb_diagnostiques",
+          "libelle": "Présumés TB diagnostiqués",
+          "position": 3
+        },
+        {
+          "cle": "traitement_tb_debute",
+          "libelle": "Traitement TB débuté",
+          "position": 4
+        },
+        {
+          "cle": "arv_plus_traitement_tb",
+          "libelle": "ARV + Traitement TB",
+          "position": 5
+        },
+        {
+          "cle": "tpt_therapie_preventive",
+          "libelle": "TPT (thérapie préventive)",
+          "position": 6
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Sexe / Âge",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Recherche active TB",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 3,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Présumés TB diagnostiqués",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 4,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Traitement TB débuté",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 5,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "ARV + Traitement TB",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 6,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "TPT (thérapie préventive)",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "masculin",
+          "libelle": "Masculin",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 6,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "m_0_4",
+          "libelle": "0-4 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "masculin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "m_5_09",
+          "libelle": "5-09 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "masculin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "m_10_14",
+          "libelle": "10-14 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "masculin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "m_15_19",
+          "libelle": "15-19 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "masculin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "m_20_24",
+          "libelle": "20-24 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "masculin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "m_25_49",
+          "libelle": "25-49 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "masculin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "m_50_plus",
+          "libelle": "50 ans et plus",
+          "type": "S",
+          "classe_html": "",
+          "parent": "masculin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "feminin",
+          "libelle": "Féminin",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 6,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "f_0_4",
+          "libelle": "0-4 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "feminin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "f_5_09",
+          "libelle": "5-09 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "feminin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "f_10_14",
+          "libelle": "10-14 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "feminin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "f_15_19",
+          "libelle": "15-19 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "feminin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "f_20_24",
+          "libelle": "20-24 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "feminin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "f_25_49",
+          "libelle": "25-49 ans",
+          "type": "S",
+          "classe_html": "",
+          "parent": "feminin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "f_50_plus",
+          "libelle": "50 ans et plus",
+          "type": "S",
+          "classe_html": "",
+          "parent": "feminin",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "total",
+          "libelle": "Total",
+          "type": "T",
+          "classe_html": "total-row",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "femmes_enceintes",
+          "libelle": "Femmes enceintes*",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "femmes_allaitantes",
+          "libelle": "Femmes allaitantes*",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": [
+        {
+          "ligne": "total",
+          "colonne": "recherche_active_tb",
+          "formule": "sc",
+          "ligne_debut": "m_0_4",
+          "ligne_fin": "f_50_plus"
+        },
+        {
+          "ligne": "total",
+          "colonne": "presumes_tb_diagnostiques",
+          "formule": "sc",
+          "ligne_debut": "m_0_4",
+          "ligne_fin": "f_50_plus"
+        },
+        {
+          "ligne": "total",
+          "colonne": "traitement_tb_debute",
+          "formule": "sc",
+          "ligne_debut": "m_0_4",
+          "ligne_fin": "f_50_plus"
+        },
+        {
+          "ligne": "total",
+          "colonne": "arv_plus_traitement_tb",
+          "formule": "sc",
+          "ligne_debut": "m_0_4",
+          "ligne_fin": "f_50_plus"
+        },
+        {
+          "ligne": "total",
+          "colonne": "tpt_therapie_preventive",
+          "formule": "sc",
+          "ligne_debut": "m_0_4",
+          "ligne_fin": "f_50_plus"
+        }
+      ]
     }
   ]
 }
