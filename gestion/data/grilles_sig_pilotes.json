@@ -866,6 +866,125 @@
       ]
     },
     {
+      "code_tableau": "2",
+      "titre": "Activités de soins infirmiers",
+      "titre_complet": "Tableau 2 : Activités de soins infirmiers",
+      "section": "I",
+      "sous_section": "I.1. Activités de consultations et de soins",
+      "unite": "nombre",
+      "note": "Noter au cours du mois le nombre de soins infirmiers et d'actes de petite chirurgie réalisés par le service MED-GEN. Structure à 2 colonnes (Soins, Nombre) sans ligne de total ni case bloquée dans le HTML officiel ; note PDF non recoupée (OCR non relancé).",
+      "services_attribues": [
+        "MED-GEN"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Soins",
+          "position": 1
+        },
+        {
+          "cle": "nombre",
+          "libelle": "Nombre",
+          "position": 2
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Soins",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Nombre",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "pansements",
+          "libelle": "Pansements",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "injections",
+          "libelle": "Injections",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "perfusions",
+          "libelle": "Perfusions",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "transfusions_sanguines",
+          "libelle": "Transfusions sanguines",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "mise_en_observation",
+          "libelle": "Mise en observation",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "autres_soins",
+          "libelle": "Autres soins",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "petite_chirurgie_circoncision_masculine",
+          "libelle": "Petite chirurgie, circoncision masculine",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "petite_chirurgie_suture_de_plaie_traumatique",
+          "libelle": "Petite chirurgie, suture de plaie traumatique",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "petite_chirurgie_incision_d_abces",
+          "libelle": "Petite chirurgie, incision d'abcès",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "autres_petites_chirurgies",
+          "libelle": "Autres petites chirurgies",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": []
+    },
+    {
       "code_tableau": "3",
       "titre": "Consultations prénatales",
       "titre_complet": "Tableau 3 : Consultations Prénatales",
