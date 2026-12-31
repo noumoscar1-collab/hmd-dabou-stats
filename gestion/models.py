@@ -949,10 +949,12 @@ class DonneeStatistique(models.Model):
 class ValeurCelluleSIG(models.Model):
     """Valeur saisie directement dans une cellule d'un tableau officiel SIG-DIIS.
 
-    Une cellule est identifiée par ses coordonnées dans la grille officielle
-    (`ligne`, `colonne`), le service auquel la donnée appartient et la période
-    (`annee`, `mois`). Les cellules calculées (sous-totaux / totaux) ne sont
-    jamais stockées : elles sont recalculées à partir des valeurs saisies.
+    Une cellule est identifiée par sa **clé logique stable** (`cle_cellule`),
+    le service auquel la donnée appartient et la période (`annee`, `mois`).
+    Les coordonnées (`ligne`, `colonne`) ne servent qu'à la traçabilité : elles
+    sont actualisées après une insertion de colonne/ligne sans jamais changer
+    l'identité de la saisie. Les cellules calculées (sous-totaux / totaux) ne
+    sont jamais stockées : elles sont recalculées à partir des valeurs saisies.
     """
 
     tableau = models.ForeignKey(
@@ -969,6 +971,12 @@ class ValeurCelluleSIG(models.Model):
     )
     ligne = models.CharField("Coordonnée ligne", max_length=30)
     colonne = models.CharField("Coordonnée colonne", max_length=30)
+    cle_cellule = models.CharField(
+        "Clé stable de la case",
+        max_length=160,
+        db_index=True,
+        help_text="Identité logique `<cle_ligne>__<cle_colonne>`, indépendante de la position affichée.",
+    )
     annee = models.PositiveIntegerField("Année")
     mois = models.PositiveSmallIntegerField(
         "Mois", choices=DonneeStatistique.Mois.choices, null=True, blank=True
@@ -989,16 +997,22 @@ class ValeurCelluleSIG(models.Model):
         verbose_name_plural = "Valeurs de cellules SIG-DIIS"
         ordering = ["tableau__ordre", "annee", "mois", "service__nom", "ligne", "colonne"]
         constraints = [
+            # Identité logique stable (remplace les anciennes contraintes
+            # positionnelles) : une insertion de colonne/ligne au milieu ne
+            # déplace jamais la donnée d'une case existante, même si deux cases
+            # distinctes partagent momentanément les mêmes coordonnées affichées.
             models.UniqueConstraint(
-                fields=["tableau", "service", "ligne", "colonne", "annee", "mois"],
-                name="unique_valeur_cellule_sig_periode",
+                fields=["tableau", "service", "cle_cellule", "annee", "mois"],
+                name="unique_valeur_cellule_sig_cle_periode",
             ),
-            # PostgreSQL considère NULL comme distinct : une contrainte partielle
-            # verrouille aussi les saisies annuelles (sans mois).
             models.UniqueConstraint(
-                fields=["tableau", "service", "ligne", "colonne", "annee"],
+                fields=["tableau", "service", "cle_cellule", "annee"],
                 condition=models.Q(mois__isnull=True),
-                name="unique_valeur_cellule_sig_annee",
+                name="unique_valeur_cellule_sig_cle_annee",
+            ),
+            models.CheckConstraint(
+                check=~models.Q(cle_cellule=""),
+                name="cle_cellule_sig_non_vide",
             ),
         ]
 
@@ -1071,6 +1085,140 @@ class SurchargeLibelleSIG(models.Model):
         cible = self.cle_element or self.cible
         etat = "actif" if self.actif else "inactif"
         return f"T{self.code_tableau} / {self.cible} / {cible} ({etat})"
+
+
+class AjoutColonneSIG(models.Model):
+    """Colonne personnalisée ajoutée par le Statisticien à un tableau pilote SIG-DIIS.
+
+    Règles :
+    - `cle` est une clé stable (jamais modifiée lors d'un réordonnancement) qui
+      identifie la colonne dans les formules et dans la clé des valeurs saisies ;
+    - `ordre` donne la position 1-based de la colonne dans la grille affichée ;
+    - `actif=False` retire temporairement la colonne sans perdre les données ;
+    - `inclure_dans_totaux` pilote l'intégration de la colonne aux totaux.
+    """
+
+    class TypeContenu(models.TextChoices):
+        SAISIE = "saisie", "Case saisissable"
+        CALCUL = "calcul", "Colonne calculée (somme verticale)"
+        BLOQUE = "bloque", "Colonne bloquée (grisée)"
+
+    code_tableau = models.CharField(
+        "Code tableau SIG",
+        max_length=10,
+        db_index=True,
+        help_text="Code officiel d'un tableau pilote ouvert (ex. 1, 3, 13a).",
+    )
+    cle = models.CharField(
+        "Clé stable",
+        max_length=80,
+        help_text="Identifiant stable en minuscules/underscores, sans double underscore.",
+    )
+    libelle = models.CharField("Libellé affiché", max_length=160)
+    type = models.CharField("Type de contenu", max_length=10, choices=TypeContenu.choices, default=TypeContenu.SAISIE)
+    ordre = models.PositiveIntegerField("Position dans la grille", default=1)
+    inclure_dans_totaux = models.BooleanField("Inclure dans les totaux", default=True)
+    actif = models.BooleanField("Colonne active", default=True)
+    cree_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="colonnes_sig_creees",
+        verbose_name="Créée par",
+    )
+    modifie_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="colonnes_sig_modifiees",
+        verbose_name="Modifiée par",
+    )
+    cree_le = models.DateTimeField("Créée le", auto_now_add=True)
+    mis_a_jour_le = models.DateTimeField("Mis à jour le", auto_now=True)
+
+    class Meta:
+        verbose_name = "Colonne personnalisée SIG-DIIS"
+        verbose_name_plural = "Colonnes personnalisées SIG-DIIS"
+        ordering = ["code_tableau", "ordre", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["code_tableau", "cle"],
+                name="uniq_ajout_colonne_sig_cle",
+            ),
+        ]
+
+    def __str__(self):
+        etat = "active" if self.actif else "inactive"
+        return f"T{self.code_tableau} / colonne {self.cle} / {self.libelle} ({etat})"
+
+
+class AjoutLigneSIG(models.Model):
+    """Ligne personnalisée ajoutée par le Statisticien à un tableau pilote SIG-DIIS.
+
+    `type` reprend la sémantique du pivot : `saisie` (rubrique S), `calcul` /
+    `total` (ligne de totaux T), `section` (bandeau SECTION) et `bloque`
+    (rubrique entièrement grisée). `ordre` et `cle` ont les mêmes garanties que
+    pour `AjoutColonneSIG`.
+    """
+
+    class TypeContenu(models.TextChoices):
+        SAISIE = "saisie", "Ligne saisissable"
+        CALCUL = "calcul", "Ligne calculée"
+        TOTAL = "total", "Ligne de total"
+        SECTION = "section", "Bandeau de section"
+        BLOQUE = "bloque", "Ligne bloquée (grisée)"
+
+    code_tableau = models.CharField(
+        "Code tableau SIG",
+        max_length=10,
+        db_index=True,
+        help_text="Code officiel d'un tableau pilote ouvert (ex. 1, 3, 13a).",
+    )
+    cle = models.CharField(
+        "Clé stable",
+        max_length=80,
+        help_text="Identifiant stable en minuscules/underscores, sans double underscore.",
+    )
+    libelle = models.CharField("Libellé affiché", max_length=200)
+    type = models.CharField("Type de contenu", max_length=10, choices=TypeContenu.choices, default=TypeContenu.SAISIE)
+    ordre = models.PositiveIntegerField("Position dans la grille", default=1)
+    inclure_dans_totaux = models.BooleanField("Inclure dans les totaux", default=True)
+    actif = models.BooleanField("Ligne active", default=True)
+    cree_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="lignes_sig_creees",
+        verbose_name="Créée par",
+    )
+    modifie_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="lignes_sig_modifiees",
+        verbose_name="Modifiée par",
+    )
+    cree_le = models.DateTimeField("Créée le", auto_now_add=True)
+    mis_a_jour_le = models.DateTimeField("Mis à jour le", auto_now=True)
+
+    class Meta:
+        verbose_name = "Ligne personnalisée SIG-DIIS"
+        verbose_name_plural = "Lignes personnalisées SIG-DIIS"
+        ordering = ["code_tableau", "ordre", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["code_tableau", "cle"],
+                name="uniq_ajout_ligne_sig_cle",
+            ),
+        ]
+
+    def __str__(self):
+        etat = "active" if self.actif else "inactive"
+        return f"T{self.code_tableau} / ligne {self.cle} / {self.libelle} ({etat})"
 
 
 class RapportStatistique(models.Model):

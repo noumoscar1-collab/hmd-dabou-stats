@@ -217,6 +217,15 @@ def peut_gerer_libelles_sig(user):
     return est_admin_like(user) or role_utilisateur(user) == "statisticien" or a_capacite(user, CapaciteCode.GERER_INDICATEURS)
 
 
+def peut_gerer_structure_sig(user):
+    """Autorise l'ajout/l'ordre des colonnes et lignes SIG (Statisticien / admin).
+
+    Même périmètre que la personnalisation des libellés : la structure des
+    tableaux officiels reste verrouillée pour les comptes de service.
+    """
+    return peut_gerer_libelles_sig(user)
+
+
 def peut_gerer_services(user):
     return est_admin_like(user) or a_capacite(user, CapaciteCode.GERER_SERVICES)
 
@@ -332,6 +341,7 @@ def contexte_permissions(user):
         "saisir_stats": peut_saisir_stats(user),
         "saisir_stats_multi_services": peut_saisir_stats_multi_services(user),
         "gerer_indicateurs": peut_gerer_indicateurs(user),
+        "gerer_structure_sig": peut_gerer_structure_sig(user),
         "gerer_rapports": peut_gerer_rapports(user),
         "gerer_services": peut_gerer_services(user),
         "gerer_comptes": peut_gerer_comptes(user),

@@ -80,6 +80,7 @@ from .permissions import (
     peut_gerer_indicateurs,
     peut_gerer_rapports,
     peut_gerer_services,
+    peut_gerer_structure_sig,
     peut_modifier_tous_dossiers,
     peut_ouvrir_tous_dossiers,
     peut_reprendre_dossier_patient,
@@ -1855,6 +1856,140 @@ def sig_libelles_edit(request, code):
         "nb_actives": sum(1 for l in lignes if l["actif"]),
     })
 
+
+@login_required
+def sig_structure_edit(request, code):
+    """Écran Statisticien : colonnes et lignes personnalisées ordonnées d'un pilote.
+
+    Les ajouts sont stockés dans `AjoutColonneSIG` / `AjoutLigneSIG` avec une clé
+    stable et une position 1-based ; la fusion est validée par
+    `construire_spec_effective` (qui réutilise `valider_spec_pivot` et
+    `compiler_spec_pivot` sans les modifier) avant tout commit. Toute collision
+    géométrique fontionne en rollback, sans altérer le JSON officiel ni les
+    saisies existantes.
+    """
+    from .permissions import peut_gerer_structure_sig
+    from .grilles_sig import GRILLES_SIG
+    from .models import AjoutColonneSIG, AjoutLigneSIG
+    from .services import sig_grille_perso as service
+
+    if not peut_gerer_structure_sig(request.user):
+        raise PermissionDenied("Seul le statisticien ou l'administrateur peut modifier la structure SIG.")
+
+    code = str(code)
+    tableau = get_object_or_404(TableauSIG, code=code)
+    if code not in GRILLES_SIG:
+        raise Http404("Grille SIG pilote introuvable.")
+
+    if request.method == "POST":
+        action = (request.POST.get("action") or "").strip()
+        genre = (request.POST.get("genre") or "").strip()
+        modele = {"colonne": AjoutColonneSIG, "ligne": AjoutLigneSIG}.get(genre)
+        if modele is None:
+            messages.error(request, "Genre d'élément invalide.")
+            return redirect("sig_structure_edit", code=code)
+
+        # Case à cocher : le champ caché « 0 » précède la case « 1 » dans le
+        # formulaire ; en son absence (appel direct), la valeur par défaut est vraie.
+        choix_totaux = request.POST.getlist("inclure_dans_totaux")
+        brut_totaux = choix_totaux[-1].strip().lower() if choix_totaux else "1"
+        inclure_totaux = brut_totaux not in ("", "0", "false", "off", "non")
+
+        with transaction.atomic():
+            try:
+                if action == "ajouter":
+                    cle = service.verifier_nouvelle_cle(code, genre, request.POST.get("cle"))
+                    libelle = (request.POST.get("libelle") or "").strip()
+                    if not libelle:
+                        raise ValueError("Un libellé est obligatoire.")
+                    types = (modele.TypeContenu.values if hasattr(modele.TypeContenu, "values")
+                             else [c[0] for c in modele.TypeContenu.choices])
+                    type_contenu = (request.POST.get("type") or modele.TypeContenu.SAISIE).strip()
+                    if type_contenu not in types:
+                        raise ValueError("Type de contenu invalide.")
+                    ajout = modele.objects.create(
+                        code_tableau=code, cle=cle, libelle=libelle,
+                        type=type_contenu, ordre=1,
+                        inclure_dans_totaux=inclure_totaux,
+                        cree_par=request.user, modifie_par=request.user,
+                    )
+                    service.positionner_ajout(
+                        ajout,
+                        reference_cle=(request.POST.get("reference") or "").strip(),
+                        position=(request.POST.get("position") or "fin").strip(),
+                    )
+                    ajout.save()
+                    libelle_action = f"ajout {genre} {cle}"
+                elif action in ("modifier", "positionner", "activer", "desactiver", "supprimer"):
+                    ajout = get_object_or_404(modele, pk=request.POST.get("pk"), code_tableau=code)
+                    if action == "modifier":
+                        libelle = (request.POST.get("libelle") or "").strip()
+                        if not libelle:
+                            raise ValueError("Un libellé est obligatoire.")
+                        types = [c[0] for c in ajout.__class__.TypeContenu.choices]
+                        type_contenu = (request.POST.get("type") or ajout.type).strip()
+                        if type_contenu not in types:
+                            raise ValueError("Type de contenu invalide.")
+                        ajout.libelle = libelle
+                        ajout.type = type_contenu
+                        ajout.inclure_dans_totaux = inclure_totaux
+                    elif action == "positionner":
+                        service.positionner_ajout(
+                            ajout,
+                            reference_cle=(request.POST.get("reference") or "").strip(),
+                            position=(request.POST.get("position") or "fin").strip(),
+                        )
+                    elif action == "activer":
+                        ajout.actif = True
+                    elif action == "desactiver":
+                        ajout.actif = False
+                    else:
+                        ajout.delete()
+                    ajout.modifie_par = request.user
+                    if action != "supprimer":
+                        ajout.save()
+                    service.normaliser_ordres(code, genre)
+                    libelle_action = f"{action} {genre} {ajout.cle}"
+                else:
+                    raise ValueError("Action inconnue.")
+
+                # Validation géométrique complète avant validation de la transaction.
+                contexte = service.construire_spec_effective(code)
+                if contexte is None:
+                    raise ValueError("Grille effective introuvable.")
+            except (ValueError, KeyError) as exc:
+                transaction.set_rollback(True)
+                messages.error(request, f"Modification refusée : {exc}")
+                return redirect("sig_structure_edit", code=code)
+
+        _log(request.user, "maj_structure_sig", tableau, f"T{code} : {libelle_action}")
+        messages.success(request, f"Structure du tableau T{code} mise à jour ({libelle_action}).")
+        return redirect("sig_structure_edit", code=code)
+
+    colonnes = list(AjoutColonneSIG.objects.filter(code_tableau=code).order_by("ordre", "id"))
+    lignes = list(AjoutLigneSIG.objects.filter(code_tableau=code).order_by("ordre", "id"))
+    for element in colonnes + lignes:
+        element.type_choices = element.__class__.TypeContenu.choices
+    ancres_colonnes = service.elements_ordonnables(code, "colonne")
+    ancres_lignes = service.elements_ordonnables(code, "ligne")
+    contexte = service.construire_spec_effective(code)
+    return render(request, "gestion/sig_structure_edit.html", {
+        "tableau": tableau,
+        "code": code,
+        "list_ajouts": [
+            ("colonne", "colonne", ancres_colonnes, AjoutColonneSIG.TypeContenu.choices),
+            ("ligne", "ligne", ancres_lignes, AjoutLigneSIG.TypeContenu.choices),
+        ],
+        "tableaux_ajouts": [
+            ("Colonnes personnalisées", colonnes, ancres_colonnes, "colonne"),
+            ("Lignes personnalisées", lignes, ancres_lignes, "ligne"),
+        ],
+        "nb_colonnes_effectif": len(contexte["spec"]["colonnes"]),
+        "nb_lignes_effectif": len(contexte["spec"]["lignes"]),
+        "nb_fusions_effectif": len(contexte["spec"]["fusions"]),
+    })
+
+
 @login_required
 def sig_tableaux(request):
     """Plan officiel du rapport mensuel SIG-DIIS, cloisonné par service.
@@ -1955,13 +2090,19 @@ def _trace_ligne(row):
     }
 
 
-def _valeurs_sig_pour_periode(tableau, annee, mois, service=None, service_code=None):
+def _valeurs_sig_pour_periode(tableau, annee, mois, service=None, service_code=None, cle_par_coord=None):
     """Valeurs d'une grille pour une période, consolidées ou filtrées par service.
 
-    Retourne `(valeurs_par_coord, details_par_coord, traces_par_coord, derniere_trace)`.
+    Toutes les valeurs sont indexées par leur **clé stable de cellule**
+    (`ValeurCelluleSIG.cle_cellule`, ou à défaut la clé reconstituée depuis la
+    grille effective) : une insertion de colonne/ligne au milieu ne décale
+    donc jamais une saisie existante.
+
+    Retourne `(valeurs_par_cle, details_par_cle, traces_par_cle, derniere_trace)`.
     Le filtrage `service` / `service_code` est impératif côté appelant : un compte
     de service ne doit jamais appeler cette fonction sans périmètre service.
     """
+    cle_par_coord = cle_par_coord or {}
     qs = ValeurCelluleSIG.objects.filter(tableau=tableau, annee=annee, mois=mois).select_related(
         "service", "modifie_par"
     )
@@ -1976,10 +2117,13 @@ def _valeurs_sig_pour_periode(tableau, annee, mois, service=None, service_code=N
     trace_globale = None
     date_max_globale = None
     for row in qs.order_by("service__nom", "id"):
-        coord = (row.ligne, row.colonne)
-        valeurs[coord] = (valeurs.get(coord, Decimal("0")) or Decimal("0")) + row.valeur
+        cle = (row.cle_cellule or "").strip() or cle_par_coord.get(
+            (row.ligne, row.colonne),
+            f"heritage:{tableau.code}:{row.ligne}.{row.colonne}",
+        )
+        valeurs[cle] = (valeurs.get(cle, Decimal("0")) or Decimal("0")) + row.valeur
         date_txt = _trace_ligne(row)["date_modification"]
-        details.setdefault(coord, []).append({
+        details.setdefault(cle, []).append({
             "service": row.service.nom,
             "service_code": row.service.code,
             "valeur": _fmt_dec(row.valeur),
@@ -1987,10 +2131,10 @@ def _valeurs_sig_pour_periode(tableau, annee, mois, service=None, service_code=N
             "date_modification": date_txt,
         })
         if row.date_modification and (
-            coord not in dernieres_dates or row.date_modification > dernieres_dates[coord]
+            cle not in dernieres_dates or row.date_modification > dernieres_dates[cle]
         ):
-            dernieres_dates[coord] = row.date_modification
-            traces[coord] = _trace_ligne(row)
+            dernieres_dates[cle] = row.date_modification
+            traces[cle] = _trace_ligne(row)
         if row.date_modification and (date_max_globale is None or row.date_modification > date_max_globale):
             date_max_globale = row.date_modification
             trace_globale = _trace_ligne(row)
@@ -1999,25 +2143,50 @@ def _valeurs_sig_pour_periode(tableau, annee, mois, service=None, service_code=N
 
 def _injecter_valeurs_grille(grille, valeurs, details=None, totaux=None, traces=None):
     """Attache les valeurs saisies / calculées et la traçabilité aux cellules."""
+    from .services.sig_grille_perso import cle_cellule
+
     details = details or {}
     totaux = totaux or {}
     traces = traces or {}
     for ligne in grille["lignes"]:
         for cell in ligne:
-            coord = (cell["ligne"], cell["colonne"])
+            cle = cell.get("cle") or cle_cellule(cell.get("cle_ligne", ""), cell.get("cle_colonne", ""))
             if cell["type"] == "saisie":
-                cell["valeur"] = _fmt_dec(valeurs.get(coord))
-                cell["details"] = details.get(coord, [])
-                cell["trace"] = traces.get(coord) or {}
+                cell["valeur"] = _fmt_dec(valeurs.get(cle))
+                cell["details"] = details.get(cle, [])
+                cell["trace"] = traces.get(cle) or {}
                 cell["infobulle"] = "\n".join(
                     f"{d['service_code']} : {d['valeur']} (par {d['modifie_par']}, le {d['date_modification']})"
                     for d in cell["details"]
                 )
             elif cell["type"] == "calcul":
-                cell["valeur"] = _fmt_dec(totaux.get(coord))
+                cell["valeur"] = _fmt_dec(totaux.get(cle))
             elif cell["type"] == "bloque":
                 cell["valeur"] = ""
     return grille
+
+
+def _totaux_grille_effective(contexte, valeurs_par_cle, jours_mois):
+    """Calcule les totaux par clé stable, sans régression sur le pivot officiel.
+
+    Sans ajout actif, `calculer_valeurs` reste appelé tel quel sur la grille de
+    base ; avec ajouts, le calcul équivalent s'applique à la grille fusionnée.
+    """
+    from .services.sig_grille_perso import calculer_totaux_effectifs, cle_cellule
+
+    grille = contexte["grille"]
+    if not contexte["a_ajouts"]:
+        valeurs_coord = {
+            contexte["coord_par_cle"][cle]: val
+            for cle, val in valeurs_par_cle.items()
+            if cle in contexte["coord_par_cle"]
+        }
+        par_coord = calculer_valeurs(grille["code"], valeurs_coord, jours_mois=jours_mois)
+        return {
+            cle_cellule(cell["cle_ligne"], cell["cle_colonne"]): par_coord.get(coord)
+            for coord, cell in grille["calculees"].items()
+        }
+    return calculer_totaux_effectifs(grille, valeurs_par_cle, jours_mois=jours_mois)
 
 
 @login_required
@@ -2055,38 +2224,38 @@ def sig_tableau_detail(request, code):
             raise PermissionDenied("Vous ne pouvez pas consulter les données d'un autre service.")
         service_filtre = service_user
 
-    # Affichage uniquement : on applique les surcharges de libellés sur une COPIE
-    # de la spec pivot. Le cache JSON / le moteur de calcul restent intacts.
-    from .grilles_sig import GRILLES_SIG, compiler_spec_pivot
-    from .services.sig_libelles import appliquer_surcharges_libelles
+    # Grille effective : surcharges de libellés + ajouts ordonnés appliqués sur
+    # une COPIE de la spec pivot. Le cache JSON / le moteur restent intacts.
+    from .services.sig_grille_perso import construire_spec_effective
 
-    spec_base = GRILLES_SIG.get(str(code))
-    if spec_base is None:
+    contexte_grille = construire_spec_effective(code)
+    if contexte_grille is None:
         raise Http404("Grille SIG introuvable.")
-    spec_affichee = appliquer_surcharges_libelles(code, spec_base)
-    grille = compiler_spec_pivot(spec_affichee)
+    spec_affichee = contexte_grille["spec"]
+    grille = contexte_grille["grille"]
     # Le titre DB reste un fallback uniquement si aucune surcharge n'est définie.
     grille["titre"] = spec_affichee.get("titre") or tableau.titre or grille["titre"]
 
+    kwargs_valeurs = {"cle_par_coord": contexte_grille["cle_par_coord"]}
     if not vue_globale:
         valeurs, details, traces, trace_globale = _valeurs_sig_pour_periode(
-            tableau, annee, mois, service=service_user
+            tableau, annee, mois, service=service_user, **kwargs_valeurs
         )
     elif service_filtre is not None:
         valeurs, details, traces, trace_globale = _valeurs_sig_pour_periode(
-            tableau, annee, mois, service=service_filtre
+            tableau, annee, mois, service=service_filtre, **kwargs_valeurs
         )
     elif service_inconnu:
         valeurs, details, traces, trace_globale = _valeurs_sig_pour_periode(
-            tableau, annee, mois, service_code=service_param
+            tableau, annee, mois, service_code=service_param, **kwargs_valeurs
         )
     else:
         # Consolidation multi-services (statisticien / admin uniquement).
         valeurs, details, traces, trace_globale = _valeurs_sig_pour_periode(
-            tableau, annee, mois
+            tableau, annee, mois, **kwargs_valeurs
         )
 
-    totaux = calculer_valeurs(code, valeurs, jours_mois=jours_mois)
+    totaux = _totaux_grille_effective(contexte_grille, valeurs, jours_mois)
     _injecter_valeurs_grille(grille, valeurs, details, totaux, traces)
 
     services = list(Service.objects.filter(actif=True).order_by("nom")) if vue_globale else []
@@ -2101,6 +2270,8 @@ def sig_tableau_detail(request, code):
         "tableau": tableau,
         "grille": grille,
         "peut_gerer_libelles_sig": peut_gerer_libelles_sig(request.user),
+        "peut_gerer_structure_sig": peut_gerer_structure_sig(request.user),
+        "a_ajouts_structuraux": contexte_grille["a_ajouts"],
         "annee": annee,
         "mois": mois,
         "mois_choices": DonneeStatistique.Mois.choices,
@@ -2131,18 +2302,22 @@ def sig_cellule_sauvegarder(request, code):
     - `403` si le tableau n'est pas un pilote ouvert / attribué au service ;
     - `403` si un compte de service tente de poster pour un autre `service` ;
     - `400` si la case est calculée, bloquée (`blk`), libellée ou inconnue ;
-    - persistance uniquement sur `(tableau, service, ligne, colonne, annee, mois)`,
-      recalcul des totaux non stockés et journalisation `HistoriqueOperation`.
+    - persistance par clé stable `(tableau, service, cle_cellule, annee, mois)`
+      (les coordonnées affichées sont actualisées pour traçabilité), recalcul des
+      totaux non stockés et journalisation `HistoriqueOperation`.
     """
     from .permissions import peut_modifier_tableau_sig_pour
+    from .services.sig_grille_perso import construire_spec_effective
 
     tableau = get_object_or_404(TableauSIG, code=code)
     if not peut_modifier_tableau_sig_pour(request.user, tableau):
         raise PermissionDenied("Ce tableau SIG-DIIS n'est pas ouvert à votre saisie.")
 
-    grille = compiler_grille(code)
-    if grille is None:
+    contexte_grille = construire_spec_effective(code)
+    if contexte_grille is None:
         raise PermissionDenied("Grille non disponible.")
+    grille = contexte_grille["grille"]
+    cle_par_coord = contexte_grille["cle_par_coord"]
 
     if request.POST:
         data = request.POST.dict()
@@ -2154,14 +2329,23 @@ def sig_cellule_sauvegarder(request, code):
         if not isinstance(data, dict):
             return JsonResponse({"ok": False, "erreur": "Requête JSON invalide."}, status=400)
 
-    ligne = str(data.get("ligne") or "").strip()
-    colonne = str(data.get("colonne") or "").strip()
+    cle_cible = ""
+    cle_postee = str(data.get("cle") or "").strip()
+    ligne = ""
+    colonne = ""
+    if cle_postee in grille["saisissables"].values():
+        cle_cible = cle_postee
+        ligne, colonne = grille["cle_coords"][cle_cible]
+
+    if not cle_cible:
+        ligne = str(data.get("ligne") or "").strip()
+        colonne = str(data.get("colonne") or "").strip()
     if (not ligne or not colonne) and data.get("coord") and "." in str(data["coord"]):
         ligne_brute, col_brute = str(data["coord"]).split(".", 1)
         ligne = ligne or ligne_brute.strip()
         colonne = colonne or col_brute.strip()
-    if (not ligne or not colonne) and data.get("cle"):
-        coords_cle = grille["cle_coords"].get(str(data["cle"]))
+    if (not ligne or not colonne) and cle_postee:
+        coords_cle = grille["cle_coords"].get(cle_postee)
         if coords_cle:
             ligne, colonne = coords_cle
 
@@ -2172,6 +2356,14 @@ def sig_cellule_sauvegarder(request, code):
         return JsonResponse({"ok": False, "erreur": "Cellule bloquée (grisée) : saisie interdite."}, status=400)
     if coord not in grille["saisissables"]:
         return JsonResponse({"ok": False, "erreur": "Coordonnée de cellule inconnue ou non saisissable."}, status=400)
+    cle_cible = cle_cible or cle_par_coord[coord]
+
+    # Filtre tolérant aux anciennes lignes sans clé stable (migration 0019 les
+    # renseigne toutes ; ce repli protège les bases importées manuellement).
+    def _filtre_cellule():
+        return models.Q(cle_cellule=cle_cible) | models.Q(
+            cle_cellule="", ligne=ligne, colonne=colonne
+        )
 
     try:
         annee = int(data.get("annee"))
@@ -2209,13 +2401,14 @@ def sig_cellule_sauvegarder(request, code):
 
     brut = data.get("valeur")
     with transaction.atomic():
+        qs_cellule = ValeurCelluleSIG.objects.filter(
+            tableau=tableau, service=service, annee=annee, mois=mois
+        ).filter(_filtre_cellule())
         if brut is None or str(brut).strip() == "":
-            supprimes, _ = ValeurCelluleSIG.objects.filter(
-                tableau=tableau, service=service, ligne=ligne, colonne=colonne, annee=annee, mois=mois
-            ).delete()
+            supprimes, _ = qs_cellule.delete()
             if supprimes:
                 _log(request.user, "suppression_cellule_sig", tableau,
-                     f"T{tableau.code} | {service.code} | {annee}/{mois or '-'} | {ligne}.{colonne} : suppression | par {request.user.username}")
+                     f"T{tableau.code} | {service.code} | {annee}/{mois or '-'} | {cle_cible} ({ligne}.{colonne}) : suppression | par {request.user.username}")
             valeur_sauvee = None
         else:
             try:
@@ -2226,20 +2419,30 @@ def sig_cellule_sauvegarder(request, code):
             except (InvalidOperation, ValueError):
                 return JsonResponse({"ok": False, "erreur": "Valeur numérique invalide."}, status=400)
 
-            ancienne = ValeurCelluleSIG.objects.filter(
-                tableau=tableau, service=service, ligne=ligne, colonne=colonne, annee=annee, mois=mois
-            ).first()
+            ancienne = qs_cellule.first()
             ancienne_valeur = _fmt_dec(ancienne.valeur) if ancienne else ""
-            cellule, _ = ValeurCelluleSIG.objects.update_or_create(
-                tableau=tableau, service=service, ligne=ligne, colonne=colonne, annee=annee, mois=mois,
-                defaults={"valeur": valeur_dec, "modifie_par": request.user},
-            )
+            if ancienne is not None:
+                # Une ligne historique sans clé reçoit sa clé stable et ses
+                # coordonnées actualisées sans changer d'identité logique.
+                ancienne.cle_cellule = cle_cible
+                ancienne.ligne = ligne
+                ancienne.colonne = colonne
+                ancienne.valeur = valeur_dec
+                ancienne.modifie_par = request.user
+                ancienne.save()
+                cellule = ancienne
+            else:
+                cellule = ValeurCelluleSIG.objects.create(
+                    tableau=tableau, service=service, ligne=ligne, colonne=colonne,
+                    cle_cellule=cle_cible, annee=annee, mois=mois,
+                    valeur=valeur_dec, modifie_par=request.user,
+                )
             valeur_sauvee = cellule.valeur
             _log(
                 request.user,
                 "saisie_cellule_sig",
                 tableau,
-                f"T{tableau.code} | {service.code} | {annee}/{mois or '-'} | {ligne}.{colonne} : "
+                f"T{tableau.code} | {service.code} | {annee}/{mois or '-'} | {cle_cible} ({ligne}.{colonne}) : "
                 f"{ancienne_valeur or 'vide'} -> {_fmt_dec(valeur_dec)} | par {request.user.username}",
             )
 
@@ -2257,26 +2460,42 @@ def sig_cellule_sauvegarder(request, code):
         scope_service = None
 
     valeurs, details, traces, trace_globale = _valeurs_sig_pour_periode(
-        tableau, annee, mois, service=scope_service, service_code=scope_service_code
+        tableau, annee, mois, service=scope_service, service_code=scope_service_code,
+        cle_par_coord=cle_par_coord,
     )
-    totaux = calculer_valeurs(code, valeurs, jours_mois=jours_mois)
-    consolide_affiche = _fmt_dec(valeurs.get(coord))
+    totaux = _totaux_grille_effective(contexte_grille, valeurs, jours_mois)
+    consolide_affiche = _fmt_dec(valeurs.get(cle_cible))
 
     # Consolidation tous services (indicateur complémentaire pour le statisticien).
     if vue_globale and (scope_service is not None or scope_service_code):
         somme_tous = sum(
             (r.valeur for r in ValeurCelluleSIG.objects.filter(
-                tableau=tableau, annee=annee, mois=mois, ligne=ligne, colonne=colonne
-            )),
+                tableau=tableau, annee=annee, mois=mois
+            ).filter(_filtre_cellule())),
             Decimal("0"),
         )
         consolide_tous = _fmt_dec(somme_tous)
     else:
         consolide_tous = consolide_affiche
 
+    from .services.sig_grille_perso import cle_cellule
+    coord_par_cle_toutes = {
+        cle_cellule(cell["cle_ligne"], cell["cle_colonne"]): (cell["ligne"], cell["colonne"])
+        for ligne_grille in contexte_grille["grille"]["lignes"]
+        for cell in ligne_grille
+        if cell.get("cle_ligne") and cell.get("cle_colonne")
+    }
+    totaux_reponse = {}
+    for cle, value in totaux.items():
+        if cle in coord_par_cle_toutes:
+            coord = coord_par_cle_toutes[cle]
+            totaux_reponse[f"{coord[0]}.{coord[1]}"] = _fmt_dec(value)
+    totaux_reponse.update({cle: _fmt_dec(v) for cle, v in totaux.items()})
+
     trace_vide = {"modifie_par": "", "username": "", "date_modification": ""}
     return JsonResponse({
         "ok": True,
+        "cle": cle_cible,
         "ligne": ligne,
         "colonne": colonne,
         "coord": f"{ligne}.{colonne}",
@@ -2288,10 +2507,11 @@ def sig_cellule_sauvegarder(request, code):
         "valeur_affichee": consolide_affiche,
         "consolide": consolide_affiche,
         "consolide_tous_services": consolide_tous,
-        "trace": traces.get(coord, trace_vide),
+        "trace": traces.get(cle_cible, trace_vide),
         "trace_globale": trace_globale or trace_vide,
-        "details": details.get(coord, []),
-        "totaux": {f"{c[0]}.{c[1]}": _fmt_dec(v) for c, v in totaux.items()},
+        "details": details.get(cle_cible, []),
+        "totaux": totaux_reponse,
+        "totaux_par_cle": {cle: _fmt_dec(v) for cle, v in totaux.items()},
     })
 
 

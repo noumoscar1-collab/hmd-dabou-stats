@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block title %}Structure T{{ tableau.code }} - SIG-DIIS{% endblock %}
+{% block content %}
+<!--
+  Écran Statisticien : ajout, positionnement, activation/désactivation des
+  colonnes et lignes personnalisées d'un tableau pilote SIG-DIIS.
+  Les clés stables servent d'identité aux saisies : un réordonnancement ne
+  décale jamais une donnée existante. Le JSON officiel n'est jamais écrit.
+-->
+<div class="max-w-6xl mx-auto">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <div>
+      <div class="text-sm text-slate-500">SIG-DIIS &bull; Structure personnalisée (Statisticien)</div>
+      <h1 class="text-2xl font-bold text-slate-800">Colonnes et lignes du tableau T{{ code }}</h1>
+      <p class="text-sm text-slate-600 mt-1">{{ tableau.titre }}</p>
+    </div>
+    <div class="flex gap-2">
+      <a class="btn btn-outline btn-sm" href="{% url 'sig_tableau_detail' code %}"><i class="bi bi-arrow-left me-1"></i>Retour à la grille</a>
+      <a class="btn btn-ghost btn-sm" href="{% url 'sig_tableaux' %}">Plan SIG</a>
+    </div>
+  </div>
+
+  <div class="alert alert-info mb-4 text-sm">
+    <i class="bi bi-info-circle"></i>
+    <span>Insérez une colonne ou une ligne avant/après n'importe quel élément officiel ou personnalisé.
+    Les clés stables conservent l'identité des cases : les valeurs déjà saisies restent attachées à leur rubrique initiale,
+    même après insertion au milieu ou réordonnancement. Toute collision de fusions ou de formules est rejetée avant enregistrement.</span>
+  </div>
+
+  <div class="stats shadow mb-4 bg-white">
+    <div class="stat py-3"><div class="stat-title">Colonnes effectives</div><div class="stat-value text-primary text-2xl">{{ nb_colonnes_effectif }}</div></div>
+    <div class="stat py-3"><div class="stat-title">Lignes effectives</div><div class="stat-value text-primary text-2xl">{{ nb_lignes_effectif }}</div></div>
+    <div class="stat py-3"><div class="stat-title">Fusions d'en-tête</div><div class="stat-value text-slate-700 text-2xl">{{ nb_fusions_effectif }}</div></div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+    {% for genre, titre, ancres, types in list_ajouts %}
+    <form method="post" class="card bg-white shadow-sm border border-slate-200">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="ajouter">
+      <input type="hidden" name="genre" value="{{ genre }}">
+      <div class="card-body p-4">
+        <h2 class="card-title text-base mb-2"><i class="bi bi-plus-square me-1"></i>Ajouter une {{ genre }}</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="form-control">
+            <span class="label-text text-xs font-semibold">Clé stable (minuscules, sans « __ »)</span>
+            <input type="text" name="cle" required pattern="[a-z][a-z0-9_]*" placeholder="col_observation"
+                   class="input input-bordered input-sm font-mono">
+          </label>
+          <label class="form-control">
+            <span class="label-text text-xs font-semibold">Libellé affiché</span>
+            <input type="text" name="libelle" required maxlength="160" placeholder="Observation complémentaire"
+                   class="input input-bordered input-sm">
+          </label>
+          <label class="form-control">
+            <span class="label-text text-xs font-semibold">Type de contenu</span>
+            <select name="type" class="select select-bordered select-sm">
+              {% for valeur, libelle in types %}<option value="{{ valeur }}">{{ libelle }}</option>{% endfor %}
+            </select>
+          </label>
+          <label class="form-control">
+            <span class="label-text text-xs font-semibold">Position</span>
+            <select name="position" class="select select-bordered select-sm">
+              <option value="debut">Au début</option>
+              <option value="avant">Avant l'élément choisi</option>
+              <option value="apres">Après l'élément choisi</option>
+              <option value="fin" selected>À la fin</option>
+            </select>
+          </label>
+          <label class="form-control sm:col-span-2">
+            <span class="label-text text-xs font-semibold">Élément de référence (pour « avant / après »)</span>
+            <select name="reference" class="select select-bordered select-sm">
+              <option value="">—</option>
+              {% for el in ancres %}
+              <option value="{{ el.cle }}">{{ el.cle }} — {{ el.libelle }}{% if el.est_personnalise %} (personnalisé){% endif %}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+        <label class="label justify-start gap-2 cursor-pointer mt-2 text-xs">
+          <input type="hidden" name="inclure_dans_totaux" value="0">
+          <input type="checkbox" name="inclure_dans_totaux" value="1" checked class="checkbox checkbox-xs checkbox-primary">
+          <span>Inclure dans les totaux / sommes calculées</span>
+        </label>
+        <div class="card-actions justify-end mt-2">
+          <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Créer la {{ genre }}</button>
+        </div>
+      </div>
+    </form>
+    {% endfor %}
+  </div>
+
+  {% for titre, items, ancres, genre in tableaux_ajouts %}
+  <div class="card bg-white shadow-sm border border-slate-200 mb-5">
+    <div class="card-body p-0">
+      <div class="px-4 py-3 border-b border-slate-200 font-semibold text-sm">{{ titre }} ({{ items|length }})</div>
+      <div class="overflow-x-auto">
+        <table class="table table-zebra w-full text-sm">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700">
+              <th>Position</th><th>Clé stable</th><th>Libellé</th><th>Type</th><th>Totaux</th><th>État</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in items %}
+            <tr>
+              <td class="font-mono">{{ a.ordre }}</td>
+              <td class="font-mono text-xs">{{ a.cle }}</td>
+              <td>
+                <form method="post" class="flex flex-wrap gap-1 items-center">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="modifier">
+                  <input type="hidden" name="genre" value="{{ genre }}">
+                  <input type="hidden" name="pk" value="{{ a.pk }}">
+                  <input type="text" name="libelle" value="{{ a.libelle }}" maxlength="200" class="input input-bordered input-xs w-48">
+                  <select name="type" class="select select-bordered select-xs">
+                    {% for valeur, libelle_t in a.type_choices %}<option value="{{ valeur }}" {% if valeur == a.type %}selected{% endif %}>{{ libelle_t }}</option>{% endfor %}
+                  </select>
+                  <label class="label justify-start gap-1 cursor-pointer text-xs">
+                    <input type="hidden" name="inclure_dans_totaux" value="0">
+                    <input type="checkbox" name="inclure_dans_totaux" value="1" {% if a.inclure_dans_totaux %}checked{% endif %} class="checkbox checkbox-xs">
+                    <span>Inclure</span>
+                  </label>
+                  <button type="submit" class="btn btn-outline btn-xs">Modifier</button>
+                </form>
+              </td>
+              <td><span class="badge badge-outline badge-sm">{{ a.get_type_display }}</span></td>
+              <td>{{ a.inclure_dans_totaux|yesno:"oui,non" }}</td>
+              <td>{% if a.actif %}<span class="badge badge-success badge-sm">actif</span>{% else %}<span class="badge badge-ghost badge-sm">inactif</span>{% endif %}</td>
+              <td>
+                <div class="flex flex-wrap gap-1 items-center">
+                  <form method="post" class="inline-flex gap-1 items-center">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="positionner">
+                    <input type="hidden" name="genre" value="{{ genre }}">
+                    <input type="hidden" name="pk" value="{{ a.pk }}">
+                    <select name="position" class="select select-bordered select-xs">
+                      <option value="debut">Début</option><option value="avant">Avant</option>
+                      <option value="apres">Après</option><option value="fin">Fin</option>
+                    </select>
+                    <select name="reference" class="select select-bordered select-xs">
+                      <option value="">—</option>
+                      {% for el in ancres %}{% if el.cle != a.cle %}<option value="{{ el.cle }}">{{ el.cle }}</option>{% endif %}{% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-outline btn-xs">Déplacer</button>
+                  </form>
+                  <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="{% if a.actif %}desactiver{% else %}activer{% endif %}">
+                    <input type="hidden" name="genre" value="{{ genre }}">
+                    <input type="hidden" name="pk" value="{{ a.pk }}">
+                    <button type="submit" class="btn btn-ghost btn-xs">{% if a.actif %}Désactiver{% else %}Activer{% endif %}</button>
+                  </form>
+                  <form method="post" onsubmit="return confirm('Supprimer la définition « {{ a.cle }} » ? Les valeurs saisies restent en base mais ne seront plus affichées.');">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="supprimer">
+                    <input type="hidden" name="genre" value="{{ genre }}">
+                    <input type="hidden" name="pk" value="{{ a.pk }}">
+                    <button type="submit" class="btn btn-ghost btn-xs text-error">Supprimer</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="text-center text-slate-500 py-5">Aucune {{ genre }} personnalisée.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

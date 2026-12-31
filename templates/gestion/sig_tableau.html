@@ -37,7 +37,9 @@
     <a class="btn btn-outline-secondary" href="{% url 'indicateur_list' %}?tableau={{ tableau.code }}">Indicateurs</a>
     {% if peut_gerer_libelles_sig %}
         <a class="btn btn-outline-success" href="{% url 'sig_libelles_edit' tableau.code %}"><i class="bi bi-pencil-square me-1"></i>Libellés</a>
-
+    {% endif %}
+    {% if peut_gerer_structure_sig %}
+        <a class="btn btn-outline-info" href="{% url 'sig_structure_edit' tableau.code %}"><i class="bi bi-columns-gap me-1"></i>Colonnes / lignes</a>
     {% endif %}
   </div>
 </div>
@@ -147,13 +149,14 @@
                        value="{{ cell.valeur }}"
                        data-ligne="{{ cell.ligne }}"
                        data-colonne="{{ cell.colonne }}"
+                       data-cle="{{ cell.cle }}"
                        data-coord="{{ cell.ligne }}.{{ cell.colonne }}"
                        data-initial="{{ cell.valeur }}"
                        title="{{ cell.infobulle }}"
                        aria-label="{{ ligne.0.texte }} — {{ cell.ligne }} {{ cell.colonne }}">
               </td>
             {% elif cell.type == "calcul" %}
-              <td colspan="{{ cell.colspan }}" rowspan="{{ cell.rowspan }}" class="text-center {{ cell.cls }}" data-total="{{ cell.ligne }}.{{ cell.colonne }}">{{ cell.valeur }}</td>
+              <td colspan="{{ cell.colspan }}" rowspan="{{ cell.rowspan }}" class="text-center {{ cell.cls }}" data-total="{{ cell.ligne }}.{{ cell.colonne }}" data-cle-total="{{ cell.cle_ligne }}__{{ cell.cle_colonne }}">{{ cell.valeur }}</td>
             {% elif cell.type == "bloque" %}
               <td colspan="{{ cell.colspan }}" rowspan="{{ cell.rowspan }}" class="text-center" data-bloque="{{ cell.ligne }}.{{ cell.colonne }}" aria-label="Case bloquée"></td>
             {% endif %}
@@ -250,6 +253,7 @@
 
       var ligne = input.getAttribute("data-ligne");
       var colonne = input.getAttribute("data-colonne");
+      var cleCellule = input.getAttribute("data-cle") || "";
       var coordKey = ligne + "." + colonne;
       var serviceCible = selectCible ? selectCible.value : "";
       // Périmètre affiché transmis au serveur pour qu'il renvoie les bons totaux.
@@ -259,6 +263,7 @@
       var payload = {
         ligne: ligne,
         colonne: colonne,
+        cle: cleCellule,
         valeur: valeur,
         annee: annee,
         mois: mois
@@ -285,7 +290,12 @@
           input.disabled = false;
           if (rep.ok && rep.data && rep.data.ok) {
             // Met à jour les totaux calculés côté serveur (jamais calculés en dur côté client).
-            if (rep.data.totaux) {
+            if (rep.data.totaux_par_cle) {
+              Object.keys(rep.data.totaux_par_cle).forEach(function (k) {
+                var td = document.querySelector('td[data-cle-total="' + k + '"]');
+                if (td) td.textContent = rep.data.totaux_par_cle[k];
+              });
+            } else if (rep.data.totaux) {
               Object.keys(rep.data.totaux).forEach(function (k) {
                 var td = document.querySelector('td[data-total="' + k + '"]');
                 if (td) td.textContent = rep.data.totaux[k];

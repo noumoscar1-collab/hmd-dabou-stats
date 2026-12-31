@@ -7493,6 +7493,6290 @@
         }
       ],
       "cellules_calculees": []
+    },
+    {
+      "code_tableau": "33",
+      "titre": "Infections sexuellement transmissibles",
+      "titre_complet": "Tableau 33 : Infections sexuellement transmissibles",
+      "section": "II",
+      "sous_section": "",
+      "unite": "cas",
+      "note": "Noter au cours du mois, par syndrome ou infection, le nombre de cas par tranche d'âge selon les colonnes du formulaire (0-28j puis 10-14 à 50+), ainsi que le total et le nombre de cas référés. Le total et les référés sont reportés tels qu'enregistrés : les tranches 0-28j et 10-14 à 50+ n'étant pas additives, aucune somme automatique n'est appliquée.",
+      "services_attribues": [
+        "MED-GEN"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Syndromes / Infections",
+          "position": 1
+        },
+        {
+          "cle": "0_28j",
+          "libelle": "0-28j",
+          "position": 2
+        },
+        {
+          "cle": "10_14",
+          "libelle": "10-14",
+          "position": 3
+        },
+        {
+          "cle": "15_19",
+          "libelle": "15-19",
+          "position": 4
+        },
+        {
+          "cle": "20_24",
+          "libelle": "20-24",
+          "position": 5
+        },
+        {
+          "cle": "25_49",
+          "libelle": "25-49",
+          "position": 6
+        },
+        {
+          "cle": "50",
+          "libelle": "50+",
+          "position": 7
+        },
+        {
+          "cle": "total",
+          "libelle": "Total",
+          "position": 8
+        },
+        {
+          "cle": "referes",
+          "libelle": "Référés",
+          "position": 9
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Syndromes / Infections",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "0-28j",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 3,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "10-14",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 4,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "15-19",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 5,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "20-24",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 6,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "25-49",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 7,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "50+",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 8,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Total",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 9,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Référés",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "ecoulement_uretral_masculin_douleur_prurit",
+          "libelle": "Écoulement urétral masculin / douleur / prurit",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "ecoulement_vaginal_brulure_prurit_odeur",
+          "libelle": "Écoulement vaginal / brûlure / prurit / odeur",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "ulceration_genitale_bubon_douleurs_testiculaires",
+          "libelle": "Ulcération génitale / bubon / Douleurs testiculaires",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "douleurs_abdominales_basses_conjonctivite_nouveau_ne_condylomes",
+          "libelle": "Douleurs abdominales basses / Conjonctivite nouveau-né / Condylomes",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": []
+    },
+    {
+      "code_tableau": "34",
+      "titre": "Violences basées sur le genre",
+      "titre_complet": "Tableau 34 : Violences basées sur le genre",
+      "section": "II",
+      "sous_section": "",
+      "unite": "personnes",
+      "note": "Noter au cours du mois, par tranche d'âge, le nombre de survivants aux violences sexuelles consultés dans les 72 heures, le nombre de survivants pris en charge dans l'établissement et le nombre de survivants référés vers une autre structure. Le formulaire ne comportant pas de colonne Total, aucun total n'est calculé.",
+      "services_attribues": [
+        "URGENCES"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Indicateurs",
+          "position": 1
+        },
+        {
+          "cle": "0_4",
+          "libelle": "0-4",
+          "position": 2
+        },
+        {
+          "cle": "5_9",
+          "libelle": "5-9",
+          "position": 3
+        },
+        {
+          "cle": "10_14",
+          "libelle": "10-14",
+          "position": 4
+        },
+        {
+          "cle": "15_19",
+          "libelle": "15-19",
+          "position": 5
+        },
+        {
+          "cle": "20_24",
+          "libelle": "20-24",
+          "position": 6
+        },
+        {
+          "cle": "25_49",
+          "libelle": "25-49",
+          "position": 7
+        },
+        {
+          "cle": "50",
+          "libelle": "50+",
+          "position": 8
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Indicateurs",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "0-4",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 3,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "5-9",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 4,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "10-14",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 5,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "15-19",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 6,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "20-24",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 7,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "25-49",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 8,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "50+",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "survivants_violences_sexuelles_consultes_72h",
+          "libelle": "Survivants aux violences sexuelles consultés dans les 72h",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "survivants_pris_en_charge_etablissement",
+          "libelle": "Survivants pris en charge dans l'établissement",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "survivants_referes_autre_structure",
+          "libelle": "Survivants référés vers une autre structure",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": []
+    },
+    {
+      "code_tableau": "35",
+      "titre": "Maladies non infectieuses et facteurs de risque cardiovasculaire",
+      "titre_complet": "Tableau 35 : Maladies non infectieuses et facteurs de risque cardiovasculaire",
+      "section": "II",
+      "sous_section": "",
+      "unite": "cas",
+      "note": "Noter au cours du mois, pour chaque maladie ou rubrique, le nombre de cas par tranche d'âge et par sexe (M et F), ainsi que le nombre de cas référés par sexe. Le code CIM précède le libellé lorsqu'il est indiqué ; les rubriques sans code sont reportées sous leur intitulé. Les totaux M et F sont calculés automatiquement à partir des tranches d'âge. La ventilation par sexe et le détail des regroupements sont à valider avec le service médical.",
+      "services_attribues": [
+        "MED-GEN"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "CIM / Maladies",
+          "position": 1
+        },
+        {
+          "cle": "0_4_m",
+          "libelle": "0-4 — M",
+          "position": 2
+        },
+        {
+          "cle": "0_4_f",
+          "libelle": "0-4 — F",
+          "position": 3
+        },
+        {
+          "cle": "5_9_m",
+          "libelle": "5-9 — M",
+          "position": 4
+        },
+        {
+          "cle": "5_9_f",
+          "libelle": "5-9 — F",
+          "position": 5
+        },
+        {
+          "cle": "10_14_m",
+          "libelle": "10-14 — M",
+          "position": 6
+        },
+        {
+          "cle": "10_14_f",
+          "libelle": "10-14 — F",
+          "position": 7
+        },
+        {
+          "cle": "15_19_m",
+          "libelle": "15-19 — M",
+          "position": 8
+        },
+        {
+          "cle": "15_19_f",
+          "libelle": "15-19 — F",
+          "position": 9
+        },
+        {
+          "cle": "20_24_m",
+          "libelle": "20-24 — M",
+          "position": 10
+        },
+        {
+          "cle": "20_24_f",
+          "libelle": "20-24 — F",
+          "position": 11
+        },
+        {
+          "cle": "25_49_m",
+          "libelle": "25-49 — M",
+          "position": 12
+        },
+        {
+          "cle": "25_49_f",
+          "libelle": "25-49 — F",
+          "position": 13
+        },
+        {
+          "cle": "50_plus_m",
+          "libelle": "50-plus — M",
+          "position": 14
+        },
+        {
+          "cle": "50_plus_f",
+          "libelle": "50-plus — F",
+          "position": 15
+        },
+        {
+          "cle": "total_m",
+          "libelle": "Total — M",
+          "position": 16
+        },
+        {
+          "cle": "total_f",
+          "libelle": "Total — F",
+          "position": 17
+        },
+        {
+          "cle": "referes_m",
+          "libelle": "Cas référés — M",
+          "position": 18
+        },
+        {
+          "cle": "referes_f",
+          "libelle": "Cas référés — F",
+          "position": 19
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 2,
+          "colspan": 1,
+          "texte": "CIM / Maladies",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 2,
+          "texte": "0-4 ans",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "M",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 3,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "F",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 4,
+          "rowspan": 1,
+          "colspan": 2,
+          "texte": "5-9 ans",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 4,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "M",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 5,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "F",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 6,
+          "rowspan": 1,
+          "colspan": 2,
+          "texte": "10-14 ans",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 6,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "M",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 7,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "F",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 8,
+          "rowspan": 1,
+          "colspan": 2,
+          "texte": "15-19 ans",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 8,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "M",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 9,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "F",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 10,
+          "rowspan": 1,
+          "colspan": 2,
+          "texte": "20-24 ans",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 10,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "M",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 11,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "F",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 12,
+          "rowspan": 1,
+          "colspan": 2,
+          "texte": "25-49 ans",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 12,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "M",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 13,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "F",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 14,
+          "rowspan": 1,
+          "colspan": 2,
+          "texte": "50 ans et +",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 14,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "M",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 15,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "F",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 16,
+          "rowspan": 1,
+          "colspan": 2,
+          "texte": "Total",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 16,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "M",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 17,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "F",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 18,
+          "rowspan": 1,
+          "colspan": 2,
+          "texte": "Cas référés",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 18,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "M",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 2,
+          "colonne": 19,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "F",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "maladies_du_sang",
+          "libelle": "Maladies du sang",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 19,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "anemie",
+          "libelle": "Anémie",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "d57_drepanocytose",
+          "libelle": "D57 — Drépanocytose",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "d56_thalassemie",
+          "libelle": "D56 — Thalassémie",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "maladies_endocriniennes",
+          "libelle": "Maladies endocriniennes",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 19,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "r03_0_hta_sans_antecedent_adultes",
+          "libelle": "R03.0 — HTA sans antécédent de HTA connu chez les adultes, y compris femme enceinte",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "hta_sans_antecedent_femmes_enceintes",
+          "libelle": "HTA sans antécédent de HTA connu chez les femmes enceintes (adultes)",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "hta_avec_antecedent_adultes",
+          "libelle": "HTA avec antécédent de HTA connu chez les adultes, y compris femme enceinte",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "hta_avec_antecedent_femmes_enceintes",
+          "libelle": "HTA avec antécédent de HTA connu chez les femmes enceintes (adultes)",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "r73_9_hyperglycemie_sans_antecedents",
+          "libelle": "R73.9 — Hyperglycémie sans antécédents de diabète connu",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "diabete_avec_antecedent_connu",
+          "libelle": "Diabète avec antécédent de diabète connu",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "diabete_sans_antecedent_connu",
+          "libelle": "Diabète sans antécédent de diabète connu",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "o24_diabete_gestationnel",
+          "libelle": "O24 — Diabète gestationnel",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "e01_goitre",
+          "libelle": "E01 — Goitre",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "i21_infarctus_du_myocarde",
+          "libelle": "I21 — Infarctus du myocarde",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "e90_autres_maladies_endocriniennes",
+          "libelle": "E90 — Autres maladies endocriniennes",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "maladies_neurologiques",
+          "libelle": "Maladies neurologiques",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 19,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "g04_encephalite",
+          "libelle": "G04 — Encéphalite",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "g64_affections_nerfs_racines",
+          "libelle": "G64 — Affections des nerfs et racines",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "troubles_psychiatriques",
+          "libelle": "Troubles psychiatriques",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "retard_psychomoteurs",
+          "libelle": "Retard psychomoteurs",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "g40_epilepsie",
+          "libelle": "G40 — Épilepsie",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "g81_hemiplegie",
+          "libelle": "G81 — Hémiplégie",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "g82_2_paraplegie",
+          "libelle": "G82.2 — Paraplégie",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "g82_5_tetraplegie",
+          "libelle": "G82.5 — Tétraplégie",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "r40_2_coma",
+          "libelle": "R40.2 — Coma",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "g98_autres_maladies_neurologiques",
+          "libelle": "G98 — Autres maladies neurologiques",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "maladies_cardio_vasculaires",
+          "libelle": "Maladies cardio-vasculaires",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 19,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "i26_embolie_pulmonaire",
+          "libelle": "I26 — Embolie pulmonaire",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "i51_coronaropathies",
+          "libelle": "I51 — Coronaropathies",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "i10_maladie_hypertensive",
+          "libelle": "I10 — Maladie hypertensive",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "i11_cardiopathie_hypertensive",
+          "libelle": "I11 — Cardiopathie hypertensive",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "i25_cardiopathie_ischemique",
+          "libelle": "I25 — Cardiopathie ischémique",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "crise_cardiaque",
+          "libelle": "Crise cardiaque",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "i64_accident_vasculaire_cerebral",
+          "libelle": "I64 — Accident vasculaire cérébral (AVC)",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "i67_maladies_cerebrovasculaires",
+          "libelle": "I67 — Maladies cérébrovasculaires",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "i98_autres_maladies_cardio_vasculaires",
+          "libelle": "I98 — Autres maladies cardio-vasculaires",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "maladies_des_voies_respiratoires",
+          "libelle": "Maladies des voies respiratoires",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 19,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "j45_asthme",
+          "libelle": "J45 — Asthme",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "j67_pneumopathie_hypersensibilite_poussieres",
+          "libelle": "J67 — Pneumopathie par hypersensibilité aux poussières organiques",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "j96_insuffisance_respiratoire",
+          "libelle": "J96 — Insuffisance respiratoire",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "j98_autres_troubles_respiratoires",
+          "libelle": "J98 — Autres troubles respiratoires",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "maladies_de_l_appareil_digestif",
+          "libelle": "Maladies de l'appareil digestif",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 19,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "k30_dyspepsie_fonctionnelle",
+          "libelle": "K30 — Dyspepsie fonctionnelle",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "k31_estomac_duodenum",
+          "libelle": "K31 — Autres maladies de l'estomac et du duodénum",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "k64_hemorroides_thrombose",
+          "libelle": "K64 — Hémorroïdes et thrombose veineuse périanale",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "k74_cirrhose_foie",
+          "libelle": "K74 — Cirrhose du foie",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "k76_autres_maladies_foie",
+          "libelle": "K76 — Autres maladies du foie",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "k92_autres_maladies_digestives",
+          "libelle": "K92 — Autres maladies digestives",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "maladies_genito_urinaires",
+          "libelle": "Maladies génito-urinaires",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 19,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "n17_insuffisance_renale_aigue",
+          "libelle": "N17 — Insuffisance rénale aiguë",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "n18_maladie_renale_chronique",
+          "libelle": "N18 — Maladie rénale chronique",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "n28_autres_maladies_rein",
+          "libelle": "N28 — Autres maladies du rein",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "n36_autres_affections_uretre",
+          "libelle": "N36 — Autres affections de l'urètre",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "n43_hydrocele",
+          "libelle": "N43 — Hydrocèle",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "n44_torsion_testicule",
+          "libelle": "N44 — Torsion du testicule",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "c61_tumeur_maligne_prostate",
+          "libelle": "C61 — Tumeur maligne de la prostate",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "n50_autres_affections_organes_genitaux_homme",
+          "libelle": "N50 — Autres affections des organes génitaux de l'homme",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "gyneco_obstetrique",
+          "libelle": "Gynéco-obstétrique",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 19,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "n80_endometriose",
+          "libelle": "N80 — Endométriose",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "n81_prolapsus_genital",
+          "libelle": "N81 — Prolapsus génital",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "n82_fistule_appareil_genital",
+          "libelle": "N82 — Fistule appareil génital de la femme",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "n83_kystes_ovaire",
+          "libelle": "N83 — Kystes de l'ovaire",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "c57_cancer_genital",
+          "libelle": "C57 — Cancer génital",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "d25_fibrome_uterin",
+          "libelle": "D25 — Fibrome utérin",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "n60_dysplasies_mammaires",
+          "libelle": "N60 — Dysplasies mammaires bénignes",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "o00_grossesse_extra_uterine",
+          "libelle": "O00 — Grossesse extra-utérine",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "o14_pre_eclampsie",
+          "libelle": "O14 — Pré éclampsie",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "o15_eclampsie",
+          "libelle": "O15 — Éclampsie",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "traumatismes",
+          "libelle": "Traumatismes",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 19,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "v99_accident_voie_publique",
+          "libelle": "V99 — Accident de la voie publique",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "t14_autres_lesions_traumatiques",
+          "libelle": "T14 — Autres lésions traumatiques",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "maladies_diverses",
+          "libelle": "Maladies diverses",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 19,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "t30_brulures",
+          "libelle": "T30 — Brûlures",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "morsure_de_serpent",
+          "libelle": "Morsure de serpent",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "tentative_de_suicide",
+          "libelle": "Tentative de suicide",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "w69_noyade_eaux_naturelles",
+          "libelle": "W69 — Noyade et submersion dans des eaux naturelles",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "w67_noyade_piscine",
+          "libelle": "W67 — Noyade et submersion dans une piscine",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "w65_noyade_baignoire",
+          "libelle": "W65 — Noyade et submersion dans une baignoire",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "w74_noyade_sans_precision",
+          "libelle": "W74 — Noyade et submersion, sans précision",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "autres_maladies_non_infectieuses",
+          "libelle": "Autres maladies non infectieuses",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": [
+        {
+          "ligne": "anemie",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "anemie",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "anemie",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "anemie",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "anemie",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "anemie",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "anemie",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "anemie",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "anemie",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "anemie",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "anemie",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "anemie",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "anemie",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "anemie",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "anemie",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "anemie",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "d57_drepanocytose",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "d57_drepanocytose",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "d57_drepanocytose",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "d57_drepanocytose",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "d57_drepanocytose",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "d57_drepanocytose",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "d57_drepanocytose",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "d57_drepanocytose",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "d57_drepanocytose",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "d57_drepanocytose",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "d57_drepanocytose",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "d57_drepanocytose",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "d57_drepanocytose",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "d57_drepanocytose",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "d57_drepanocytose",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "d57_drepanocytose",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "d56_thalassemie",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "d56_thalassemie",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "d56_thalassemie",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "d56_thalassemie",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "d56_thalassemie",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "d56_thalassemie",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "d56_thalassemie",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "d56_thalassemie",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "d56_thalassemie",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "d56_thalassemie",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "d56_thalassemie",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "d56_thalassemie",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "d56_thalassemie",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "d56_thalassemie",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "d56_thalassemie",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "d56_thalassemie",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "r03_0_hta_sans_antecedent_adultes",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "r03_0_hta_sans_antecedent_adultes",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "r03_0_hta_sans_antecedent_adultes",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "r03_0_hta_sans_antecedent_adultes",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "r03_0_hta_sans_antecedent_adultes",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "r03_0_hta_sans_antecedent_adultes",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "r03_0_hta_sans_antecedent_adultes",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "r03_0_hta_sans_antecedent_adultes",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "r03_0_hta_sans_antecedent_adultes",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "r03_0_hta_sans_antecedent_adultes",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "r03_0_hta_sans_antecedent_adultes",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "r03_0_hta_sans_antecedent_adultes",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "r03_0_hta_sans_antecedent_adultes",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "r03_0_hta_sans_antecedent_adultes",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "r03_0_hta_sans_antecedent_adultes",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "r03_0_hta_sans_antecedent_adultes",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "hta_sans_antecedent_femmes_enceintes",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "hta_sans_antecedent_femmes_enceintes",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "hta_sans_antecedent_femmes_enceintes",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "hta_sans_antecedent_femmes_enceintes",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "hta_sans_antecedent_femmes_enceintes",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "hta_sans_antecedent_femmes_enceintes",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "hta_sans_antecedent_femmes_enceintes",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "hta_sans_antecedent_femmes_enceintes",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "hta_sans_antecedent_femmes_enceintes",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "hta_sans_antecedent_femmes_enceintes",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "hta_sans_antecedent_femmes_enceintes",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "hta_sans_antecedent_femmes_enceintes",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "hta_sans_antecedent_femmes_enceintes",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "hta_sans_antecedent_femmes_enceintes",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "hta_sans_antecedent_femmes_enceintes",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "hta_sans_antecedent_femmes_enceintes",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "hta_avec_antecedent_adultes",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "hta_avec_antecedent_adultes",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "hta_avec_antecedent_adultes",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "hta_avec_antecedent_adultes",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "hta_avec_antecedent_adultes",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "hta_avec_antecedent_adultes",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "hta_avec_antecedent_adultes",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "hta_avec_antecedent_adultes",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "hta_avec_antecedent_adultes",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "hta_avec_antecedent_adultes",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "hta_avec_antecedent_adultes",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "hta_avec_antecedent_adultes",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "hta_avec_antecedent_adultes",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "hta_avec_antecedent_adultes",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "hta_avec_antecedent_adultes",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "hta_avec_antecedent_adultes",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "hta_avec_antecedent_femmes_enceintes",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "hta_avec_antecedent_femmes_enceintes",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "hta_avec_antecedent_femmes_enceintes",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "hta_avec_antecedent_femmes_enceintes",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "hta_avec_antecedent_femmes_enceintes",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "hta_avec_antecedent_femmes_enceintes",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "hta_avec_antecedent_femmes_enceintes",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "hta_avec_antecedent_femmes_enceintes",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "hta_avec_antecedent_femmes_enceintes",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "hta_avec_antecedent_femmes_enceintes",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "hta_avec_antecedent_femmes_enceintes",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "hta_avec_antecedent_femmes_enceintes",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "hta_avec_antecedent_femmes_enceintes",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "hta_avec_antecedent_femmes_enceintes",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "hta_avec_antecedent_femmes_enceintes",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "hta_avec_antecedent_femmes_enceintes",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "r73_9_hyperglycemie_sans_antecedents",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "r73_9_hyperglycemie_sans_antecedents",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "r73_9_hyperglycemie_sans_antecedents",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "r73_9_hyperglycemie_sans_antecedents",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "r73_9_hyperglycemie_sans_antecedents",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "r73_9_hyperglycemie_sans_antecedents",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "r73_9_hyperglycemie_sans_antecedents",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "r73_9_hyperglycemie_sans_antecedents",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "r73_9_hyperglycemie_sans_antecedents",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "r73_9_hyperglycemie_sans_antecedents",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "r73_9_hyperglycemie_sans_antecedents",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "r73_9_hyperglycemie_sans_antecedents",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "r73_9_hyperglycemie_sans_antecedents",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "r73_9_hyperglycemie_sans_antecedents",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "r73_9_hyperglycemie_sans_antecedents",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "r73_9_hyperglycemie_sans_antecedents",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "diabete_avec_antecedent_connu",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "diabete_avec_antecedent_connu",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "diabete_avec_antecedent_connu",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "diabete_avec_antecedent_connu",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "diabete_avec_antecedent_connu",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "diabete_avec_antecedent_connu",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "diabete_avec_antecedent_connu",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "diabete_avec_antecedent_connu",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "diabete_avec_antecedent_connu",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "diabete_avec_antecedent_connu",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "diabete_avec_antecedent_connu",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "diabete_avec_antecedent_connu",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "diabete_avec_antecedent_connu",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "diabete_avec_antecedent_connu",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "diabete_avec_antecedent_connu",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "diabete_avec_antecedent_connu",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "diabete_sans_antecedent_connu",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "diabete_sans_antecedent_connu",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "diabete_sans_antecedent_connu",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "diabete_sans_antecedent_connu",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "diabete_sans_antecedent_connu",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "diabete_sans_antecedent_connu",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "diabete_sans_antecedent_connu",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "diabete_sans_antecedent_connu",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "diabete_sans_antecedent_connu",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "diabete_sans_antecedent_connu",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "diabete_sans_antecedent_connu",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "diabete_sans_antecedent_connu",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "diabete_sans_antecedent_connu",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "diabete_sans_antecedent_connu",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "diabete_sans_antecedent_connu",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "diabete_sans_antecedent_connu",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "o24_diabete_gestationnel",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "o24_diabete_gestationnel",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "o24_diabete_gestationnel",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "o24_diabete_gestationnel",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "o24_diabete_gestationnel",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "o24_diabete_gestationnel",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "o24_diabete_gestationnel",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "o24_diabete_gestationnel",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "o24_diabete_gestationnel",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "o24_diabete_gestationnel",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "o24_diabete_gestationnel",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "o24_diabete_gestationnel",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "o24_diabete_gestationnel",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "o24_diabete_gestationnel",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "o24_diabete_gestationnel",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "o24_diabete_gestationnel",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "e01_goitre",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "e01_goitre",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "e01_goitre",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "e01_goitre",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "e01_goitre",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "e01_goitre",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "e01_goitre",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "e01_goitre",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "e01_goitre",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "e01_goitre",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "e01_goitre",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "e01_goitre",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "e01_goitre",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "e01_goitre",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "e01_goitre",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "e01_goitre",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "i21_infarctus_du_myocarde",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "i21_infarctus_du_myocarde",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "i21_infarctus_du_myocarde",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "i21_infarctus_du_myocarde",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "i21_infarctus_du_myocarde",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "i21_infarctus_du_myocarde",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "i21_infarctus_du_myocarde",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "i21_infarctus_du_myocarde",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "i21_infarctus_du_myocarde",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "i21_infarctus_du_myocarde",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "i21_infarctus_du_myocarde",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "i21_infarctus_du_myocarde",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "i21_infarctus_du_myocarde",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "i21_infarctus_du_myocarde",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "i21_infarctus_du_myocarde",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "i21_infarctus_du_myocarde",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "e90_autres_maladies_endocriniennes",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "e90_autres_maladies_endocriniennes",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "e90_autres_maladies_endocriniennes",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "e90_autres_maladies_endocriniennes",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "e90_autres_maladies_endocriniennes",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "e90_autres_maladies_endocriniennes",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "e90_autres_maladies_endocriniennes",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "e90_autres_maladies_endocriniennes",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "e90_autres_maladies_endocriniennes",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "e90_autres_maladies_endocriniennes",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "e90_autres_maladies_endocriniennes",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "e90_autres_maladies_endocriniennes",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "e90_autres_maladies_endocriniennes",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "e90_autres_maladies_endocriniennes",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "e90_autres_maladies_endocriniennes",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "e90_autres_maladies_endocriniennes",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "g04_encephalite",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "g04_encephalite",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "g04_encephalite",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "g04_encephalite",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "g04_encephalite",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "g04_encephalite",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "g04_encephalite",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "g04_encephalite",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "g04_encephalite",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "g04_encephalite",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "g04_encephalite",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "g04_encephalite",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "g04_encephalite",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "g04_encephalite",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "g04_encephalite",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "g04_encephalite",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "g64_affections_nerfs_racines",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "g64_affections_nerfs_racines",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "g64_affections_nerfs_racines",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "g64_affections_nerfs_racines",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "g64_affections_nerfs_racines",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "g64_affections_nerfs_racines",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "g64_affections_nerfs_racines",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "g64_affections_nerfs_racines",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "g64_affections_nerfs_racines",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "g64_affections_nerfs_racines",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "g64_affections_nerfs_racines",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "g64_affections_nerfs_racines",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "g64_affections_nerfs_racines",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "g64_affections_nerfs_racines",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "g64_affections_nerfs_racines",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "g64_affections_nerfs_racines",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "troubles_psychiatriques",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "troubles_psychiatriques",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "troubles_psychiatriques",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "troubles_psychiatriques",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "troubles_psychiatriques",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "troubles_psychiatriques",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "troubles_psychiatriques",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "troubles_psychiatriques",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "troubles_psychiatriques",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "troubles_psychiatriques",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "troubles_psychiatriques",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "troubles_psychiatriques",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "troubles_psychiatriques",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "troubles_psychiatriques",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "troubles_psychiatriques",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "troubles_psychiatriques",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "retard_psychomoteurs",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "retard_psychomoteurs",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "retard_psychomoteurs",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "retard_psychomoteurs",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "retard_psychomoteurs",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "retard_psychomoteurs",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "retard_psychomoteurs",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "retard_psychomoteurs",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "retard_psychomoteurs",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "retard_psychomoteurs",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "retard_psychomoteurs",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "retard_psychomoteurs",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "retard_psychomoteurs",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "retard_psychomoteurs",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "retard_psychomoteurs",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "retard_psychomoteurs",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "g40_epilepsie",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "g40_epilepsie",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "g40_epilepsie",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "g40_epilepsie",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "g40_epilepsie",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "g40_epilepsie",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "g40_epilepsie",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "g40_epilepsie",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "g40_epilepsie",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "g40_epilepsie",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "g40_epilepsie",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "g40_epilepsie",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "g40_epilepsie",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "g40_epilepsie",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "g40_epilepsie",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "g40_epilepsie",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "g81_hemiplegie",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "g81_hemiplegie",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "g81_hemiplegie",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "g81_hemiplegie",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "g81_hemiplegie",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "g81_hemiplegie",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "g81_hemiplegie",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "g81_hemiplegie",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "g81_hemiplegie",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "g81_hemiplegie",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "g81_hemiplegie",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "g81_hemiplegie",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "g81_hemiplegie",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "g81_hemiplegie",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "g81_hemiplegie",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "g81_hemiplegie",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "g82_2_paraplegie",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "g82_2_paraplegie",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "g82_2_paraplegie",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "g82_2_paraplegie",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "g82_2_paraplegie",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "g82_2_paraplegie",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "g82_2_paraplegie",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "g82_2_paraplegie",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "g82_2_paraplegie",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "g82_2_paraplegie",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "g82_2_paraplegie",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "g82_2_paraplegie",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "g82_2_paraplegie",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "g82_2_paraplegie",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "g82_2_paraplegie",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "g82_2_paraplegie",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "g82_5_tetraplegie",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "g82_5_tetraplegie",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "g82_5_tetraplegie",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "g82_5_tetraplegie",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "g82_5_tetraplegie",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "g82_5_tetraplegie",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "g82_5_tetraplegie",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "g82_5_tetraplegie",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "g82_5_tetraplegie",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "g82_5_tetraplegie",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "g82_5_tetraplegie",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "g82_5_tetraplegie",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "g82_5_tetraplegie",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "g82_5_tetraplegie",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "g82_5_tetraplegie",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "g82_5_tetraplegie",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "r40_2_coma",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "r40_2_coma",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "r40_2_coma",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "r40_2_coma",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "r40_2_coma",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "r40_2_coma",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "r40_2_coma",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "r40_2_coma",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "r40_2_coma",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "r40_2_coma",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "r40_2_coma",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "r40_2_coma",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "r40_2_coma",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "r40_2_coma",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "r40_2_coma",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "r40_2_coma",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "g98_autres_maladies_neurologiques",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "g98_autres_maladies_neurologiques",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "g98_autres_maladies_neurologiques",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "g98_autres_maladies_neurologiques",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "g98_autres_maladies_neurologiques",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "g98_autres_maladies_neurologiques",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "g98_autres_maladies_neurologiques",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "g98_autres_maladies_neurologiques",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "g98_autres_maladies_neurologiques",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "g98_autres_maladies_neurologiques",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "g98_autres_maladies_neurologiques",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "g98_autres_maladies_neurologiques",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "g98_autres_maladies_neurologiques",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "g98_autres_maladies_neurologiques",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "g98_autres_maladies_neurologiques",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "g98_autres_maladies_neurologiques",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "i26_embolie_pulmonaire",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "i26_embolie_pulmonaire",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "i26_embolie_pulmonaire",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "i26_embolie_pulmonaire",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "i26_embolie_pulmonaire",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "i26_embolie_pulmonaire",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "i26_embolie_pulmonaire",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "i26_embolie_pulmonaire",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "i26_embolie_pulmonaire",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "i26_embolie_pulmonaire",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "i26_embolie_pulmonaire",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "i26_embolie_pulmonaire",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "i26_embolie_pulmonaire",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "i26_embolie_pulmonaire",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "i26_embolie_pulmonaire",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "i26_embolie_pulmonaire",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "i51_coronaropathies",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "i51_coronaropathies",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "i51_coronaropathies",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "i51_coronaropathies",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "i51_coronaropathies",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "i51_coronaropathies",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "i51_coronaropathies",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "i51_coronaropathies",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "i51_coronaropathies",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "i51_coronaropathies",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "i51_coronaropathies",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "i51_coronaropathies",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "i51_coronaropathies",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "i51_coronaropathies",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "i51_coronaropathies",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "i51_coronaropathies",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "i10_maladie_hypertensive",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "i10_maladie_hypertensive",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "i10_maladie_hypertensive",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "i10_maladie_hypertensive",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "i10_maladie_hypertensive",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "i10_maladie_hypertensive",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "i10_maladie_hypertensive",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "i10_maladie_hypertensive",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "i10_maladie_hypertensive",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "i10_maladie_hypertensive",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "i10_maladie_hypertensive",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "i10_maladie_hypertensive",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "i10_maladie_hypertensive",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "i10_maladie_hypertensive",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "i10_maladie_hypertensive",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "i10_maladie_hypertensive",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "i11_cardiopathie_hypertensive",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "i11_cardiopathie_hypertensive",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "i11_cardiopathie_hypertensive",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "i11_cardiopathie_hypertensive",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "i11_cardiopathie_hypertensive",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "i11_cardiopathie_hypertensive",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "i11_cardiopathie_hypertensive",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "i11_cardiopathie_hypertensive",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "i11_cardiopathie_hypertensive",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "i11_cardiopathie_hypertensive",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "i11_cardiopathie_hypertensive",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "i11_cardiopathie_hypertensive",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "i11_cardiopathie_hypertensive",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "i11_cardiopathie_hypertensive",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "i11_cardiopathie_hypertensive",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "i11_cardiopathie_hypertensive",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "i25_cardiopathie_ischemique",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "i25_cardiopathie_ischemique",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "i25_cardiopathie_ischemique",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "i25_cardiopathie_ischemique",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "i25_cardiopathie_ischemique",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "i25_cardiopathie_ischemique",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "i25_cardiopathie_ischemique",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "i25_cardiopathie_ischemique",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "i25_cardiopathie_ischemique",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "i25_cardiopathie_ischemique",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "i25_cardiopathie_ischemique",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "i25_cardiopathie_ischemique",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "i25_cardiopathie_ischemique",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "i25_cardiopathie_ischemique",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "i25_cardiopathie_ischemique",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "i25_cardiopathie_ischemique",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "crise_cardiaque",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "crise_cardiaque",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "crise_cardiaque",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "crise_cardiaque",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "crise_cardiaque",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "crise_cardiaque",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "crise_cardiaque",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "crise_cardiaque",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "crise_cardiaque",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "crise_cardiaque",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "crise_cardiaque",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "crise_cardiaque",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "crise_cardiaque",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "crise_cardiaque",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "crise_cardiaque",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "crise_cardiaque",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "i64_accident_vasculaire_cerebral",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "i64_accident_vasculaire_cerebral",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "i64_accident_vasculaire_cerebral",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "i64_accident_vasculaire_cerebral",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "i64_accident_vasculaire_cerebral",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "i64_accident_vasculaire_cerebral",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "i64_accident_vasculaire_cerebral",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "i64_accident_vasculaire_cerebral",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "i64_accident_vasculaire_cerebral",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "i64_accident_vasculaire_cerebral",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "i64_accident_vasculaire_cerebral",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "i64_accident_vasculaire_cerebral",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "i64_accident_vasculaire_cerebral",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "i64_accident_vasculaire_cerebral",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "i64_accident_vasculaire_cerebral",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "i64_accident_vasculaire_cerebral",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "i67_maladies_cerebrovasculaires",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "i67_maladies_cerebrovasculaires",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "i67_maladies_cerebrovasculaires",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "i67_maladies_cerebrovasculaires",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "i67_maladies_cerebrovasculaires",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "i67_maladies_cerebrovasculaires",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "i67_maladies_cerebrovasculaires",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "i67_maladies_cerebrovasculaires",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "i67_maladies_cerebrovasculaires",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "i67_maladies_cerebrovasculaires",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "i67_maladies_cerebrovasculaires",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "i67_maladies_cerebrovasculaires",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "i67_maladies_cerebrovasculaires",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "i67_maladies_cerebrovasculaires",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "i67_maladies_cerebrovasculaires",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "i67_maladies_cerebrovasculaires",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "i98_autres_maladies_cardio_vasculaires",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "i98_autres_maladies_cardio_vasculaires",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "i98_autres_maladies_cardio_vasculaires",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "i98_autres_maladies_cardio_vasculaires",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "i98_autres_maladies_cardio_vasculaires",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "i98_autres_maladies_cardio_vasculaires",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "i98_autres_maladies_cardio_vasculaires",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "i98_autres_maladies_cardio_vasculaires",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "i98_autres_maladies_cardio_vasculaires",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "i98_autres_maladies_cardio_vasculaires",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "i98_autres_maladies_cardio_vasculaires",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "i98_autres_maladies_cardio_vasculaires",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "i98_autres_maladies_cardio_vasculaires",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "i98_autres_maladies_cardio_vasculaires",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "i98_autres_maladies_cardio_vasculaires",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "i98_autres_maladies_cardio_vasculaires",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "j45_asthme",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "j45_asthme",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "j45_asthme",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "j45_asthme",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "j45_asthme",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "j45_asthme",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "j45_asthme",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "j45_asthme",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "j45_asthme",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "j45_asthme",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "j45_asthme",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "j45_asthme",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "j45_asthme",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "j45_asthme",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "j45_asthme",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "j45_asthme",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "j67_pneumopathie_hypersensibilite_poussieres",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "j67_pneumopathie_hypersensibilite_poussieres",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "j67_pneumopathie_hypersensibilite_poussieres",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "j67_pneumopathie_hypersensibilite_poussieres",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "j67_pneumopathie_hypersensibilite_poussieres",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "j67_pneumopathie_hypersensibilite_poussieres",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "j67_pneumopathie_hypersensibilite_poussieres",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "j67_pneumopathie_hypersensibilite_poussieres",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "j67_pneumopathie_hypersensibilite_poussieres",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "j67_pneumopathie_hypersensibilite_poussieres",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "j67_pneumopathie_hypersensibilite_poussieres",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "j67_pneumopathie_hypersensibilite_poussieres",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "j67_pneumopathie_hypersensibilite_poussieres",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "j67_pneumopathie_hypersensibilite_poussieres",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "j67_pneumopathie_hypersensibilite_poussieres",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "j67_pneumopathie_hypersensibilite_poussieres",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "j96_insuffisance_respiratoire",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "j96_insuffisance_respiratoire",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "j96_insuffisance_respiratoire",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "j96_insuffisance_respiratoire",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "j96_insuffisance_respiratoire",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "j96_insuffisance_respiratoire",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "j96_insuffisance_respiratoire",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "j96_insuffisance_respiratoire",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "j96_insuffisance_respiratoire",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "j96_insuffisance_respiratoire",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "j96_insuffisance_respiratoire",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "j96_insuffisance_respiratoire",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "j96_insuffisance_respiratoire",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "j96_insuffisance_respiratoire",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "j96_insuffisance_respiratoire",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "j96_insuffisance_respiratoire",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "j98_autres_troubles_respiratoires",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "j98_autres_troubles_respiratoires",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "j98_autres_troubles_respiratoires",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "j98_autres_troubles_respiratoires",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "j98_autres_troubles_respiratoires",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "j98_autres_troubles_respiratoires",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "j98_autres_troubles_respiratoires",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "j98_autres_troubles_respiratoires",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "j98_autres_troubles_respiratoires",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "j98_autres_troubles_respiratoires",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "j98_autres_troubles_respiratoires",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "j98_autres_troubles_respiratoires",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "j98_autres_troubles_respiratoires",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "j98_autres_troubles_respiratoires",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "j98_autres_troubles_respiratoires",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "j98_autres_troubles_respiratoires",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "k30_dyspepsie_fonctionnelle",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "k30_dyspepsie_fonctionnelle",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "k30_dyspepsie_fonctionnelle",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "k30_dyspepsie_fonctionnelle",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "k30_dyspepsie_fonctionnelle",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "k30_dyspepsie_fonctionnelle",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "k30_dyspepsie_fonctionnelle",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "k30_dyspepsie_fonctionnelle",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "k30_dyspepsie_fonctionnelle",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "k30_dyspepsie_fonctionnelle",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "k30_dyspepsie_fonctionnelle",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "k30_dyspepsie_fonctionnelle",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "k30_dyspepsie_fonctionnelle",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "k30_dyspepsie_fonctionnelle",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "k30_dyspepsie_fonctionnelle",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "k30_dyspepsie_fonctionnelle",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "k31_estomac_duodenum",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "k31_estomac_duodenum",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "k31_estomac_duodenum",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "k31_estomac_duodenum",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "k31_estomac_duodenum",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "k31_estomac_duodenum",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "k31_estomac_duodenum",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "k31_estomac_duodenum",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "k31_estomac_duodenum",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "k31_estomac_duodenum",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "k31_estomac_duodenum",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "k31_estomac_duodenum",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "k31_estomac_duodenum",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "k31_estomac_duodenum",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "k31_estomac_duodenum",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "k31_estomac_duodenum",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "k64_hemorroides_thrombose",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "k64_hemorroides_thrombose",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "k64_hemorroides_thrombose",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "k64_hemorroides_thrombose",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "k64_hemorroides_thrombose",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "k64_hemorroides_thrombose",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "k64_hemorroides_thrombose",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "k64_hemorroides_thrombose",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "k64_hemorroides_thrombose",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "k64_hemorroides_thrombose",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "k64_hemorroides_thrombose",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "k64_hemorroides_thrombose",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "k64_hemorroides_thrombose",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "k64_hemorroides_thrombose",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "k64_hemorroides_thrombose",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "k64_hemorroides_thrombose",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "k74_cirrhose_foie",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "k74_cirrhose_foie",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "k74_cirrhose_foie",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "k74_cirrhose_foie",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "k74_cirrhose_foie",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "k74_cirrhose_foie",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "k74_cirrhose_foie",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "k74_cirrhose_foie",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "k74_cirrhose_foie",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "k74_cirrhose_foie",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "k74_cirrhose_foie",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "k74_cirrhose_foie",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "k74_cirrhose_foie",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "k74_cirrhose_foie",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "k74_cirrhose_foie",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "k74_cirrhose_foie",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "k76_autres_maladies_foie",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "k76_autres_maladies_foie",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "k76_autres_maladies_foie",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "k76_autres_maladies_foie",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "k76_autres_maladies_foie",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "k76_autres_maladies_foie",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "k76_autres_maladies_foie",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "k76_autres_maladies_foie",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "k76_autres_maladies_foie",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "k76_autres_maladies_foie",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "k76_autres_maladies_foie",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "k76_autres_maladies_foie",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "k76_autres_maladies_foie",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "k76_autres_maladies_foie",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "k76_autres_maladies_foie",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "k76_autres_maladies_foie",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "k92_autres_maladies_digestives",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "k92_autres_maladies_digestives",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "k92_autres_maladies_digestives",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "k92_autres_maladies_digestives",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "k92_autres_maladies_digestives",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "k92_autres_maladies_digestives",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "k92_autres_maladies_digestives",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "k92_autres_maladies_digestives",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "k92_autres_maladies_digestives",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "k92_autres_maladies_digestives",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "k92_autres_maladies_digestives",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "k92_autres_maladies_digestives",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "k92_autres_maladies_digestives",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "k92_autres_maladies_digestives",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "k92_autres_maladies_digestives",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "k92_autres_maladies_digestives",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "n17_insuffisance_renale_aigue",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "n17_insuffisance_renale_aigue",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "n17_insuffisance_renale_aigue",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "n17_insuffisance_renale_aigue",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "n17_insuffisance_renale_aigue",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "n17_insuffisance_renale_aigue",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "n17_insuffisance_renale_aigue",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "n17_insuffisance_renale_aigue",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "n17_insuffisance_renale_aigue",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "n17_insuffisance_renale_aigue",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "n17_insuffisance_renale_aigue",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "n17_insuffisance_renale_aigue",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "n17_insuffisance_renale_aigue",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "n17_insuffisance_renale_aigue",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "n17_insuffisance_renale_aigue",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "n17_insuffisance_renale_aigue",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "n18_maladie_renale_chronique",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "n18_maladie_renale_chronique",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "n18_maladie_renale_chronique",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "n18_maladie_renale_chronique",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "n18_maladie_renale_chronique",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "n18_maladie_renale_chronique",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "n18_maladie_renale_chronique",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "n18_maladie_renale_chronique",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "n18_maladie_renale_chronique",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "n18_maladie_renale_chronique",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "n18_maladie_renale_chronique",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "n18_maladie_renale_chronique",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "n18_maladie_renale_chronique",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "n18_maladie_renale_chronique",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "n18_maladie_renale_chronique",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "n18_maladie_renale_chronique",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "n28_autres_maladies_rein",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "n28_autres_maladies_rein",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "n28_autres_maladies_rein",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "n28_autres_maladies_rein",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "n28_autres_maladies_rein",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "n28_autres_maladies_rein",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "n28_autres_maladies_rein",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "n28_autres_maladies_rein",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "n28_autres_maladies_rein",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "n28_autres_maladies_rein",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "n28_autres_maladies_rein",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "n28_autres_maladies_rein",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "n28_autres_maladies_rein",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "n28_autres_maladies_rein",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "n28_autres_maladies_rein",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "n28_autres_maladies_rein",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "n36_autres_affections_uretre",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "n36_autres_affections_uretre",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "n36_autres_affections_uretre",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "n36_autres_affections_uretre",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "n36_autres_affections_uretre",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "n36_autres_affections_uretre",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "n36_autres_affections_uretre",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "n36_autres_affections_uretre",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "n36_autres_affections_uretre",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "n36_autres_affections_uretre",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "n36_autres_affections_uretre",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "n36_autres_affections_uretre",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "n36_autres_affections_uretre",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "n36_autres_affections_uretre",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "n36_autres_affections_uretre",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "n36_autres_affections_uretre",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "n43_hydrocele",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "n43_hydrocele",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "n43_hydrocele",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "n43_hydrocele",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "n43_hydrocele",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "n43_hydrocele",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "n43_hydrocele",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "n43_hydrocele",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "n43_hydrocele",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "n43_hydrocele",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "n43_hydrocele",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "n43_hydrocele",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "n43_hydrocele",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "n43_hydrocele",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "n43_hydrocele",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "n43_hydrocele",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "n44_torsion_testicule",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "n44_torsion_testicule",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "n44_torsion_testicule",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "n44_torsion_testicule",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "n44_torsion_testicule",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "n44_torsion_testicule",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "n44_torsion_testicule",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "n44_torsion_testicule",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "n44_torsion_testicule",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "n44_torsion_testicule",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "n44_torsion_testicule",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "n44_torsion_testicule",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "n44_torsion_testicule",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "n44_torsion_testicule",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "n44_torsion_testicule",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "n44_torsion_testicule",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "c61_tumeur_maligne_prostate",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "c61_tumeur_maligne_prostate",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "c61_tumeur_maligne_prostate",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "c61_tumeur_maligne_prostate",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "c61_tumeur_maligne_prostate",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "c61_tumeur_maligne_prostate",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "c61_tumeur_maligne_prostate",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "c61_tumeur_maligne_prostate",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "c61_tumeur_maligne_prostate",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "c61_tumeur_maligne_prostate",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "c61_tumeur_maligne_prostate",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "c61_tumeur_maligne_prostate",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "c61_tumeur_maligne_prostate",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "c61_tumeur_maligne_prostate",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "c61_tumeur_maligne_prostate",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "c61_tumeur_maligne_prostate",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "n50_autres_affections_organes_genitaux_homme",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "n50_autres_affections_organes_genitaux_homme",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "n50_autres_affections_organes_genitaux_homme",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "n50_autres_affections_organes_genitaux_homme",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "n50_autres_affections_organes_genitaux_homme",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "n50_autres_affections_organes_genitaux_homme",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "n50_autres_affections_organes_genitaux_homme",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "n50_autres_affections_organes_genitaux_homme",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "n50_autres_affections_organes_genitaux_homme",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "n50_autres_affections_organes_genitaux_homme",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "n50_autres_affections_organes_genitaux_homme",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "n50_autres_affections_organes_genitaux_homme",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "n50_autres_affections_organes_genitaux_homme",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "n50_autres_affections_organes_genitaux_homme",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "n50_autres_affections_organes_genitaux_homme",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "n50_autres_affections_organes_genitaux_homme",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "n80_endometriose",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "n80_endometriose",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "n80_endometriose",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "n80_endometriose",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "n80_endometriose",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "n80_endometriose",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "n80_endometriose",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "n80_endometriose",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "n80_endometriose",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "n80_endometriose",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "n80_endometriose",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "n80_endometriose",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "n80_endometriose",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "n80_endometriose",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "n80_endometriose",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "n80_endometriose",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "n81_prolapsus_genital",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "n81_prolapsus_genital",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "n81_prolapsus_genital",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "n81_prolapsus_genital",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "n81_prolapsus_genital",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "n81_prolapsus_genital",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "n81_prolapsus_genital",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "n81_prolapsus_genital",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "n81_prolapsus_genital",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "n81_prolapsus_genital",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "n81_prolapsus_genital",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "n81_prolapsus_genital",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "n81_prolapsus_genital",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "n81_prolapsus_genital",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "n81_prolapsus_genital",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "n81_prolapsus_genital",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "n82_fistule_appareil_genital",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "n82_fistule_appareil_genital",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "n82_fistule_appareil_genital",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "n82_fistule_appareil_genital",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "n82_fistule_appareil_genital",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "n82_fistule_appareil_genital",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "n82_fistule_appareil_genital",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "n82_fistule_appareil_genital",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "n82_fistule_appareil_genital",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "n82_fistule_appareil_genital",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "n82_fistule_appareil_genital",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "n82_fistule_appareil_genital",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "n82_fistule_appareil_genital",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "n82_fistule_appareil_genital",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "n82_fistule_appareil_genital",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "n82_fistule_appareil_genital",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "n83_kystes_ovaire",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "n83_kystes_ovaire",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "n83_kystes_ovaire",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "n83_kystes_ovaire",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "n83_kystes_ovaire",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "n83_kystes_ovaire",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "n83_kystes_ovaire",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "n83_kystes_ovaire",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "n83_kystes_ovaire",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "n83_kystes_ovaire",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "n83_kystes_ovaire",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "n83_kystes_ovaire",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "n83_kystes_ovaire",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "n83_kystes_ovaire",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "n83_kystes_ovaire",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "n83_kystes_ovaire",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "c57_cancer_genital",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "c57_cancer_genital",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "c57_cancer_genital",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "c57_cancer_genital",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "c57_cancer_genital",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "c57_cancer_genital",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "c57_cancer_genital",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "c57_cancer_genital",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "c57_cancer_genital",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "c57_cancer_genital",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "c57_cancer_genital",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "c57_cancer_genital",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "c57_cancer_genital",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "c57_cancer_genital",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "c57_cancer_genital",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "c57_cancer_genital",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "d25_fibrome_uterin",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "d25_fibrome_uterin",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "d25_fibrome_uterin",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "d25_fibrome_uterin",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "d25_fibrome_uterin",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "d25_fibrome_uterin",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "d25_fibrome_uterin",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "d25_fibrome_uterin",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "d25_fibrome_uterin",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "d25_fibrome_uterin",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "d25_fibrome_uterin",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "d25_fibrome_uterin",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "d25_fibrome_uterin",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "d25_fibrome_uterin",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "d25_fibrome_uterin",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "d25_fibrome_uterin",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "n60_dysplasies_mammaires",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "n60_dysplasies_mammaires",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "n60_dysplasies_mammaires",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "n60_dysplasies_mammaires",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "n60_dysplasies_mammaires",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "n60_dysplasies_mammaires",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "n60_dysplasies_mammaires",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "n60_dysplasies_mammaires",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "n60_dysplasies_mammaires",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "n60_dysplasies_mammaires",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "n60_dysplasies_mammaires",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "n60_dysplasies_mammaires",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "n60_dysplasies_mammaires",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "n60_dysplasies_mammaires",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "n60_dysplasies_mammaires",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "n60_dysplasies_mammaires",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "o00_grossesse_extra_uterine",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "o00_grossesse_extra_uterine",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "o00_grossesse_extra_uterine",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "o00_grossesse_extra_uterine",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "o00_grossesse_extra_uterine",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "o00_grossesse_extra_uterine",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "o00_grossesse_extra_uterine",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "o00_grossesse_extra_uterine",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "o00_grossesse_extra_uterine",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "o00_grossesse_extra_uterine",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "o00_grossesse_extra_uterine",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "o00_grossesse_extra_uterine",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "o00_grossesse_extra_uterine",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "o00_grossesse_extra_uterine",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "o00_grossesse_extra_uterine",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "o00_grossesse_extra_uterine",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "o14_pre_eclampsie",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "o14_pre_eclampsie",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "o14_pre_eclampsie",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "o14_pre_eclampsie",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "o14_pre_eclampsie",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "o14_pre_eclampsie",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "o14_pre_eclampsie",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "o14_pre_eclampsie",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "o14_pre_eclampsie",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "o14_pre_eclampsie",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "o14_pre_eclampsie",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "o14_pre_eclampsie",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "o14_pre_eclampsie",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "o14_pre_eclampsie",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "o14_pre_eclampsie",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "o14_pre_eclampsie",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "o15_eclampsie",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "o15_eclampsie",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "o15_eclampsie",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "o15_eclampsie",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "o15_eclampsie",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "o15_eclampsie",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "o15_eclampsie",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "o15_eclampsie",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "o15_eclampsie",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "o15_eclampsie",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "o15_eclampsie",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "o15_eclampsie",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "o15_eclampsie",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "o15_eclampsie",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "o15_eclampsie",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "o15_eclampsie",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "v99_accident_voie_publique",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "v99_accident_voie_publique",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "v99_accident_voie_publique",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "v99_accident_voie_publique",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "v99_accident_voie_publique",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "v99_accident_voie_publique",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "v99_accident_voie_publique",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "v99_accident_voie_publique",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "v99_accident_voie_publique",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "v99_accident_voie_publique",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "v99_accident_voie_publique",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "v99_accident_voie_publique",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "v99_accident_voie_publique",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "v99_accident_voie_publique",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "v99_accident_voie_publique",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "v99_accident_voie_publique",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "t14_autres_lesions_traumatiques",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "t14_autres_lesions_traumatiques",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "t14_autres_lesions_traumatiques",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "t14_autres_lesions_traumatiques",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "t14_autres_lesions_traumatiques",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "t14_autres_lesions_traumatiques",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "t14_autres_lesions_traumatiques",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "t14_autres_lesions_traumatiques",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "t14_autres_lesions_traumatiques",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "t14_autres_lesions_traumatiques",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "t14_autres_lesions_traumatiques",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "t14_autres_lesions_traumatiques",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "t14_autres_lesions_traumatiques",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "t14_autres_lesions_traumatiques",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "t14_autres_lesions_traumatiques",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "t14_autres_lesions_traumatiques",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "t30_brulures",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "t30_brulures",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "t30_brulures",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "t30_brulures",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "t30_brulures",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "t30_brulures",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "t30_brulures",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "t30_brulures",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "t30_brulures",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "t30_brulures",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "t30_brulures",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "t30_brulures",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "t30_brulures",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "t30_brulures",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "t30_brulures",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "t30_brulures",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "morsure_de_serpent",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "morsure_de_serpent",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "morsure_de_serpent",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "morsure_de_serpent",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "morsure_de_serpent",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "morsure_de_serpent",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "morsure_de_serpent",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "morsure_de_serpent",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "morsure_de_serpent",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "morsure_de_serpent",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "morsure_de_serpent",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "morsure_de_serpent",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "morsure_de_serpent",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "morsure_de_serpent",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "morsure_de_serpent",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "morsure_de_serpent",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "tentative_de_suicide",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "tentative_de_suicide",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "tentative_de_suicide",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "tentative_de_suicide",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "tentative_de_suicide",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "tentative_de_suicide",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "tentative_de_suicide",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "tentative_de_suicide",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "tentative_de_suicide",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "tentative_de_suicide",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "tentative_de_suicide",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "tentative_de_suicide",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "tentative_de_suicide",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "tentative_de_suicide",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "tentative_de_suicide",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "tentative_de_suicide",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "w69_noyade_eaux_naturelles",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "w69_noyade_eaux_naturelles",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "w69_noyade_eaux_naturelles",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "w69_noyade_eaux_naturelles",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "w69_noyade_eaux_naturelles",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "w69_noyade_eaux_naturelles",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "w69_noyade_eaux_naturelles",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "w69_noyade_eaux_naturelles",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "w69_noyade_eaux_naturelles",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "w69_noyade_eaux_naturelles",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "w69_noyade_eaux_naturelles",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "w69_noyade_eaux_naturelles",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "w69_noyade_eaux_naturelles",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "w69_noyade_eaux_naturelles",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "w69_noyade_eaux_naturelles",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "w69_noyade_eaux_naturelles",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "w67_noyade_piscine",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "w67_noyade_piscine",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "w67_noyade_piscine",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "w67_noyade_piscine",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "w67_noyade_piscine",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "w67_noyade_piscine",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "w67_noyade_piscine",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "w67_noyade_piscine",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "w67_noyade_piscine",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "w67_noyade_piscine",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "w67_noyade_piscine",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "w67_noyade_piscine",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "w67_noyade_piscine",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "w67_noyade_piscine",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "w67_noyade_piscine",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "w67_noyade_piscine",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "w65_noyade_baignoire",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "w65_noyade_baignoire",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "w65_noyade_baignoire",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "w65_noyade_baignoire",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "w65_noyade_baignoire",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "w65_noyade_baignoire",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "w65_noyade_baignoire",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "w65_noyade_baignoire",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "w65_noyade_baignoire",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "w65_noyade_baignoire",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "w65_noyade_baignoire",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "w65_noyade_baignoire",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "w65_noyade_baignoire",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "w65_noyade_baignoire",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "w65_noyade_baignoire",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "w65_noyade_baignoire",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "w74_noyade_sans_precision",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "w74_noyade_sans_precision",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "w74_noyade_sans_precision",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "w74_noyade_sans_precision",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "w74_noyade_sans_precision",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "w74_noyade_sans_precision",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "w74_noyade_sans_precision",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "w74_noyade_sans_precision",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "w74_noyade_sans_precision",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "w74_noyade_sans_precision",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "w74_noyade_sans_precision",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "w74_noyade_sans_precision",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "w74_noyade_sans_precision",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "w74_noyade_sans_precision",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "w74_noyade_sans_precision",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "w74_noyade_sans_precision",
+              "colonne": "50_plus_f"
+            }
+          ]
+        },
+        {
+          "ligne": "autres_maladies_non_infectieuses",
+          "colonne": "total_m",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "autres_maladies_non_infectieuses",
+              "colonne": "0_4_m"
+            },
+            {
+              "ligne": "autres_maladies_non_infectieuses",
+              "colonne": "5_9_m"
+            },
+            {
+              "ligne": "autres_maladies_non_infectieuses",
+              "colonne": "10_14_m"
+            },
+            {
+              "ligne": "autres_maladies_non_infectieuses",
+              "colonne": "15_19_m"
+            },
+            {
+              "ligne": "autres_maladies_non_infectieuses",
+              "colonne": "20_24_m"
+            },
+            {
+              "ligne": "autres_maladies_non_infectieuses",
+              "colonne": "25_49_m"
+            },
+            {
+              "ligne": "autres_maladies_non_infectieuses",
+              "colonne": "50_plus_m"
+            }
+          ]
+        },
+        {
+          "ligne": "autres_maladies_non_infectieuses",
+          "colonne": "total_f",
+          "formule": "somme",
+          "sources": [
+            {
+              "ligne": "autres_maladies_non_infectieuses",
+              "colonne": "0_4_f"
+            },
+            {
+              "ligne": "autres_maladies_non_infectieuses",
+              "colonne": "5_9_f"
+            },
+            {
+              "ligne": "autres_maladies_non_infectieuses",
+              "colonne": "10_14_f"
+            },
+            {
+              "ligne": "autres_maladies_non_infectieuses",
+              "colonne": "15_19_f"
+            },
+            {
+              "ligne": "autres_maladies_non_infectieuses",
+              "colonne": "20_24_f"
+            },
+            {
+              "ligne": "autres_maladies_non_infectieuses",
+              "colonne": "25_49_f"
+            },
+            {
+              "ligne": "autres_maladies_non_infectieuses",
+              "colonne": "50_plus_f"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

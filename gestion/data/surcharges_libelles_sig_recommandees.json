@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "description": "Surcharges de libellés recommandées pour lever les ambiguïtés d'affichage du mini-lot T33-T35. Appliquées uniquement à l'affichage via SurchargeLibelleSIG / appliquer_surcharges_libelles ; le JSON pivot officiel et les clés techniques restent inchangés.",
+  "surcharges": [
+    {
+      "code_tableau": "33",
+      "cible": "colonne",
+      "cle_element": "0_28j",
+      "libelle_personnalise": "0-28 jours",
+      "motif": "Explicite l'intitulé abrégé de la tranche néonatale."
+    },
+    {
+      "code_tableau": "33",
+      "cible": "colonne",
+      "cle_element": "total",
+      "libelle_personnalise": "Total (reporté)",
+      "motif": "Précise que le total est reporté du registre et non sommé automatiquement (tranches 0-28j et 10-14 à 50+ non additives)."
+    },
+    {
+      "code_tableau": "34",
+      "cible": "note",
+      "cle_element": "",
+      "libelle_personnalise": "Noter au cours du mois, par tranche d'âge, le nombre de survivants aux violences sexuelles consultés dans les 72 heures, le nombre de survivants pris en charge dans l'établissement et le nombre de survivants référés vers une autre structure. Ces trois rubriques se recoupent et ne doivent pas être additionnées entre elles ; le formulaire ne comporte pas de colonne Total.",
+      "motif": "Évite toute addition croisée entre les trois rubriques de survivants."
+    },
+    {
+      "code_tableau": "35",
+      "cible": "titre_complet",
+      "cle_element": "",
+      "libelle_personnalise": "Tableau 35 : Maladies non infectieuses et facteurs de risque cardiovasculaire (ventilation M/F)",
+      "motif": "Rend visible la ventilation par sexe du formulaire sans modifier le titre officiel."
+    },
+    {
+      "code_tableau": "35",
+      "cible": "colonne",
+      "cle_element": "libelle",
+      "libelle_personnalise": "Code CIM / Maladie",
+      "motif": "Précise que le code CIM et le libellé sont regroupés dans la colonne unique du pivot."
+    },
+    {
+      "code_tableau": "35",
+      "cible": "note",
+      "cle_element": "",
+      "libelle_personnalise": "Noter au cours du mois, pour chaque maladie ou rubrique, le nombre de cas par tranche d'âge et par sexe (M et F), ainsi que le nombre de cas référés par sexe. Le code CIM précède le libellé lorsqu'il est indiqué ; les rubriques sans code sont reportées sous leur intitulé. Les totaux M et F sont calculés automatiquement à partir des sept tranches d'âge uniquement : les cas référés sont saisis séparément et ne sont pas inclus dans le total. La ventilation par sexe et le détail des regroupements sont à valider avec le service médical.",
+      "motif": "Clarifie le périmètre des totaux calculés et le point à confirmer avec le service médical."
+    }
+  ]
+}

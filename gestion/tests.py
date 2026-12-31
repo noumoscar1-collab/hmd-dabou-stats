@@ -3267,4 +3267,425 @@ class GrillesPilotesSIGTests(TestCase):
         self.assertEqual(r_sans_cible.status_code, 403)
 
 
+class GrillesT33T35EtLibellesTests(TestCase):
+    """Mini-lot T33–T35 + surcharges de libellés (affichage uniquement)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.med_gen = Service.objects.get(code="MED-GEN")
+        cls.urgences = Service.objects.get(code="URGENCES")
+
+    def setUp(self):
+        User = get_user_model()
+        self.user_med = User.objects.create_user(username="stat_t33_med", password="SigTest!2026")
+        ProfilUtilisateur.objects.create(
+            user=self.user_med, role=ProfilUtilisateur.Role.MEDECIN, service=self.med_gen
+        )
+        self.user_stat = User.objects.create_user(username="stat_t33_stat", password="SigTest!2026")
+        ProfilUtilisateur.objects.create(
+            user=self.user_stat, role=ProfilUtilisateur.Role.STATISTICIEN, service=None
+        )
+
+    def test_t33_t34_t35_structure_et_calcul(self):
+        from .grilles_sig import (
+            GRILLES_SIG, PILOTES_SIG, calculer_valeurs, compiler_grille, compiler_spec_pivot,
+        )
+
+        self.assertTrue({"33", "34", "35"}.issubset(set(PILOTES_SIG)))
+        self.assertNotIn("37", PILOTES_SIG)
+        self.assertNotIn("68", PILOTES_SIG)
+        # Toutes les grilles activées compilent sans assouplissement du moteur.
+        for code in PILOTES_SIG:
+            compiler_spec_pivot(GRILLES_SIG[code])
+            self.assertIsNotNone(compiler_grille(code))
+
+        # T33 : 9 colonnes, 4 syndromes, Total et Référés saisis (non calculés).
+        g33 = compiler_grille("33")
+        self.assertEqual(g33["nb_colonnes"], 9)
+        self.assertEqual(g33["nb_lignes"], 4)
+        self.assertEqual(len(g33["saisissables"]), 32)
+        self.assertEqual(len(g33["calculees"]), 0)
+        self.assertEqual(g33["services_attribues"], ["MED-GEN"])
+
+        # T34 : 8 colonnes, 3 rubriques « survivants », aucun total inventé.
+        g34 = compiler_grille("34")
+        self.assertEqual(g34["nb_colonnes"], 8)
+        self.assertEqual(g34["nb_lignes"], 3)
+        self.assertEqual(len(g34["saisissables"]), 21)
+        self.assertEqual(len(g34["calculees"]), 0)
+        self.assertEqual(g34["services_attribues"], ["URGENCES"])
+
+        # T35 : 19 colonnes, en-tête 2 niveaux M/F, 10 familles + 71 rubriques CIM,
+        # 2 totaux calculés par rubrique (71 × 2 = 142), cas référés saisis.
+        g35 = compiler_grille("35")
+        self.assertEqual(g35["nb_colonnes"], 19)
+        self.assertEqual(g35["nb_lignes_entete"], 2)
+        self.assertEqual(g35["nb_lignes"], 81)
+        self.assertEqual(len(g35["saisissables"]), 1136)
+        self.assertEqual(len(g35["calculees"]), 142)
+        self.assertEqual(g35["services_attribues"], ["MED-GEN"])
+        self.assertEqual([c["texte"] for c in g35["entetes"][1]], ["M", "F"] * 9)
+        sommes = calculer_valeurs("35", {
+            ("L2", "C2"): Decimal("2"), ("L2", "C3"): Decimal("3"),
+            ("L2", "C4"): Decimal("1"), ("L2", "C16"): Decimal("99"),  # Total M ignoré
+            ("L2", "C18"): Decimal("5"),  # Référés M hors total
+        })
+        self.assertEqual(sommes[("L2", "C16")], Decimal("3.00"))  # M : 2 + 1
+        self.assertEqual(sommes[("L2", "C17")], Decimal("3.00"))  # F : 3
+
+    def test_surcharges_affichage_sans_mutation_du_pivot(self):
+        from .grilles_sig import GRILLES_SIG, calculer_valeurs, compiler_grille
+        from .models import SurchargeLibelleSIG
+        from .services.sig_libelles import appliquer_surcharges_libelles
+
+        avant_t35 = copy.deepcopy(GRILLES_SIG["35"])
+        avant_t33 = copy.deepcopy(GRILLES_SIG["33"])
+        cle_coords_avant = dict(compiler_grille("35")["cle_coords"])
+
+        surcharges = [
+            ("35", "titre_complet", "",
+             "Tableau 35 : Maladies non infectieuses (ventilation M/F)"),
+            ("35", "colonne", "libelle", "Code CIM / Maladie"),
+            ("35", "note", "", "Note personnalisée pour le service médical."),
+            ("33", "colonne", "0_28j", "0-28 jours"),
+            ("33", "colonne", "total", "Total (reporté)"),
+        ]
+        creees = []
+        for code, cible, cle, texte in surcharges:
+            creees.append(SurchargeLibelleSIG.objects.create(
+                code_tableau=code, cible=cible, cle_element=cle,
+                libelle_personnalise=texte, actif=True, modifie_par=self.user_stat,
+            ))
+
+        sur_t35 = appliquer_surcharges_libelles("35", GRILLES_SIG["35"])
+        self.assertEqual(sur_t35["titre_complet"], surcharges[0][3])
+        self.assertEqual(sur_t35["note"], surcharges[2][3])
+        self.assertEqual(sur_t35["colonnes"][0]["libelle"], "Code CIM / Maladie")
+        self.assertEqual(sur_t35["fusions"][0]["texte"], "Code CIM / Maladie")
+        # Le cache et le moteur restent strictement inchangés.
+        self.assertEqual(GRILLES_SIG["35"], avant_t35)
+        self.assertEqual(compiler_grille("35")["cle_coords"], cle_coords_avant)
+        self.assertEqual(calculer_valeurs("35", {("L2", "C2"): Decimal("2")})[("L2", "C16")], Decimal("2.00"))
+
+        sur_t33 = appliquer_surcharges_libelles("33", GRILLES_SIG["33"])
+        self.assertEqual(sur_t33["fusions"][1]["texte"], "0-28 jours")
+        self.assertEqual(sur_t33["fusions"][7]["texte"], "Total (reporté)")
+        self.assertEqual(GRILLES_SIG["33"], avant_t33)
+
+        # Désactivation : retour immédiat au libellé officiel, historique conservé.
+        SurchargeLibelleSIG.objects.filter(code_tableau="35").update(actif=False)
+        sur_t35_off = appliquer_surcharges_libelles("35", GRILLES_SIG["35"])
+        self.assertEqual(sur_t35_off["titre_complet"], avant_t35["titre_complet"])
+        self.assertEqual(sur_t35_off["fusions"][0]["texte"], "CIM / Maladies")
+        self.assertEqual(SurchargeLibelleSIG.objects.count(), len(surcharges))
+
+    def test_seed_dry_run_et_acces_edition_libelles(self):
+        from .models import SurchargeLibelleSIG
+
+        sortie = io.StringIO()
+        call_command("seed_libelles_sig", stdout=sortie)
+        self.assertIn("[dry-run]", sortie.getvalue())
+        self.assertIn("T35 / colonne / libelle", sortie.getvalue())
+        self.assertEqual(SurchargeLibelleSIG.objects.count(), 0)
+
+        for code in ("33", "34", "35"):
+            self.client.force_login(self.user_stat)
+            rep = self.client.get(reverse("sig_libelles_edit", args=[code]))
+            self.assertEqual(rep.status_code, 200)
+            self.assertEqual(rep.context["code"], code)
+            self.client.force_login(self.user_med)
+            self.assertEqual(
+                self.client.get(reverse("sig_libelles_edit", args=[code])).status_code, 403
+            )
+
+    def test_detail_rendu_cloisonne_et_surcharge_visible(self):
+        from .grilles_sig import compiler_grille
+        from .models import SurchargeLibelleSIG
+
+        self.client.force_login(self.user_med)
+        for code in ("33", "35"):
+            rep = self.client.get(reverse("sig_tableau_detail", args=[code]))
+            self.assertEqual(rep.status_code, 200)
+            html = rep.content.decode("utf-8")
+            self.assertEqual(
+                html.count('class="form-control form-control-sm sig-input"'),
+                len(compiler_grille(code)["saisissables"]),
+            )
+        self.assertEqual(
+            self.client.get(reverse("sig_tableau_detail", args=["34"])).status_code, 403
+        )
+
+        from gestion.donnees_hmd import synchroniser_services_hmd
+        synchroniser_services_hmd()
+        user_urg = get_user_model().objects.create_user(username="stat_t33_urg", password="SigTest!2026")
+        ProfilUtilisateur.objects.create(
+            user=user_urg, role=ProfilUtilisateur.Role.MEDECIN,
+            service=Service.objects.get(code="URGENCES"),
+        )
+        self.client.force_login(user_urg)
+        rep34 = self.client.get(reverse("sig_tableau_detail", args=["34"]))
+        self.assertEqual(rep34.status_code, 200)
+        self.assertEqual(
+            rep34.content.decode("utf-8").count('class="form-control form-control-sm sig-input"'),
+            len(compiler_grille("34")["saisissables"]),
+        )
+        self.assertEqual(
+            self.client.get(reverse("sig_tableau_detail", args=["33"])).status_code, 403
+        )
+
+        # Surcharge active : visible dans le rendu du statisticien sans altérer le pivot.
+        SurchargeLibelleSIG.objects.create(
+            code_tableau="35", cible="titre_complet", cle_element="",
+            libelle_personnalise="Titre personnalisé T35", actif=True,
+            modifie_par=self.user_stat,
+        )
+        self.client.force_login(self.user_stat)
+        rep35 = self.client.get(reverse("sig_tableau_detail", args=["35"]))
+        self.assertEqual(rep35.status_code, 200)
+        self.assertContains(rep35, "Titre personnalisé T35")
+
+
+class AjoutsStructurauxSIGTests(TestCase):
+    """Colonnes et lignes personnalisées ordonnées, sans décalage des saisies."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.med_gen = Service.objects.get(code="MED-GEN")
+
+    def setUp(self):
+        User = get_user_model()
+        self.user_med = User.objects.create_user(username="struct_med", password="SigTest!2026")
+        ProfilUtilisateur.objects.create(
+            user=self.user_med, role=ProfilUtilisateur.Role.MEDECIN, service=self.med_gen
+        )
+        self.user_stat = User.objects.create_user(username="struct_stat", password="SigTest!2026")
+        ProfilUtilisateur.objects.create(
+            user=self.user_stat, role=ProfilUtilisateur.Role.STATISTICIEN, service=None
+        )
+        self.json_avant = open(
+            os.path.join(os.path.dirname(__file__), "data", "grilles_sig_pilotes.json"),
+            "rb",
+        ).read()
+
+    def _post_cellule(self, code, **payload):
+        donnees = {"annee": 2026, "mois": 5}
+        donnees.update(payload)
+        return self.client.post(
+            reverse("sig_cellule_sauvegarder", args=[code]),
+            data=json.dumps(donnees),
+            content_type="application/json",
+        )
+
+    def _ajouter(self, code, genre, cle, libelle, position="fin", reference="", **extra):
+        donnees = {
+            "action": "ajouter", "genre": genre, "cle": cle, "libelle": libelle,
+            "type": extra.pop("type", "saisie"),
+            "position": position, "reference": reference,
+        }
+        donnees.update(extra)
+        return self.client.post(reverse("sig_structure_edit", args=[code]), donnees)
+
+    def test_insertion_au_milieu_sans_decalage_des_saisies(self):
+        from .grilles_sig import GRILLES_SIG, compiler_grille
+        from .models import AjoutColonneSIG, AjoutLigneSIG
+        from .services.sig_grille_perso import construire_spec_effective
+
+        avant = copy.deepcopy(GRILLES_SIG["1"])
+        coords_avant = dict(compiler_grille("1")["cle_coords"])
+        cle_a = "medecine_generale_r1__0_4"
+        cle_b = "medecine_generale_r1__5_9"
+        cle_total = "medecine_generale_r1__total"
+
+        self.client.force_login(self.user_med)
+        self.assertEqual(self._post_cellule("1", cle=cle_a, valeur="7").status_code, 200)
+        self.assertEqual(self._post_cellule("1", cle=cle_b, valeur="11").status_code, 200)
+        rep = self._post_cellule("1", cle=cle_a, valeur="7")
+        self.assertEqual(rep.json()["totaux_par_cle"][cle_total], "18")
+
+        self.client.force_login(self.user_stat)
+        # Colonne insérée entre 0-4 et 5-9 ; ligne insérée au milieu du corps.
+        self.assertEqual(
+            self._ajouter("1", "colonne", "col_perso", "Observation", "avant", "5_9").status_code, 302
+        )
+        self.assertEqual(
+            self._ajouter("1", "ligne", "lig_perso", "Rubrique perso", "apres", "medecine_generale_r1").status_code,
+            302,
+        )
+        contexte = construire_spec_effective("1")
+        cles_colonnes = [c["cle"] for c in contexte["spec"]["colonnes"]]
+        self.assertLess(cles_colonnes.index("0_4"), cles_colonnes.index("col_perso"))
+        self.assertLess(cles_colonnes.index("col_perso"), cles_colonnes.index("5_9"))
+        # Les coordonnées de 5_9 ont été décalées, mais la clé logique est inchangée.
+        self.assertNotEqual(contexte["coord_par_cle"][cle_b], ("L2", "C3"))
+
+        self.client.force_login(self.user_med)
+        html = self.client.get(reverse("sig_tableau_detail", args=["1"]), {"annee": 2026, "mois": 5}).content.decode("utf-8")
+        self.assertRegex(html, r'<input[^>]*value="7"[^>]*data-cle="' + cle_a + r'"')
+        self.assertRegex(html, r'<input[^>]*value="11"[^>]*data-cle="' + cle_b + r'"')
+        rep_new = self._post_cellule("1", cle="medecine_generale_r1__col_perso", valeur="5")
+        self.assertEqual(rep_new.status_code, 200)
+        self.assertEqual(rep_new.json()["totaux_par_cle"][cle_total], "23")
+
+        # Désactivation : les valeurs initiales restent intactes et le total revient à 18.
+        col = AjoutColonneSIG.objects.get(code_tableau="1", cle="col_perso")
+        lig = AjoutLigneSIG.objects.get(code_tableau="1", cle="lig_perso")
+        for objet in (col, lig):
+            self.client.force_login(self.user_stat)
+            self.assertEqual(
+                self.client.post(reverse("sig_structure_edit", args=["1"]), {
+                    "action": "desactiver", "genre": "colonne" if objet == col else "ligne",
+                    "pk": objet.pk,
+                }).status_code,
+                302,
+            )
+        self.client.force_login(self.user_med)
+        rep_off = self._post_cellule("1", cle=cle_a, valeur="7")
+        self.assertEqual(rep_off.json()["totaux_par_cle"][cle_total], "18")
+        self.assertEqual(rep_off.json()["valeur_affichee"], "7")
+        html_off = self.client.get(reverse("sig_tableau_detail", args=["1"]), {"annee": 2026, "mois": 5}).content.decode("utf-8")
+        self.assertRegex(html_off, r'<input[^>]*value="11"[^>]*data-cle="' + cle_b + r'"')
+
+        # Pivot de référence et fichier JSON strictement inchangés.
+        self.assertEqual(GRILLES_SIG["1"], avant)
+        self.assertEqual(compiler_grille("1")["cle_coords"], coords_avant)
+        self.assertEqual(
+            open(os.path.join(os.path.dirname(__file__), "data", "grilles_sig_pilotes.json"), "rb").read(),
+            self.json_avant,
+        )
+
+    def test_coherence_multi_entetes_types_et_collisions_rejetees(self):
+        from .grilles_sig import GRILLES_SIG, compiler_spec_pivot, valider_spec_pivot
+        from .services.sig_grille_perso import construire_spec_effective
+
+        avant_35 = copy.deepcopy(GRILLES_SIG["35"])
+        avant_3 = copy.deepcopy(GRILLES_SIG["3"])
+        self.client.force_login(self.user_stat)
+        # T35 : en-têtes M/F sur 2 niveaux, insertion au milieu d'une colonne M.
+        self.assertEqual(
+            self._ajouter("35", "colonne", "col_suivi", "Suivi", "avant", "5_9_m").status_code, 302
+        )
+        self.assertEqual(
+            self._ajouter("35", "ligne", "sec_perso", "Section ajoutée", "debut", "", type="section", inclure_dans_totaux="").status_code,
+            302,
+        )
+        contexte = construire_spec_effective("35")
+        spec = contexte["spec"]
+        valider_spec_pivot(spec)
+        grille = compiler_spec_pivot(spec)
+        self.assertEqual(grille["nb_colonnes"], len(spec["colonnes"]))
+        self.assertEqual(grille["nb_lignes_entete"], 2)
+        # Couverture rectangulaire complète des fusions d'en-tête (aucun trou / chevauchement).
+        occ = set()
+        for f in spec["fusions"]:
+            for dr in range(f["rowspan"]):
+                for dc in range(f["colspan"]):
+                    case = (f["ligne"] + dr, f["colonne"] + dc)
+                    self.assertNotIn(case, occ)
+                    occ.add(case)
+        self.assertEqual(
+            occ,
+            {(r, c) for r in range(1, grille["nb_lignes_entete"] + 1) for c in range(1, grille["nb_colonnes"] + 1)},
+        )
+
+        # Clé collisionnant avec le pivot : refus sans création.
+        avant_col = contexte["spec"]["colonnes"]
+        self.assertEqual(self._ajouter("35", "colonne", "libelle", "Doublon").status_code, 302)
+        from .models import AjoutColonneSIG
+        self.assertFalse(AjoutColonneSIG.objects.filter(code_tableau="35", cle="libelle").exists())
+        self.assertEqual(construire_spec_effective("35")["spec"]["colonnes"], avant_col)
+
+        # Types calcul / bloque / total / inclure_dans_totaux=False compilent tous.
+        from .models import AjoutLigneSIG
+        AjoutLigneSIG.objects.create(
+            code_tableau="3", cle="lig_calcul", libelle="Sous-total perso",
+            type="calcul", ordre=2, inclure_dans_totaux=False, actif=True,
+        )
+        AjoutColonneSIG.objects.create(
+            code_tableau="3", cle="col_bloque", libelle="Bloqué",
+            type="bloque", ordre=2, inclure_dans_totaux=False, actif=True,
+        )
+        contexte3 = construire_spec_effective("3")
+        valider_spec_pivot(contexte3["spec"])
+        grille3 = compiler_spec_pivot(contexte3["spec"])
+        self.assertTrue(grille3["calculees"])
+        self.assertEqual(GRILLES_SIG["35"], avant_35)
+        self.assertEqual(GRILLES_SIG["3"], avant_3)
+
+    def test_ui_statisticien_permissions_et_positionnement(self):
+        from .models import AjoutColonneSIG
+
+        self.client.force_login(self.user_med)
+        self.assertEqual(self.client.get(reverse("sig_structure_edit", args=["1"])).status_code, 403)
+        self.assertEqual(self._ajouter("1", "colonne", "col_x", "X").status_code, 403)
+
+        self.client.force_login(self.user_stat)
+        rep = self.client.get(reverse("sig_structure_edit", args=["1"]))
+        self.assertEqual(rep.status_code, 200)
+        self.assertContains(rep, "col_observation")
+        self.assertEqual(self.client.get(reverse("sig_structure_edit", args=["82"])).status_code, 404)
+
+        self.assertEqual(self._ajouter("1", "colonne", "col_a", "A", "avant", "10_14").status_code, 302)
+        col = AjoutColonneSIG.objects.get(code_tableau="1", cle="col_a")
+        self.assertEqual(
+            self.client.post(reverse("sig_structure_edit", args=["1"]), {
+                "action": "positionner", "genre": "colonne", "pk": col.pk,
+                "position": "apres", "reference": "0_4",
+            }).status_code, 302,
+        )
+        from .services.sig_grille_perso import construire_spec_effective
+        cles = [c["cle"] for c in construire_spec_effective("1")["spec"]["colonnes"]]
+        self.assertLess(cles.index("0_4"), cles.index("col_a"))
+        self.assertLess(cles.index("col_a"), cles.index("5_9"))
+        self.assertEqual(
+            self.client.post(reverse("sig_structure_edit", args=["1"]), {
+                "action": "modifier", "genre": "colonne", "pk": col.pk,
+                "libelle": "A modifiée", "type": "calcul", "inclure_dans_totaux": "",
+            }).status_code, 302,
+        )
+        col.refresh_from_db()
+        self.assertEqual(col.libelle, "A modifiée")
+        self.assertEqual(col.type, "calcul")
+        self.assertFalse(col.inclure_dans_totaux)
+        self.assertEqual(
+            self.client.post(reverse("sig_structure_edit", args=["1"]), {
+                "action": "supprimer", "genre": "colonne", "pk": col.pk,
+            }).status_code, 302,
+        )
+        self.assertFalse(AjoutColonneSIG.objects.filter(pk=col.pk).exists())
+
+    def test_non_regression_pilotes_et_exclusion_t37_t68(self):
+        from .grilles_sig import GRILLES_SIG, PILOTES_SIG, calculer_valeurs, compiler_grille
+        from .models import TableauSIG
+        from .services.sig_grille_perso import (
+            calculer_totaux_effectifs, cle_cellule, construire_spec_effective,
+        )
+        from .views import _totaux_grille_effective
+
+        self.assertTrue({"1", "3", "13a", "31", "32", "33", "34", "35"}.issubset(set(PILOTES_SIG)))
+        self.assertNotIn("37", PILOTES_SIG)
+        self.assertNotIn("68", PILOTES_SIG)
+        self.assertIsNone(construire_spec_effective("37"))
+        self.assertIsNone(construire_spec_effective("68"))
+        self.client.force_login(self.user_stat)
+        self.assertEqual(self.client.get(reverse("sig_structure_edit", args=["37"])).status_code, 404)
+        self.assertEqual(self.client.get(reverse("sig_structure_edit", args=["68"])).status_code, 404)
+
+        for code in PILOTES_SIG:
+            contexte = construire_spec_effective(code)
+            self.assertFalse(contexte["a_ajouts"])
+            grille = compiler_grille(code)
+            self.assertEqual(contexte["grille"]["saisissables"], grille["saisissables"])
+            valeurs = {coord: Decimal("3") for coord in grille["saisissables"]}
+            par_cle = {contexte["cle_par_coord"][coord]: val for coord, val in valeurs.items()}
+            attendu = calculer_valeurs(code, valeurs)
+            obtenu = _totaux_grille_effective(contexte, par_cle, jours_mois=30)
+            for coord, cell in grille["calculees"].items():
+                cle = cle_cellule(cell["cle_ligne"], cell["cle_colonne"])
+                self.assertEqual(obtenu.get(cle), attendu.get(coord), f"T{code} / {coord}")
+            if grille["calculees"]:
+                self.assertEqual(
+                    calculer_totaux_effectifs(contexte["grille"], par_cle, jours_mois=30),
+                    obtenu,
+                )
+
 
