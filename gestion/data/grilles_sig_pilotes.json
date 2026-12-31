@@ -5566,6 +5566,474 @@
           "ligne_fin": "f_50_plus"
         }
       ]
+    },
+    {
+      "code_tableau": "27",
+      "titre": "Suivi de cohorte (12 mois)",
+      "titre_complet": "Tableau 27 : Suivi de cohorte (12 mois)",
+      "section": "I",
+      "sous_section": "I.3. Lutte contre le VIH/Sida",
+      "unite": "personnes",
+      "note": "Noter au cours du mois, pour le suivi de cohorte à 12 mois des patients sous traitement ARV, le nombre de patients de la cohorte (Z), le nombre de patients en vie et sous ARV à 12 mois (V), le nombre de patients passés en deuxième ligne à 12 mois (J), le nombre de patients ayant une charge virale demandée et le nombre de patients ayant une charge virale inférieure à 1 000 copies/ml, en distinguant les enfants et les adultes.",
+      "services_attribues": [
+        "MED-GEN"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Catégorie",
+          "position": 1
+        },
+        {
+          "cle": "cohorte_12_mois_z",
+          "libelle": "Cohorte à 12 mois (Z)",
+          "position": 2
+        },
+        {
+          "cle": "en_vie_arv_12m_v",
+          "libelle": "En vie & ARV 12m (V)",
+          "position": 3
+        },
+        {
+          "cle": "deuxieme_ligne_12m_j",
+          "libelle": "2ème ligne 12m (J)",
+          "position": 4
+        },
+        {
+          "cle": "charge_virale_demandee",
+          "libelle": "Charge virale demandée",
+          "position": 5
+        },
+        {
+          "cle": "cv_inf_1000_copies_ml",
+          "libelle": "CV < 1000 copies/ml",
+          "position": 6
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Catégorie",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Cohorte à 12 mois (Z)",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 3,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "En vie & ARV 12m (V)",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 4,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "2ème ligne 12m (J)",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 5,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Charge virale demandée",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 6,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "CV < 1000 copies/ml",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "enfant",
+          "libelle": "Enfant",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "adulte",
+          "libelle": "Adulte",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": [
+      ]
+    },
+    {
+      "code_tableau": "28",
+      "titre": "CCC",
+      "titre_complet": "Tableau 28 : CCC",
+      "section": "I",
+      "sous_section": "I.4. Communication pour le Changement de Comportement (CCC)",
+      "unite": "séances / participants",
+      "note": "Noter au cours du mois, pour les activités de communication pour le changement de comportement (CCC), le nombre de séances réalisées et le nombre de participants pour chaque thème : planification familiale, actions essentielles en nutrition plus (AEN+), VIH/SIDA et infections sexuellement transmissibles (IST), bonnes pratiques d'hygiène, hygiène buccodentaire, paludisme, cancers du col de l'utérus et du sein, et promotion des pratiques familiales essentielles (PCIME-C).",
+      "services_attribues": [
+        "ADMIN"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Thème",
+          "position": 1
+        },
+        {
+          "cle": "nombre_de_seances",
+          "libelle": "Nombre de séances",
+          "position": 2
+        },
+        {
+          "cle": "nombre_de_participants",
+          "libelle": "Nombre de participants",
+          "position": 3
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Thème",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Nombre de séances",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 3,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Nombre de participants",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "planification_familiale",
+          "libelle": "Planification familiale",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "actions_essentielles_en_nutrition_plus_aen",
+          "libelle": "Actions essentielles en nutrition plus (AEN+)",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "sida_ist",
+          "libelle": "SIDA / IST",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "bonnes_pratiques_d_hygiene",
+          "libelle": "Bonnes pratiques d'Hygiène",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "hygiene_buccodentaire",
+          "libelle": "Hygiène buccodentaire",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "paludisme",
+          "libelle": "Paludisme",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "cancers_col_de_l_uterus_et_sein",
+          "libelle": "Cancers (col de l'utérus et sein)",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "promotion_des_pratiques_familiales_essentielles_pcime_c",
+          "libelle": "Promotion des pratiques familiales essentielles (PCIME-C)*",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": [
+      ]
+    },
+    {
+      "code_tableau": "29",
+      "titre": "Dépistage du cancer du col de l'utérus par l'IVA",
+      "titre_complet": "Tableau 29 : Dépistage du cancer du col de l'utérus",
+      "section": "I",
+      "sous_section": "I.5. Dépistage du cancer du col de l'utérus",
+      "unite": "femmes",
+      "note": "Noter au cours du mois, par tranche d'âge, le nombre de femmes dépistées par inspection visuelle à l'acide acétique (IVA), dont celles séropositives, celles présentant des lésions précancéreuses (y compris les femmes séropositives), les cas de lésions précancéreuses référées et les cas d'IVA positive traités par cryothérapie ou par LEEP. Le total par ligne est calculé automatiquement.",
+      "services_attribues": [
+        "GYNECO"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Informations",
+          "position": 1
+        },
+        {
+          "cle": "10_14",
+          "libelle": "10-14",
+          "position": 2
+        },
+        {
+          "cle": "15_19",
+          "libelle": "15-19",
+          "position": 3
+        },
+        {
+          "cle": "20_24",
+          "libelle": "20-24",
+          "position": 4
+        },
+        {
+          "cle": "25_49",
+          "libelle": "25-49",
+          "position": 5
+        },
+        {
+          "cle": "50_plus",
+          "libelle": "50+",
+          "position": 6
+        },
+        {
+          "cle": "total",
+          "libelle": "Total",
+          "position": 7
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Informations",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "10-14",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 3,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "15-19",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 4,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "20-24",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 5,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "25-49",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 6,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "50+",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 7,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Total",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "femmes_depistees_par_l_iva",
+          "libelle": "Femmes dépistées par l'IVA*",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "femmes_seropositives_depistees_par_l_iva",
+          "libelle": "Femmes séropositives dépistées par l'IVA",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "femmes_presentant_des_lesions_precancereuses",
+          "libelle": "Femmes présentant des lésions précancéreuses",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "femmes_seropositives_avec_lesions_precancereuses",
+          "libelle": "Femmes séropositives avec lésions précancéreuses",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "lesions_precancereuses_referees",
+          "libelle": "Lésions précancéreuses référées",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "iva_positive_traitee_par_cryotherapie",
+          "libelle": "IVA positive traitée par cryothérapie",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "iva_positive_traitee_par_leep",
+          "libelle": "IVA positive traitée par LEEP",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": [
+        {
+          "ligne": "femmes_depistees_par_l_iva",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "10_14",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "femmes_seropositives_depistees_par_l_iva",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "10_14",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "femmes_presentant_des_lesions_precancereuses",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "10_14",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "femmes_seropositives_avec_lesions_precancereuses",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "10_14",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "lesions_precancereuses_referees",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "10_14",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "iva_positive_traitee_par_cryotherapie",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "10_14",
+          "colonne_fin": "50_plus"
+        },
+        {
+          "ligne": "iva_positive_traitee_par_leep",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "10_14",
+          "colonne_fin": "50_plus"
+        }
+      ]
     }
   ]
 }
