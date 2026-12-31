@@ -2737,10 +2737,22 @@ class GrillesPilotesSIGTests(TestCase):
     def test_structure_pilotes_fidelite_grilles_officielles(self):
         from .grilles_sig import PILOTES_SIG, compiler_grille, est_pilote_sig
 
-        self.assertEqual(set(PILOTES_SIG), {"1", "3", "13a"})
+        # Les 41 grilles officielles T1–T35 sont ouvertes ; T37 et T68 restent exclus.
+        pilotes_attendus = {
+            "1", "2", "3", "4", "5", "6", "7", "8", "9",
+            "10a", "10b", "11a", "11b", "12", "13a", "13b", "14", "15",
+            "16", "17", "18", "19", "20", "21a", "21b", "22", "23", "24",
+            "25", "26", "27", "28", "29", "30a", "30b", "30c", "31", "32",
+            "33", "34", "35",
+        }
+        self.assertEqual(set(PILOTES_SIG), pilotes_attendus)
         self.assertTrue(est_pilote_sig("1"))
-        self.assertFalse(est_pilote_sig("2"))
-        self.assertIsNone(compiler_grille("2"))
+        self.assertTrue(est_pilote_sig("2"))
+        self.assertFalse(est_pilote_sig("37"))
+        self.assertFalse(est_pilote_sig("68"))
+        self.assertFalse(est_pilote_sig("82"))
+        self.assertIsNone(compiler_grille("37"))
+        self.assertIsNone(compiler_grille("68"))
         self.assertIsNone(compiler_grille("82"))
 
         # --- T1 : 9 colonnes, 1 ligne d'en-tête, 50 lignes de corps dont 10 bandeaux ---
@@ -3002,7 +3014,10 @@ class GrillesPilotesSIGTests(TestCase):
         self.assertIn(">T13a<", html_stat)
         self.assertIn(">T82<", html_stat)
         self.assertIn(reverse("sig_tableau_detail", args=["1"]), html_stat)
-        self.assertNotIn(reverse("sig_tableau_detail", args=["2"]), html_stat)
+        self.assertIn(reverse("sig_tableau_detail", args=["2"]), html_stat)
+        self.assertIn(reverse("sig_tableau_detail", args=["33"]), html_stat)
+        for hors_pilote in ("37", "68", "82"):
+            self.assertNotIn(reverse("sig_tableau_detail", args=[hors_pilote]), html_stat)
         self.assertIn("Non encore ouvert", html_stat)
 
     def test_get_detail_cloisonne_et_tableaux_non_pilotes_refuses(self):
@@ -3017,7 +3032,11 @@ class GrillesPilotesSIGTests(TestCase):
         self.assertTemplateUsed(r_ok, "gestion/sig_tableau.html")
         self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=["3"])).status_code, 403)
         self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=["13a"])).status_code, 403)
-        self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=["2"])).status_code, 403)
+        self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=["34"])).status_code, 403)
+        # T2 est désormais un pilote attribué à MED-GEN ; les non-pilotes restent refusés.
+        self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=["2"])).status_code, 200)
+        for hors_pilote in ("37", "68", "82"):
+            self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=[hors_pilote])).status_code, 403)
         self.assertEqual(self.client.get(url_t1 + "?service=MATERNITE").status_code, 403)
         self.assertEqual(self.client.get(url_t1 + f"?service={self.maternite.pk}").status_code, 403)
         self.assertEqual(self.client.get(url_t1 + "?service=MED-GEN").status_code, 200)
@@ -3031,9 +3050,10 @@ class GrillesPilotesSIGTests(TestCase):
         # Statisticien / admin ouvrent tous les pilotes, mais pas les non-pilotes.
         for u in (self.user_stat, self.admin):
             self.client.force_login(u)
-            for code in ("1", "3", "13a"):
+            for code in ("1", "2", "3", "13a", "33", "34", "35"):
                 self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=[code])).status_code, 200)
-            self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=["2"])).status_code, 403)
+            for hors_pilote in ("37", "68", "82"):
+                self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=[hors_pilote])).status_code, 403)
 
     def test_post_cloisonnement_verbes_http_et_csrf(self):
         url_save_t1 = reverse("sig_cellule_sauvegarder", args=["1"])
@@ -3048,7 +3068,9 @@ class GrillesPilotesSIGTests(TestCase):
         # POST cross-tableau -> 403.
         self.assertEqual(self._post_cellule(self.client, "3").status_code, 403)
         self.assertEqual(self._post_cellule(self.client, "13a").status_code, 403)
-        self.assertEqual(self._post_cellule(self.client, "2").status_code, 403)  # non pilote même service
+        # T2 est pilote de MED-GEN ; un tableau non pilote du même service reste refusé.
+        for hors_pilote in ("37", "68", "82"):
+            self.assertEqual(self._post_cellule(self.client, hors_pilote).status_code, 403)
 
         # POST cross-service explicite (code ou pk) -> 403 et rien en base.
         self.assertEqual(self._post_cellule(self.client, "1", service="MATERNITE").status_code, 403)

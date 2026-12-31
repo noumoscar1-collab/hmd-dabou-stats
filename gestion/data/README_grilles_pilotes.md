@@ -167,7 +167,11 @@ Modèle `gestion.models.ValeurCelluleSIG` (migration `0017_valeur_cellule_sig`) 
 
 ```powershell
 # Depuis C:\RAP HMD\HMD_APP (pas besoin du HTML externe en production : seul le JSON versionné est lu)
-.venv\Scripts\python.exe construire_grilles_pilotes.py "C:\Users\noumk\Downloads\Rapport Mensuel de l'Hôpital Général (SIG - DIIS).html"
+# Extracteur historique T1/T3/T13a : écriture refusée sur le JSON des 41 grilles sans --sortie ou --force.
+.venv\Scripts\python.exe construire_grilles_pilotes.py "C:\Users\noumk\Downloads\Rapport Mensuel de l'Hôpital Général (SIG - DIIS).html" --sortie grilles_initiaux.json
+
+# Ajout incrémental du lot T33-T35 (préserve les autres grilles par empreinte)
+.venv\Scripts\python.exe construire_grilles_t33_t35.py
 
 # Migrations et tests
 .venv\Scripts\python.exe manage.py migrate

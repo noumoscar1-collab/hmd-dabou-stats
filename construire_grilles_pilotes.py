@@ -1,15 +1,17 @@
-"""Construit le fichier JSON pivot des grilles pilotes SIG-DIIS (T1, T3, T13a).
+"""Extracteur historique du JSON pivot des 3 grilles pilotes SIG-DIIS (T1, T3, T13a).
 
 Source lisible directement : `Rapport Mensuel de l'Hôpital Général (SIG - DIIS).html`
 (52 tables HTML propres). Recoupement ponctuel avec le PDF officiel scanné DIIS
 (août 2020, `Plan du Rapport Mensuel...pdf`) pour les libellés complets et la note.
 
 Usage (depuis la racine du projet Django) :
-    .venv/Scripts/python.exe construire_grilles_pilotes.py [chemin_html_sig]
+    .venv/Scripts/python.exe construire_grilles_pilotes.py <chemin_html_sig> [--sortie CHEMIN] [--force]
 
-Le fichier produit est `gestion/data/grilles_sig_pilotes.json` : seul ce JSON est
-versionné et chargé à l'exécution par `gestion/grilles_sig.py` (le HTML externe
-n'est pas requis en production).
+Ce script ne régénère plus silencieusement `gestion/data/grilles_sig_pilotes.json` :
+ce fichier contient désormais les 41 grilles officielles (T1–T35, hors T37/T68)
+et est enrichi de façon incrémentale par `construire_grilles_t33_t35.py`. Par
+sécurité, l'écriture sur ce JSON est refusée tant qu'il contient d'autres grilles
+que T1/T3/T13a, sauf `--force` explicite ; `--sortie` permet d'écrire ailleurs.
 """
 
 from __future__ import annotations
@@ -33,10 +35,8 @@ django.setup()
 
 from gestion.referentiel_sig import TABLEAUX_SIG  # noqa: E402
 
-HTML_DEFAUT = pathlib.Path(
-    r"C:\Users\noumk\Downloads\Rapport Mensuel de l'Hôpital Général (SIG - DIIS).html"
-)
 SORTIE_JSON = BASE_DIR / "gestion" / "data" / "grilles_sig_pilotes.json"
+PILOTES_INITIAUX = {"1", "3", "13a"}
 
 
 def slugify(texte: str) -> str:
@@ -352,8 +352,20 @@ def construire_t13a(brut, meta):
     }
 
 
-def main():
-    chemin_html = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else HTML_DEFAUT
+def main(argv=None):
+    args = list(sys.argv[1:] if argv is None else argv)
+    force = "--force" in args
+    args = [a for a in args if a != "--force"]
+    sortie = SORTIE_JSON
+    if "--sortie" in args:
+        idx = args.index("--sortie")
+        if idx + 1 >= len(args):
+            raise SystemExit("Usage : construire_grilles_pilotes.py <chemin_html_sig> [--sortie CHEMIN] [--force]")
+        sortie = pathlib.Path(args[idx + 1])
+        del args[idx:idx + 2]
+    if len(args) != 1:
+        raise SystemExit("Usage : construire_grilles_pilotes.py <chemin_html_sig> [--sortie CHEMIN] [--force]")
+    chemin_html = pathlib.Path(args[0])
     txt = chemin_html.read_text(encoding="utf-8")
     tables = re.findall(r"<table\b.*?</table>", txt, flags=re.S | re.I)
     if len(tables) < 15:
@@ -370,73 +382,22 @@ def main():
                   "recoupé avec le Plan du Rapport Mensuel PDF officiel scanné (DIIS, août 2020).",
         "tableaux": [t1, t3, t13a],
     }
-    SORTIE_JSON.parent.mkdir(parents=True, exist_ok=True)
-    SORTIE_JSON.write_text(
-        json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+
+    # Cloisonnement anti-régression : ne jamais écraser les 41 grilles activées
+    # par une extraction limitée aux 3 pilotes initiaux sans accord explicite.
+    if sortie.resolve() == SORTIE_JSON.resolve() and sortie.exists() and not force:
+        codes = {str(t["code_tableau"]) for t in json.loads(sortie.read_text(encoding="utf-8"))["tableaux"]}
+        if codes - PILOTES_INITIAUX:
+            raise SystemExit(
+                f"Refus d'écraser {sortie} : {len(codes)} grilles présentes "
+                f"(au-delà des 3 pilotes initiaux). Utiliser --sortie CHEMIN ou --force."
+            )
+
+    sortie.parent.mkdir(parents=True, exist_ok=True)
+    sortie.write_text(
+        json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
-    print(f"OK -> {SORTIE_JSON} ({len(doc['tableaux'])} tableaux pilotes)")
-
-    # Export CSV pivot plat complémentaire (une ligne par cellule de corps).
-    import csv
-
-    from gestion.grilles_sig import compiler_spec_pivot
-
-    chemin_csv = SORTIE_JSON.with_suffix(".csv")
-    entetes_csv = [
-        "code_tableau", "titre", "section", "services_attribues",
-        "ligne", "cle_ligne", "libelle_ligne", "type_ligne",
-        "colonne", "cle_colonne", "entete_hierarchique",
-        "statut", "formule", "sources", "colspan", "rowspan",
-    ]
-    nb_lignes_csv = 0
-    with chemin_csv.open("w", encoding="utf-8-sig", newline="") as f:
-        writer = csv.writer(f, delimiter=";")
-        writer.writerow(entetes_csv)
-        for t in doc["tableaux"]:
-            grille = compiler_spec_pivot(t)
-            for ligne_cells in grille["lignes"]:
-                for cell in ligne_cells:
-                    # Chemin complet d'en-tête pour cette colonne physique (ex. « 0-5 mois > M »).
-                    c_pos = cell["c"]
-                    chaine_h = []
-                    for ligne_h in grille["entetes"]:
-                        col_cursor = 1
-                        for h in ligne_h:
-                            if col_cursor <= c_pos < col_cursor + h["colspan"]:
-                                chaine_h.append(h["texte"])
-                                break
-                            col_cursor += h["colspan"]
-                    entete_h = " > ".join(chaine_h)
-                    statut = {
-                        "saisie": "S",
-                        "calcul": "T",
-                        "bloque": "B",
-                        "libelle": "L",
-                    }[cell["type"]]
-                    if cell["type"] == "libelle" and cell.get("sous_type") == "section":
-                        statut = "SEC"
-                    formule = cell.get("formule", {}).get("mode", "") if cell["type"] == "calcul" else ""
-                    sources = "+".join(f"{l}.{c}" for l, c in cell.get("formule", {}).get("sources", ())) if formule else ""
-                    writer.writerow([
-                        grille["code"],
-                        grille["titre"],
-                        grille["section"],
-                        "|".join(grille["services_attribues"]),
-                        cell["ligne"],
-                        cell.get("cle_ligne", ""),
-                        cell.get("texte", "") if cell["type"] == "libelle" else ligne_cells[0].get("texte", ""),
-                        "SECTION" if statut == "SEC" else t["lignes"][cell["r"] - 1]["type"],
-                        cell["colonne"],
-                        cell.get("cle_colonne", grille["colonnes"][cell["c"] - 1]["cle"]),
-                        entete_h,
-                        statut,
-                        formule,
-                        sources,
-                        cell["colspan"],
-                        cell["rowspan"],
-                    ])
-                    nb_lignes_csv += 1
-    print(f"OK -> {chemin_csv} ({nb_lignes_csv} lignes CSV pivot)")
+    print(f"OK -> {sortie} ({len(doc['tableaux'])} tableaux pilotes initiaux)")
 
 
 if __name__ == "__main__":
