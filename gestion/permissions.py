@@ -207,6 +207,16 @@ def peut_gerer_rapports(user):
     return est_admin_like(user) or role_utilisateur(user) == "statisticien" or a_capacite(user, CapaciteCode.GERER_RAPPORTS)
 
 
+def peut_gerer_libelles_sig(user):
+    """Autorise la personnalisation des libellés SIG (Statisticien / admin).
+
+    Rôle ciblé demandé : Statisticien. L'admin (et superuser) reste autorisé
+    pour cohérence avec le reste du module statistiques. Aucun autre service
+    ne peut modifier les libellés officiels.
+    """
+    return est_admin_like(user) or role_utilisateur(user) == "statisticien" or a_capacite(user, CapaciteCode.GERER_INDICATEURS)
+
+
 def peut_gerer_services(user):
     return est_admin_like(user) or a_capacite(user, CapaciteCode.GERER_SERVICES)
 

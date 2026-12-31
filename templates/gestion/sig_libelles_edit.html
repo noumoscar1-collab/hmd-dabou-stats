@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Libellés T{{ tableau.code }} - SIG-DIIS{% endblock %}
+{% block content %}
+<!--
+  Écran de personnalisation des libellés SIG-DIIS (Statisticien / admin).
+  Important : on ne modifie QUE l'affichage. Les clés techniques (codes colonnes/lignes,
+  formules S/sc/sl/blk) et le JSON de référence restent intacts.
+-->
+<div class="max-w-6xl mx-auto">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <div>
+      <div class="text-sm text-slate-500">SIG-DIIS &bull; Personnalisation d'affichage</div>
+      <h1 class="text-2xl font-bold text-slate-800">Libellés du tableau T{{ code }}</h1>
+      <p class="text-sm text-slate-600 mt-1">{{ tableau.titre }}</p>
+    </div>
+    <div class="flex gap-2">
+      <a class="btn btn-outline btn-sm" href="{% url 'sig_tableau_detail' code %}"><i class="bi bi-arrow-left me-1"></i>Retour à la grille</a>
+      <a class="btn btn-ghost btn-sm" href="{% url 'sig_tableaux' %}">Plan SIG</a>
+    </div>
+  </div>
+
+  <div class="alert alert-info mb-4 text-sm">
+    <i class="bi bi-info-circle"></i>
+    <span>Modifiez uniquement le texte affiché. Laissez un champ vide (ou identique à l'officiel) pour réinitialiser au libellé officiel. Les formules et les clés de calcul ne sont pas affectées.</span>
+  </div>
+
+  <div class="stats shadow mb-4 bg-white">
+    <div class="stat py-3">
+      <div class="stat-title">Libellés personnalisés actifs</div>
+      <div class="stat-value text-primary text-2xl">{{ nb_actives }}</div>
+    </div>
+    <div class="stat py-3">
+      <div class="stat-title">Éléments surchargeables</div>
+      <div class="stat-value text-slate-700 text-2xl">{{ lignes|length }}</div>
+    </div>
+  </div>
+
+  <form method="post" class="card bg-white shadow-sm border border-slate-200">
+    {% csrf_token %}
+    <div class="card-body p-0">
+      <div class="overflow-x-auto">
+        <table class="table table-zebra w-full text-sm">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700">
+              <th class="w-36">Cible</th>
+              <th class="w-56">Clé technique (lecture seule)</th>
+              <th>Libellé officiel (référence)</th>
+              <th class="min-w-[22rem]">Libellé personnalisé</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for l in lignes %}
+            <tr>
+              <td>
+                <span class="badge badge-outline">{{ l.cible }}</span>
+                {% if l.actif %}<span class="badge badge-success badge-sm ml-1">actif</span>{% endif %}
+              </td>
+              <td class="font-mono text-xs text-slate-500 break-all">{{ l.cle_element|default:"(champ global)" }}</td>
+              <td class="text-slate-700">{{ l.libelle_officiel|default:"-" }}</td>
+              <td>
+                <textarea name="{{ l.nom_champ }}" rows="2" class="textarea textarea-bordered w-full text-sm" placeholder="Laisser vide pour garder le libellé officiel">{{ l.valeur_actuelle }}</textarea>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-slate-500 py-6">Aucun élément surchargeable.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card-actions justify-end p-4 border-t border-slate-200 bg-slate-50">
+      <a class="btn btn-ghost" href="{% url 'sig_tableau_detail' code %}">Annuler</a>
+      <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Enregistrer les libellés</button>
+    </div>
+  </form>
+
+  <p class="text-xs text-slate-500 mt-3">Sécurité : les clés <code>cle</code> (colonnes/lignes) ne sont jamais modifiées ; seule la valeur affichée est remplacée à l'exécution.</p>
+</div>
+{% endblock %}

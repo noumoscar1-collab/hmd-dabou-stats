@@ -35,6 +35,9 @@
     <a class="btn btn-outline-secondary" href="{% url 'sig_tableaux' %}"><i class="bi bi-arrow-left me-1"></i>Plan SIG</a>
     <a class="btn btn-outline-primary" href="{% url 'bilan_statistique' %}">Bilan</a>
     <a class="btn btn-outline-secondary" href="{% url 'indicateur_list' %}?tableau={{ tableau.code }}">Indicateurs</a>
+    {% if peut_gerer_libelles_sig %}
+    <a class="btn btn-outline-success" href="{% url 'sig_libelles_edit' tableau.code %}"><i class="bi bi-pencil-square me-1"></i>Libell?s</a>
+    {% endif %}
   </div>
 </div>
 

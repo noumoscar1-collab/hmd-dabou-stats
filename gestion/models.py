@@ -1007,6 +1007,72 @@ class ValeurCelluleSIG(models.Model):
         return f"T{self.tableau.code} / {self.service.code} / {periode} / {self.ligne}.{self.colonne} = {self.valeur}"
 
 
+class SurchargeLibelleSIG(models.Model):
+    """Surcharge de libellé pour les grilles SIG-DIIS (affichage uniquement).
+
+    Objectif métier : permettre au Statisticien d'adapter les libellés visibles
+    (titre, note, colonne, ligne) sans toucher au référentiel JSON officiel ni
+    aux clés techniques utilisées par le moteur de calcul (codes colonnes/lignes,
+    formules S/sc/sl/blk).
+
+    Règles :
+    - on ne stocke que la clé stable de l'élément (`code_tableau`, `cible`,
+      `cle_element`) + le texte personnalisé ;
+    - `actif=False` permet de réinitialiser sans perdre l'historique ;
+    - la fusion se fait à l'affichage sur une COPIE de la spec (jamais le cache).
+    """
+
+    class Cible(models.TextChoices):
+        TITRE = "titre", "Titre du tableau"
+        TITRE_COMPLET = "titre_complet", "Titre complet"
+        NOTE = "note", "Note / consigne"
+        COLONNE = "colonne", "Libellé de colonne"
+        LIGNE = "ligne", "Libellé de ligne"
+
+    code_tableau = models.CharField(
+        "Code tableau SIG",
+        max_length=10,
+        db_index=True,
+        help_text="Code officiel du tableau (ex. 22, 23, 31, 30a).",
+    )
+    cible = models.CharField("Cible du libellé", max_length=20, choices=Cible.choices)
+    cle_element = models.CharField(
+        "Clé de l'élément",
+        max_length=120,
+        blank=True,
+        help_text="Vide pour titre/titre_complet/note ; sinon clé stable de la colonne ou de la ligne.",
+    )
+    libelle_personnalise = models.TextField("Libellé personnalisé")
+    actif = models.BooleanField("Surcharge active", default=True)
+    modifie_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="surcharges_libelles_sig_modifiees",
+        verbose_name="Modifié par",
+    )
+    mis_a_jour_le = models.DateTimeField("Mis à jour le", auto_now=True)
+
+    class Meta:
+        verbose_name = "Surcharge de libellé SIG-DIIS"
+        verbose_name_plural = "Surcharges de libellés SIG-DIIS"
+        ordering = ["code_tableau", "cible", "cle_element"]
+        # Contrainte d'unicit? demand?e : une seule surcharge par ?l?ment.
+        unique_together = ("code_tableau", "cible", "cle_element")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["code_tableau", "cible", "cle_element"],
+                name="uniq_surcharge_libelle_sig",
+            ),
+        ]
+
+    def __str__(self):
+        cible = self.cle_element or self.cible
+        etat = "actif" if self.actif else "inactif"
+        return f"T{self.code_tableau} / {self.cible} / {cible} ({etat})"
+
+
 class RapportStatistique(models.Model):
     """Rapport/bilan généré (mensuel, annuel ou global)."""
 

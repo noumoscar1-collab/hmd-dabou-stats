@@ -1770,6 +1770,91 @@ def resultat_examen_deposer(request, pk):
 
 # -------------------- Statistiques --------------------
 
+
+@login_required
+def sig_libelles_edit(request, code):
+    """Écran de personnalisation des libellés d'un tableau SIG-DIIS.
+
+    Accès réservé Statisticien/admin (contrôle serveur). Les libellés modifiés
+    ne remplacent jamais les clés techniques ni le JSON officiel : ils sont
+    stockés dans `SurchargeLibelleSIG` et appliqués à l'affichage uniquement.
+    """
+    from .permissions import peut_gerer_libelles_sig
+    from .grilles_sig import GRILLES_SIG
+    from .services.sig_libelles import lister_elements_libelles
+    from .models import SurchargeLibelleSIG
+
+    if not peut_gerer_libelles_sig(request.user):
+        raise PermissionDenied("Seul le statisticien ou l'administrateur peut personnaliser les libellés SIG.")
+
+    tableau = get_object_or_404(TableauSIG, code=code)
+    spec = GRILLES_SIG.get(str(code))
+    if spec is None:
+        raise Http404("Grille SIG introuvable.")
+
+    elements = lister_elements_libelles(spec)
+    # Index des surcharges existantes (actives ou non) pour pré-remplir.
+    existantes = {
+        (s.cible, s.cle_element or ""): s
+        for s in SurchargeLibelleSIG.objects.filter(code_tableau=str(code))
+    }
+
+    if request.method == "POST":
+        nb_modifies = 0
+        for el in elements:
+            champ = f"libelle__{el['cible']}__{el['cle_element']}"
+            valeur = (request.POST.get(champ) or "").strip()
+            cle = (el['cible'], el['cle_element'] or "")
+            existante = existantes.get(cle)
+            officiel = (el["libelle_officiel"] or "").strip()
+            # Vide ou identique à l'officiel => on désactive la surcharge (réinitialisation douce).
+            if not valeur or valeur == officiel:
+                if existante and existante.actif:
+                    existante.actif = False
+                    existante.modifie_par = request.user
+                    existante.save(update_fields=["actif", "modifie_par", "mis_a_jour_le"])
+                    nb_modifies += 1
+                continue
+            if existante:
+                if existante.libelle_personnalise != valeur or not existante.actif:
+                    existante.libelle_personnalise = valeur
+                    existante.actif = True
+                    existante.modifie_par = request.user
+                    existante.save(update_fields=["libelle_personnalise", "actif", "modifie_par", "mis_a_jour_le"])
+                    nb_modifies += 1
+            else:
+                SurchargeLibelleSIG.objects.create(
+                    code_tableau=str(code),
+                    cible=el["cible"],
+                    cle_element=el["cle_element"] or "",
+                    libelle_personnalise=valeur,
+                    actif=True,
+                    modifie_par=request.user,
+                )
+                nb_modifies += 1
+        _log(request.user, "maj_libelles_sig", tableau, f"T{code}: {nb_modifies} libelle(s) modifie(s)/reinitialise(s)")
+        messages.success(request, f"Libellés du tableau T{code} enregistrés ({nb_modifies} changement(s)).")
+        return redirect("sig_libelles_edit", code=code)
+
+    # Prépare les lignes pour le template.
+    lignes = []
+    for el in elements:
+        existante = existantes.get((el["cible"], el["cle_element"] or ""))
+        actif = bool(existante and existante.actif)
+        lignes.append({
+            **el,
+            "valeur_actuelle": existante.libelle_personnalise if actif else "",
+            "actif": actif,
+            "nom_champ": f"libelle__{el['cible']}__{el['cle_element']}",
+        })
+
+    return render(request, "gestion/sig_libelles_edit.html", {
+        "tableau": tableau,
+        "code": str(code),
+        "lignes": lignes,
+        "nb_actives": sum(1 for l in lignes if l["actif"]),
+    })
+
 @login_required
 def sig_tableaux(request):
     """Plan officiel du rapport mensuel SIG-DIIS, cloisonné par service.
@@ -1970,8 +2055,18 @@ def sig_tableau_detail(request, code):
             raise PermissionDenied("Vous ne pouvez pas consulter les données d'un autre service.")
         service_filtre = service_user
 
-    grille = compiler_grille(code)
-    grille["titre"] = tableau.titre or grille["titre"]
+    # Affichage uniquement : on applique les surcharges de libellés sur une COPIE
+    # de la spec pivot. Le cache JSON / le moteur de calcul restent intacts.
+    from .grilles_sig import GRILLES_SIG, compiler_spec_pivot
+    from .services.sig_libelles import appliquer_surcharges_libelles
+
+    spec_base = GRILLES_SIG.get(str(code))
+    if spec_base is None:
+        raise Http404("Grille SIG introuvable.")
+    spec_affichee = appliquer_surcharges_libelles(code, spec_base)
+    grille = compiler_spec_pivot(spec_affichee)
+    # Le titre DB reste un fallback uniquement si aucune surcharge n'est définie.
+    grille["titre"] = spec_affichee.get("titre") or tableau.titre or grille["titre"]
 
     if not vue_globale:
         valeurs, details, traces, trace_globale = _valeurs_sig_pour_periode(
@@ -2001,9 +2096,11 @@ def sig_tableau_detail(request, code):
         else (service_ref.code if service_ref else (services[0].code if services else ""))
     )
 
+    from .permissions import peut_gerer_libelles_sig
     return render(request, "gestion/sig_tableau.html", {
         "tableau": tableau,
         "grille": grille,
+        "peut_gerer_libelles_sig": peut_gerer_libelles_sig(request.user),
         "annee": annee,
         "mois": mois,
         "mois_choices": DonneeStatistique.Mois.choices,
