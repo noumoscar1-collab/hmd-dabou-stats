@@ -14148,6 +14148,118 @@
           "colonne_fin": "50_plus"
         }
       ]
+    },
+    {
+      "code_tableau": "38",
+      "titre": "Activités de prise en charge de malades diabétiques",
+      "titre_complet": "Tableau 38 : Activités de prise en charge de malades diabétiques",
+      "section": "III",
+      "sous_section": "",
+      "unite": "cas",
+      "note": "Noter au cours du mois le nombre de cas de diabète de type 1 et de type 2, les diabétiques atteints d'HTA ou obèses, ainsi que les diabétiques hospitalisés pour pied diabétique, coma acidocétosique, coma hypoglycémique, accident cardio-vasculaire ou coronaropathie. Le formulaire PDF détaille 9 lignes et ne comporte ni ligne Total, ni case grisée, ni formule : toutes les cases « Nombre » sont saisissables. L'en-tête « Indicateurs » est retenu selon la convention pivot (le PDF libelle cette colonne « Nouveaux Cas de diabète » ; le HTML condense les 9 rubriques en 5 lignes).",
+      "services_attribues": [
+        "MED-GEN"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Indicateurs",
+          "position": 1
+        },
+        {
+          "cle": "nombre",
+          "libelle": "Nombre",
+          "position": 2
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Indicateurs",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Nombre",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "cas_diabete_type_1",
+          "libelle": "Cas de diabète de type 1",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "cas_diabete_type_2",
+          "libelle": "Cas de diabète de type 2",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "diabetiques_atteints_hta",
+          "libelle": "Diabétiques atteints d'HTA",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "diabetiques_obeses",
+          "libelle": "Diabétiques obèses",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "hospitalises_pied_diabetique",
+          "libelle": "Cas de diabète hospitalisés pour pied diabétique",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "hospitalises_coma_acidocetosique",
+          "libelle": "Cas de diabète hospitalisés pour Coma Acidocétosique",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "hospitalises_coma_hypoglycemique",
+          "libelle": "Cas de diabète hospitalisés pour Coma Hypoglycémique",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "hospitalises_accident_cardio_vasculaire",
+          "libelle": "Cas de diabète hospitalisés pour Accident Cardio Vasculaire",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "hospitalises_coronaropathie",
+          "libelle": "Cas de diabète hospitalisés pour Coronaropathie",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": []
     }
   ]
 }

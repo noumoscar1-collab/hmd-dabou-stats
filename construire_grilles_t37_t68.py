@@ -26,7 +26,8 @@ incompatibilité du moteur pivot. Leur structure HTML est complète et valide.
 Règles :
 - seules les 2 specifications du lot sont écrites ; les 41 grilles déjà activées
   sont vérifiées par empreinte canonique avant/après écriture ;
-- les 45 autres codes du référentiel (dont T36, T38–T67, T69–T82) restent exclus ;
+- T38 ayant été activé séparément par `construire_grilles_t38.py`, les 44 autres
+  codes du référentiel (dont T36, T39–T67, T69–T82) restent exclus ;
 - validation + compilation strictes via `valider_spec_pivot`/`compiler_spec_pivot`.
 
 Usage (depuis la racine du projet Django) :
@@ -174,7 +175,9 @@ def main():
     avant = {t["code_tableau"]: empreinte(t) for t in tableaux}
     codes_avant = set(avant)
     # Les codes encore hors périmètre ne doivent pas apparaître par accident.
-    assert not (codes_avant & {"36", "38", "39", "82"}), "Grille hors périmètre présente : abort"
+    assert not (codes_avant & {"36", "39", "82"}), "Grille hors périmètre présente : abort"
+    # Ce builder réécrit la fin du JSON : refuser les lots activés après T68.
+    assert "38" not in codes_avant, "Lot postérieur T38 présent : abort (JSON non réécrit)"
 
     nouveaux = [construire_t37(), construire_t68()]
     for spec in nouveaux:

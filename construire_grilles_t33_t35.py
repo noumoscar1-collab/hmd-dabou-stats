@@ -16,8 +16,9 @@ Sources retenues (conformément au schéma pivot existant) :
 Règles :
 - seules les 3 specifications du mini-lot sont ajoutées ; les 38 grilles déjà
   activées sont vérifiées par empreinte canonique avant/après écriture ;
-- T37 et T68 ayant été activés séparément par `construire_grilles_t37_t68.py`,
-  les 45 autres codes hors périmètre (dont T36, T38–T67, T69–T82) restent exclus ;
+- T37/T68 et T38 ayant été activés séparément par `construire_grilles_t37_t68.py`
+  et `construire_grilles_t38.py`, les 44 autres codes hors périmètre (dont T36,
+  T39–T67, T69–T82) restent exclus ;
 - aucun libellé de commentaire ou d'affichage ambigu n'est bricolé dans le
   JSON : les précisions d'affichage sont proposées dans le seed documenté
   `gestion/data/surcharges_libelles_sig_recommandees.json` et appliquées via
@@ -370,7 +371,9 @@ def main():
     tableaux = brut["tableaux"]
     avant = {t["code_tableau"]: empreinte(t) for t in tableaux}
     codes_avant = set(avant)
-    assert not (codes_avant & {"36", "38", "39", "82"}), "Grille hors périmètre présente : abort"
+    assert not (codes_avant & {"36", "39", "82"}), "Grille hors périmètre présente : abort"
+    # Ce builder réécrit la fin du JSON : refuser les lots activés après T35.
+    assert not (codes_avant & {"37", "38", "68"}), "Lots postérieurs présents : abort (JSON non réécrit)"
 
     nouveaux = [construire_t33(), construire_t34(), construire_t35()]
     for spec in nouveaux:
