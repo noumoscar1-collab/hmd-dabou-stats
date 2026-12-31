@@ -1,6 +1,10 @@
 # Recoupement OCR — préparation SIG-DIIS (PDF scanné vs HTML partiel vs `TABLEAUX_SIG`)
 
 Livrable de **préparation** : aucune modification du mapping actif, de code applicatif, de base ou de migration.
+
+> **État ultérieur** : T37 et T68, utilisés ici comme bornes de pages, ont depuis été activés
+> à partir de leur structure HTML officielle complète via `construire_grilles_t37_t68.py`
+> (43 grilles actives au total). Le présent document reste le relevé historique de préparation OCR.
 Sources : `Sources/Plan du Rapport Mensuel de l'hôpital Méthodiste de Dabou.pdf` (référence primaire, P27–P55), 
 `Rapport Mensuel de l'Hôpital Général (SIG - DIIS).html` (secondaire, partiel/condensé) et `gestion/referentiel_sig.py`.
 

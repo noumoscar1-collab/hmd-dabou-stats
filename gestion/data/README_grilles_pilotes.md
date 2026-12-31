@@ -1,5 +1,11 @@
 # Grilles officielles SIG-DIIS — Schéma pivot, inventaire des sources et pilotes
 
+> **Note d'état** : la campagne d'activation a porté le périmètre à **43 grilles**
+> (T1–T35, T37 et T68). T37/T68 sont construits de façon incrémentale par
+> `construire_grilles_t37_t68.py` ; les 45 autres codes du référentiel restent
+> hors périmètre (dont T36, T38–T67, T69–T82). Les sections ci-dessous décrivent
+> le schéma pivot et le travail initial sur les 3 pilotes.
+
 Ce dossier contient la représentation **pivot** des grilles officielles SIG-DIIS et son moteur.
 Conformément à l'approche par étapes validée, on ne traduit **pas** les 88 tableaux en une seule passe aveugle :
 seuls **3 tableaux pilotes** sont actuellement mappés, testés et ouverts à la saisie (**T1**, **T3**, **T13a**).
@@ -170,8 +176,9 @@ Modèle `gestion.models.ValeurCelluleSIG` (migration `0017_valeur_cellule_sig`) 
 # Extracteur historique T1/T3/T13a : écriture refusée sur le JSON des 41 grilles sans --sortie ou --force.
 .venv\Scripts\python.exe construire_grilles_pilotes.py "C:\Users\noumk\Downloads\Rapport Mensuel de l'Hôpital Général (SIG - DIIS).html" --sortie grilles_initiaux.json
 
-# Ajout incrémental du lot T33-T35 (préserve les autres grilles par empreinte)
+# Ajout incrémental des lots T33-T35 puis T37/T68 (préservent les autres grilles par empreinte)
 .venv\Scripts\python.exe construire_grilles_t33_t35.py
+.venv\Scripts\python.exe construire_grilles_t37_t68.py
 
 # Migrations et tests
 .venv\Scripts\python.exe manage.py migrate

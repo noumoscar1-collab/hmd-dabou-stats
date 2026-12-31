@@ -2737,22 +2737,25 @@ class GrillesPilotesSIGTests(TestCase):
     def test_structure_pilotes_fidelite_grilles_officielles(self):
         from .grilles_sig import PILOTES_SIG, compiler_grille, est_pilote_sig
 
-        # Les 41 grilles officielles T1–T35 sont ouvertes ; T37 et T68 restent exclus.
+        # Les 43 grilles officielles T1–T35 + T37 + T68 sont ouvertes ;
+        # les 45 autres codes du référentiel restent hors périmètre.
         pilotes_attendus = {
             "1", "2", "3", "4", "5", "6", "7", "8", "9",
             "10a", "10b", "11a", "11b", "12", "13a", "13b", "14", "15",
             "16", "17", "18", "19", "20", "21a", "21b", "22", "23", "24",
             "25", "26", "27", "28", "29", "30a", "30b", "30c", "31", "32",
-            "33", "34", "35",
+            "33", "34", "35", "37", "68",
         }
         self.assertEqual(set(PILOTES_SIG), pilotes_attendus)
         self.assertTrue(est_pilote_sig("1"))
         self.assertTrue(est_pilote_sig("2"))
-        self.assertFalse(est_pilote_sig("37"))
-        self.assertFalse(est_pilote_sig("68"))
+        self.assertTrue(est_pilote_sig("37"))
+        self.assertTrue(est_pilote_sig("68"))
+        self.assertFalse(est_pilote_sig("36"))
         self.assertFalse(est_pilote_sig("82"))
-        self.assertIsNone(compiler_grille("37"))
-        self.assertIsNone(compiler_grille("68"))
+        self.assertIsNotNone(compiler_grille("37"))
+        self.assertIsNotNone(compiler_grille("68"))
+        self.assertIsNone(compiler_grille("36"))
         self.assertIsNone(compiler_grille("82"))
 
         # --- T1 : 9 colonnes, 1 ligne d'en-tête, 50 lignes de corps dont 10 bandeaux ---
@@ -3016,7 +3019,9 @@ class GrillesPilotesSIGTests(TestCase):
         self.assertIn(reverse("sig_tableau_detail", args=["1"]), html_stat)
         self.assertIn(reverse("sig_tableau_detail", args=["2"]), html_stat)
         self.assertIn(reverse("sig_tableau_detail", args=["33"]), html_stat)
-        for hors_pilote in ("37", "68", "82"):
+        self.assertIn(reverse("sig_tableau_detail", args=["37"]), html_stat)
+        self.assertIn(reverse("sig_tableau_detail", args=["68"]), html_stat)
+        for hors_pilote in ("36", "39", "82"):
             self.assertNotIn(reverse("sig_tableau_detail", args=[hors_pilote]), html_stat)
         self.assertIn("Non encore ouvert", html_stat)
 
@@ -3033,9 +3038,10 @@ class GrillesPilotesSIGTests(TestCase):
         self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=["3"])).status_code, 403)
         self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=["13a"])).status_code, 403)
         self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=["34"])).status_code, 403)
-        # T2 est désormais un pilote attribué à MED-GEN ; les non-pilotes restent refusés.
+        # T2 est un pilote de MED-GEN ; T37/T68 sont ouverts mais attribués à
+        # DENTAIRE/MATERNITE, donc refusés à MED-GEN comme les non-pilotes.
         self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=["2"])).status_code, 200)
-        for hors_pilote in ("37", "68", "82"):
+        for hors_pilote in ("36", "37", "39", "68", "82"):
             self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=[hors_pilote])).status_code, 403)
         self.assertEqual(self.client.get(url_t1 + "?service=MATERNITE").status_code, 403)
         self.assertEqual(self.client.get(url_t1 + f"?service={self.maternite.pk}").status_code, 403)
@@ -3050,9 +3056,9 @@ class GrillesPilotesSIGTests(TestCase):
         # Statisticien / admin ouvrent tous les pilotes, mais pas les non-pilotes.
         for u in (self.user_stat, self.admin):
             self.client.force_login(u)
-            for code in ("1", "2", "3", "13a", "33", "34", "35"):
+            for code in ("1", "2", "3", "13a", "33", "34", "35", "37", "68"):
                 self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=[code])).status_code, 200)
-            for hors_pilote in ("37", "68", "82"):
+            for hors_pilote in ("36", "39", "82"):
                 self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=[hors_pilote])).status_code, 403)
 
     def test_post_cloisonnement_verbes_http_et_csrf(self):
@@ -3068,8 +3074,10 @@ class GrillesPilotesSIGTests(TestCase):
         # POST cross-tableau -> 403.
         self.assertEqual(self._post_cellule(self.client, "3").status_code, 403)
         self.assertEqual(self._post_cellule(self.client, "13a").status_code, 403)
+        self.assertEqual(self._post_cellule(self.client, "37").status_code, 403)
+        self.assertEqual(self._post_cellule(self.client, "68").status_code, 403)
         # T2 est pilote de MED-GEN ; un tableau non pilote du même service reste refusé.
-        for hors_pilote in ("37", "68", "82"):
+        for hors_pilote in ("36", "39", "82"):
             self.assertEqual(self._post_cellule(self.client, hors_pilote).status_code, 403)
 
         # POST cross-service explicite (code ou pk) -> 403 et rien en base.
@@ -3313,9 +3321,9 @@ class GrillesT33T35EtLibellesTests(TestCase):
             GRILLES_SIG, PILOTES_SIG, calculer_valeurs, compiler_grille, compiler_spec_pivot,
         )
 
-        self.assertTrue({"33", "34", "35"}.issubset(set(PILOTES_SIG)))
-        self.assertNotIn("37", PILOTES_SIG)
-        self.assertNotIn("68", PILOTES_SIG)
+        self.assertTrue({"33", "34", "35", "37", "68"}.issubset(set(PILOTES_SIG)))
+        self.assertNotIn("36", PILOTES_SIG)
+        self.assertNotIn("82", PILOTES_SIG)
         # Toutes les grilles activées compilent sans assouplissement du moteur.
         for code in PILOTES_SIG:
             compiler_spec_pivot(GRILLES_SIG[code])
@@ -3675,7 +3683,7 @@ class AjoutsStructurauxSIGTests(TestCase):
         )
         self.assertFalse(AjoutColonneSIG.objects.filter(pk=col.pk).exists())
 
-    def test_non_regression_pilotes_et_exclusion_t37_t68(self):
+    def test_non_regression_pilotes_t37_t68_et_exclusions_restantes(self):
         from .grilles_sig import GRILLES_SIG, PILOTES_SIG, calculer_valeurs, compiler_grille
         from .models import TableauSIG
         from .services.sig_grille_perso import (
@@ -3683,14 +3691,19 @@ class AjoutsStructurauxSIGTests(TestCase):
         )
         from .views import _totaux_grille_effective
 
-        self.assertTrue({"1", "3", "13a", "31", "32", "33", "34", "35"}.issubset(set(PILOTES_SIG)))
-        self.assertNotIn("37", PILOTES_SIG)
-        self.assertNotIn("68", PILOTES_SIG)
-        self.assertIsNone(construire_spec_effective("37"))
-        self.assertIsNone(construire_spec_effective("68"))
+        self.assertTrue(
+            {"1", "3", "13a", "31", "32", "33", "34", "35", "37", "68"}.issubset(set(PILOTES_SIG))
+        )
+        for code in ("36", "39", "82"):
+            self.assertNotIn(code, PILOTES_SIG)
+            self.assertIsNone(construire_spec_effective(code))
+        self.assertIsNotNone(construire_spec_effective("37"))
+        self.assertIsNotNone(construire_spec_effective("68"))
         self.client.force_login(self.user_stat)
-        self.assertEqual(self.client.get(reverse("sig_structure_edit", args=["37"])).status_code, 404)
-        self.assertEqual(self.client.get(reverse("sig_structure_edit", args=["68"])).status_code, 404)
+        for code in ("37", "68"):
+            self.assertEqual(self.client.get(reverse("sig_structure_edit", args=[code])).status_code, 200)
+        for code in ("36", "39", "82"):
+            self.assertEqual(self.client.get(reverse("sig_structure_edit", args=[code])).status_code, 404)
 
         for code in PILOTES_SIG:
             contexte = construire_spec_effective(code)
@@ -3709,5 +3722,126 @@ class AjoutsStructurauxSIGTests(TestCase):
                     calculer_totaux_effectifs(contexte["grille"], par_cle, jours_mois=30),
                     obtenu,
                 )
+
+
+class GrillesT37T68Tests(TestCase):
+    """Activation ciblée de T37 (cabinet dentaire) et T68 (décès maternel/néonatal).
+
+    Ces deux tableaux servaient de bornes de pages lors de la préparation OCR
+    (`RECOUPEMENT_OCR.md`) ; leur structure HTML officielle est complète et
+    validée par le moteur pivot inchangé.
+    """
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.dentaire = Service.objects.get(code="DENTAIRE")
+        cls.maternite = Service.objects.get(code="MATERNITE")
+
+    def setUp(self):
+        User = get_user_model()
+        self.user_dent = User.objects.create_user(username="sig_t37_dent", password="SigTest!2026")
+        ProfilUtilisateur.objects.create(
+            user=self.user_dent, role=ProfilUtilisateur.Role.MEDECIN, service=self.dentaire
+        )
+        self.user_mat = User.objects.create_user(username="sig_t68_mat", password="SigTest!2026")
+        ProfilUtilisateur.objects.create(
+            user=self.user_mat, role=ProfilUtilisateur.Role.MEDECIN, service=self.maternite
+        )
+        self.user_stat = User.objects.create_user(username="sig_t37_t68_stat", password="SigTest!2026")
+        ProfilUtilisateur.objects.create(
+            user=self.user_stat, role=ProfilUtilisateur.Role.STATISTICIEN, service=None
+        )
+
+    @staticmethod
+    def _post_cellule(client, code, ligne=None, colonne=None, valeur="4"):
+        from .grilles_sig import compiler_grille
+
+        grille = compiler_grille(code)
+        coord = next(iter(grille["saisissables"])) if grille else ("L2", "C2")
+        return client.post(
+            reverse("sig_cellule_sauvegarder", args=[code]),
+            data=json.dumps({
+                "ligne": ligne or coord[0],
+                "colonne": colonne or coord[1],
+                "valeur": valeur,
+                "annee": 2026,
+                "mois": 5,
+            }),
+            content_type="application/json",
+        )
+
+    def test_t37_structure_fidele_au_formulaire_dentaire(self):
+        from .grilles_sig import calculer_valeurs, compiler_grille
+
+        g = compiler_grille("37")
+        self.assertEqual(g["nb_colonnes"], 12)  # colonne pivot « Type d'acte » + 11 actes
+        self.assertEqual(g["nb_lignes"], 1)
+        self.assertEqual(len(g["saisissables"]), 11)
+        self.assertEqual(len(g["calculees"]), 0)
+        self.assertEqual(len(g["bloquees"]), 0)
+        self.assertEqual(g["services_attribues"], ["DENTAIRE"])
+        self.assertEqual(
+            [h["texte"] for h in g["entetes"][0]],
+            ["Type d'acte", "OP", "Détart", "OC", "TR", "TP", "Extraction",
+             "TC", "Prothèse", "ODF", "Fluor", "Autres"],
+        )
+        # Aucun total inventé : le calcul ne renvoie aucune cellule.
+        self.assertEqual(
+            calculer_valeurs("37", {coord: Decimal("2") for coord in g["saisissables"]}),
+            {},
+        )
+
+    def test_t68_structure_blocages_et_total_maternel(self):
+        from .grilles_sig import calculer_valeurs, compiler_grille
+
+        g = compiler_grille("68")
+        self.assertEqual(g["nb_colonnes"], 7)
+        self.assertEqual(g["nb_lignes"], 3)
+        self.assertEqual(len(g["saisissables"]), 7)
+        self.assertEqual(len(g["calculees"]), 1)
+        self.assertEqual(len(g["bloquees"]), 10)
+        self.assertEqual(g["services_attribues"], ["MATERNITE"])
+        self.assertEqual(
+            [h["texte"] for h in g["entetes"][0]],
+            ["Indicateurs", "8-14", "15-19", "20-24", "25-49", "50+", "TOTAL"],
+        )
+        self.assertIn(("L1", "C7"), g["calculees"])
+        for ligne in ("L2", "L3"):
+            for col in ("C2", "C3", "C4", "C5", "C6"):
+                self.assertIn((ligne, col), g["bloquees"])
+            self.assertIn((ligne, "C7"), g["saisissables"])
+        # TOTAL maternel = somme des 5 tranches d'âge disjointes.
+        r = calculer_valeurs("68", {
+            ("L1", "C2"): Decimal("2"), ("L1", "C3"): Decimal("3"),
+            ("L1", "C4"): Decimal("1"), ("L1", "C5"): Decimal("4"),
+            ("L1", "C6"): Decimal("1"),
+        })
+        self.assertEqual(r[("L1", "C7")], Decimal("11"))
+
+    def test_cloisonnement_services_t37_t68(self):
+        # DENTAIRE : T37 ouvert, T68 et non-pilotes refusés en GET comme en POST.
+        self.client.force_login(self.user_dent)
+        self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=["37"])).status_code, 200)
+        self.assertEqual(self._post_cellule(self.client, "37").status_code, 200)
+        for code in ("68", "36", "82"):
+            self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=[code])).status_code, 403)
+            self.assertEqual(self._post_cellule(self.client, code).status_code, 403)
+
+        # MATERNITE : T68 ouvert, T37 et non-pilotes refusés.
+        self.client.force_login(self.user_mat)
+        self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=["68"])).status_code, 200)
+        self.assertEqual(
+            self._post_cellule(self.client, "68", ligne="L2", colonne="C7").status_code,
+            200,
+        )
+        for code in ("37", "36", "82"):
+            self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=[code])).status_code, 403)
+            self.assertEqual(self._post_cellule(self.client, code).status_code, 403)
+
+        # Statisticien : vue globale sur les deux tableaux, hors périmètre refusé.
+        self.client.force_login(self.user_stat)
+        self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=["37"])).status_code, 200)
+        self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=["68"])).status_code, 200)
+        self.assertEqual(self.client.get(reverse("sig_tableau_detail", args=["82"])).status_code, 403)
 
 

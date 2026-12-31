@@ -13777,6 +13777,377 @@
           ]
         }
       ]
+    },
+    {
+      "code_tableau": "37",
+      "titre": "Traitements réalisés au cabinet dentaire",
+      "titre_complet": "Tableau 37 : Traitements réalisés au cabinet dentaire",
+      "section": "II",
+      "sous_section": "",
+      "unite": "actes",
+      "note": "Noter au cours du mois le nombre d'actes réalisés par type : OP, Détart, OC, TR, TP, Extraction, TC, Prothèse, ODF, Fluor, Autres. Le formulaire source est une ligne d'en-tête d'actes sans total ni tranche d'âge : aucune somme n'est calculée. La colonne « Type d'acte » et le libellé de ligne sont ajoutés pour le schéma pivot.",
+      "services_attribues": [
+        "DENTAIRE"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Type d'acte",
+          "position": 1
+        },
+        {
+          "cle": "op",
+          "libelle": "OP",
+          "position": 2
+        },
+        {
+          "cle": "detart",
+          "libelle": "Détart",
+          "position": 3
+        },
+        {
+          "cle": "oc",
+          "libelle": "OC",
+          "position": 4
+        },
+        {
+          "cle": "tr",
+          "libelle": "TR",
+          "position": 5
+        },
+        {
+          "cle": "tp",
+          "libelle": "TP",
+          "position": 6
+        },
+        {
+          "cle": "extraction",
+          "libelle": "Extraction",
+          "position": 7
+        },
+        {
+          "cle": "tc",
+          "libelle": "TC",
+          "position": 8
+        },
+        {
+          "cle": "prothese",
+          "libelle": "Prothèse",
+          "position": 9
+        },
+        {
+          "cle": "odf",
+          "libelle": "ODF",
+          "position": 10
+        },
+        {
+          "cle": "fluor",
+          "libelle": "Fluor",
+          "position": 11
+        },
+        {
+          "cle": "autres",
+          "libelle": "Autres",
+          "position": 12
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Type d'acte",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "OP",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 3,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Détart",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 4,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "OC",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 5,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "TR",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 6,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "TP",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 7,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Extraction",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 8,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "TC",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 9,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Prothèse",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 10,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "ODF",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 11,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Fluor",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 12,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Autres",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "traitements_cabinet_dentaire",
+          "libelle": "Nombre d'actes réalisés",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": []
+    },
+    {
+      "code_tableau": "68",
+      "titre": "Décès maternel et néonatal",
+      "titre_complet": "Tableau 68 : Décès maternel et Néonatal",
+      "section": "V",
+      "sous_section": "",
+      "unite": "décès",
+      "note": "Noter au cours du mois les décès maternels par tranche d'âge (8-14, 15-19, 20-24, 25-49, 50+) et les décès néonataux précoces (0 à 7 jours) et tardifs (8 à 28 jours). Les tranches d'âge ne s'appliquent pas aux décès néonataux (cases grisées) : seul leur TOTAL est saisi. Le TOTAL des décès maternels somme les tranches disjointes.",
+      "services_attribues": [
+        "MATERNITE"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Indicateurs",
+          "position": 1
+        },
+        {
+          "cle": "8_14",
+          "libelle": "8-14",
+          "position": 2
+        },
+        {
+          "cle": "15_19",
+          "libelle": "15-19",
+          "position": 3
+        },
+        {
+          "cle": "20_24",
+          "libelle": "20-24",
+          "position": 4
+        },
+        {
+          "cle": "25_49",
+          "libelle": "25-49",
+          "position": 5
+        },
+        {
+          "cle": "50_plus",
+          "libelle": "50+",
+          "position": 6
+        },
+        {
+          "cle": "total",
+          "libelle": "TOTAL",
+          "position": 7
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Indicateurs",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "8-14",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 3,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "15-19",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 4,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "20-24",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 5,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "25-49",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 6,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "50+",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 7,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "TOTAL",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "deces_maternels",
+          "libelle": "Décès maternels",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "deces_neonatal_precoce_0_7_jours",
+          "libelle": "Décès néonatal Précoce (0 à 7 jours)",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": [
+            "8_14",
+            "15_19",
+            "20_24",
+            "25_49",
+            "50_plus"
+          ]
+        },
+        {
+          "cle": "deces_neonatal_tardif_8_28_jours",
+          "libelle": "Décès néonatal tardif (8 à 28 jours)",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": [
+            "8_14",
+            "15_19",
+            "20_24",
+            "25_49",
+            "50_plus"
+          ]
+        }
+      ],
+      "cellules_calculees": [
+        {
+          "ligne": "deces_maternels",
+          "colonne": "total",
+          "formule": "sl",
+          "colonne_debut": "8_14",
+          "colonne_fin": "50_plus"
+        }
+      ]
     }
   ]
 }
