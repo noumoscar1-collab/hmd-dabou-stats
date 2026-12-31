@@ -6034,6 +6034,956 @@
           "colonne_fin": "50_plus"
         }
       ]
+    },
+    {
+      "code_tableau": "30a",
+      "titre": "Contraception moderne",
+      "titre_complet": "Tableau 30a : Contraception moderne",
+      "section": "I",
+      "sous_section": "I.6. Activités de planification familiale",
+      "unite": "utilisatrices",
+      "note": "Noter au cours du mois, par type de méthode contraceptive moderne et par tranche d'âge, le nombre de nouvelles utilisatrices (N.U.), d'anciennes utilisatrices, de femmes protégées, de perdues de vue, d'abandons et d'arrêts. Les totaux « Total N.U. » et « Total Util. » sont calculés automatiquement. Les indicateurs non applicables aux préservatifs et aux spermicides/contraception d'urgence sont exclus.",
+      "services_attribues": [
+        "GYNECO"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Type de méthode",
+          "position": 1
+        },
+        {
+          "cle": "moins_15",
+          "libelle": "<15",
+          "position": 2
+        },
+        {
+          "cle": "15_19",
+          "libelle": "15-19",
+          "position": 3
+        },
+        {
+          "cle": "20_24",
+          "libelle": "20-24",
+          "position": 4
+        },
+        {
+          "cle": "25_plus",
+          "libelle": "25+",
+          "position": 5
+        },
+        {
+          "cle": "total_nu",
+          "libelle": "Total N.U.",
+          "position": 6
+        },
+        {
+          "cle": "anciennes",
+          "libelle": "Anciennes",
+          "position": 7
+        },
+        {
+          "cle": "total_util",
+          "libelle": "Total Util.",
+          "position": 8
+        },
+        {
+          "cle": "protegees",
+          "libelle": "Protégées",
+          "position": 9
+        },
+        {
+          "cle": "perdues",
+          "libelle": "Perdues",
+          "position": 10
+        },
+        {
+          "cle": "abandons",
+          "libelle": "Abandons",
+          "position": 11
+        },
+        {
+          "cle": "arrets",
+          "libelle": "Arrêts",
+          "position": 12
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Type de méthode",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "<15",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 3,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "15-19",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 4,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "20-24",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 5,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "25+",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 6,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Total N.U.",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 7,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Anciennes",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 8,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Total Util.",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 9,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Protégées",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 10,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Perdues",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 11,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Abandons",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 12,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Arrêts",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "pilule_coc",
+          "libelle": "Pilule (COC)",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "pilule_cop",
+          "libelle": "Pilule (COP)",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "injectable_im_3_mois",
+          "libelle": "Injectable IM 3 mois",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "injectable_im_2_mois",
+          "libelle": "Injectable IM 2 mois",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "injectable_sous_cutane_3_mois",
+          "libelle": "Injectable sous Cutané 3 mois",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "auto_injection_3_mois",
+          "libelle": "Auto-injection 3 mois",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "diu_diu_pp",
+          "libelle": "DIU / DIU-PP",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "implant_5_ans_implant_3_ans",
+          "libelle": "Implant 5 ans / Implant 3 ans",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "condom_masculin_feminin",
+          "libelle": "Condom masculin / Féminin",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": [
+            "anciennes",
+            "total_util",
+            "protegees",
+            "perdues",
+            "abandons",
+            "arrets"
+          ]
+        },
+        {
+          "cle": "spermicide_contraception_d_urgence",
+          "libelle": "Spermicide / Contraception d'urgence",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": [
+            "anciennes",
+            "total_util",
+            "protegees",
+            "perdues",
+            "abandons",
+            "arrets"
+          ]
+        }
+      ],
+      "cellules_calculees": [
+        {
+          "ligne": "pilule_coc",
+          "colonne": "total_nu",
+          "formule": "sl",
+          "colonne_debut": "moins_15",
+          "colonne_fin": "25_plus"
+        },
+        {
+          "ligne": "pilule_coc",
+          "colonne": "total_util",
+          "formule": "sl",
+          "colonne_debut": "total_nu",
+          "colonne_fin": "anciennes"
+        },
+        {
+          "ligne": "pilule_cop",
+          "colonne": "total_nu",
+          "formule": "sl",
+          "colonne_debut": "moins_15",
+          "colonne_fin": "25_plus"
+        },
+        {
+          "ligne": "pilule_cop",
+          "colonne": "total_util",
+          "formule": "sl",
+          "colonne_debut": "total_nu",
+          "colonne_fin": "anciennes"
+        },
+        {
+          "ligne": "injectable_im_3_mois",
+          "colonne": "total_nu",
+          "formule": "sl",
+          "colonne_debut": "moins_15",
+          "colonne_fin": "25_plus"
+        },
+        {
+          "ligne": "injectable_im_3_mois",
+          "colonne": "total_util",
+          "formule": "sl",
+          "colonne_debut": "total_nu",
+          "colonne_fin": "anciennes"
+        },
+        {
+          "ligne": "injectable_im_2_mois",
+          "colonne": "total_nu",
+          "formule": "sl",
+          "colonne_debut": "moins_15",
+          "colonne_fin": "25_plus"
+        },
+        {
+          "ligne": "injectable_im_2_mois",
+          "colonne": "total_util",
+          "formule": "sl",
+          "colonne_debut": "total_nu",
+          "colonne_fin": "anciennes"
+        },
+        {
+          "ligne": "injectable_sous_cutane_3_mois",
+          "colonne": "total_nu",
+          "formule": "sl",
+          "colonne_debut": "moins_15",
+          "colonne_fin": "25_plus"
+        },
+        {
+          "ligne": "injectable_sous_cutane_3_mois",
+          "colonne": "total_util",
+          "formule": "sl",
+          "colonne_debut": "total_nu",
+          "colonne_fin": "anciennes"
+        },
+        {
+          "ligne": "auto_injection_3_mois",
+          "colonne": "total_nu",
+          "formule": "sl",
+          "colonne_debut": "moins_15",
+          "colonne_fin": "25_plus"
+        },
+        {
+          "ligne": "auto_injection_3_mois",
+          "colonne": "total_util",
+          "formule": "sl",
+          "colonne_debut": "total_nu",
+          "colonne_fin": "anciennes"
+        },
+        {
+          "ligne": "diu_diu_pp",
+          "colonne": "total_nu",
+          "formule": "sl",
+          "colonne_debut": "moins_15",
+          "colonne_fin": "25_plus"
+        },
+        {
+          "ligne": "diu_diu_pp",
+          "colonne": "total_util",
+          "formule": "sl",
+          "colonne_debut": "total_nu",
+          "colonne_fin": "anciennes"
+        },
+        {
+          "ligne": "implant_5_ans_implant_3_ans",
+          "colonne": "total_nu",
+          "formule": "sl",
+          "colonne_debut": "moins_15",
+          "colonne_fin": "25_plus"
+        },
+        {
+          "ligne": "implant_5_ans_implant_3_ans",
+          "colonne": "total_util",
+          "formule": "sl",
+          "colonne_debut": "total_nu",
+          "colonne_fin": "anciennes"
+        },
+        {
+          "ligne": "condom_masculin_feminin",
+          "colonne": "total_nu",
+          "formule": "sl",
+          "colonne_debut": "moins_15",
+          "colonne_fin": "25_plus"
+        },
+        {
+          "ligne": "spermicide_contraception_d_urgence",
+          "colonne": "total_nu",
+          "formule": "sl",
+          "colonne_debut": "moins_15",
+          "colonne_fin": "25_plus"
+        }
+      ]
+    },
+    {
+      "code_tableau": "31",
+      "titre": "Maladies infectieuses (Consultations C, Hospitalisés H, Référés)",
+      "titre_complet": "Tableau 31 : Maladies infectieuses (Consultations C, Hospitalisés H, Référés)",
+      "section": "II",
+      "sous_section": "",
+      "unite": "cas",
+      "note": "Noter au cours du mois, par maladie ou groupe de maladies et par tranche d'âge, le nombre de cas consultés ou hospitalisés (C/H) ainsi que le nombre de cas référés. Le code CIM est indiqué dans le libellé lorsque la source le précise. Le total C/H par ligne est calculé automatiquement.",
+      "services_attribues": [
+        "MED-GEN"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "CIM 10 / Maladies",
+          "position": 1
+        },
+        {
+          "cle": "0_4_ch",
+          "libelle": "0-4 C/H",
+          "position": 2
+        },
+        {
+          "cle": "5_9_ch",
+          "libelle": "5-9 C/H",
+          "position": 3
+        },
+        {
+          "cle": "10_14_ch",
+          "libelle": "10-14 C/H",
+          "position": 4
+        },
+        {
+          "cle": "15_19_ch",
+          "libelle": "15-19 C/H",
+          "position": 5
+        },
+        {
+          "cle": "20_24_ch",
+          "libelle": "20-24 C/H",
+          "position": 6
+        },
+        {
+          "cle": "25_49_ch",
+          "libelle": "25-49 C/H",
+          "position": 7
+        },
+        {
+          "cle": "50_plus_ch",
+          "libelle": "50+ C/H",
+          "position": 8
+        },
+        {
+          "cle": "total_ch",
+          "libelle": "Total C/H",
+          "position": 9
+        },
+        {
+          "cle": "referes",
+          "libelle": "Référés",
+          "position": 10
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "CIM 10 / Maladies",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "0-4 C/H",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 3,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "5-9 C/H",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 4,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "10-14 C/H",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 5,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "15-19 C/H",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 6,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "20-24 C/H",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 7,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "25-49 C/H",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 8,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "50+ C/H",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 9,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Total C/H",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 10,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Référés",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "maladies_parasitaires",
+          "libelle": "Maladies Parasitaires",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 10,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "cas_suspects_paludisme_simple_y_compris_femme_enceinte",
+          "libelle": "Cas suspects de Paludisme simple (y compris femme enceinte)",
+          "type": "S",
+          "classe_html": "",
+          "parent": "maladies_parasitaires",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "cas_suspects_paludisme_simple_femme_enceinte",
+          "libelle": "Cas suspects de Paludisme simple Femme Enceinte",
+          "type": "S",
+          "classe_html": "",
+          "parent": "maladies_parasitaires",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "cas_de_paludisme_simple_y_compris_femme_enceinte",
+          "libelle": "Cas de Paludisme simple (y compris femme enceinte)",
+          "type": "S",
+          "classe_html": "",
+          "parent": "maladies_parasitaires",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "cas_de_paludisme_simple_chez_la_femme_enceinte",
+          "libelle": "Cas de Paludisme simple chez la Femme enceinte",
+          "type": "S",
+          "classe_html": "",
+          "parent": "maladies_parasitaires",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "cas_suspects_de_paludisme_grave",
+          "libelle": "Cas suspects de Paludisme grave",
+          "type": "S",
+          "classe_html": "",
+          "parent": "maladies_parasitaires",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "cas_de_paludisme_grave",
+          "libelle": "Cas de Paludisme grave",
+          "type": "S",
+          "classe_html": "",
+          "parent": "maladies_parasitaires",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "a06_amibiase_intestinale",
+          "libelle": "A06 — Amibiase intestinale",
+          "type": "S",
+          "classe_html": "",
+          "parent": "maladies_parasitaires",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "a09_0_diarrhee_aigue",
+          "libelle": "A09.0 — Diarrhée aiguë (non sanglante, sanglante, persistante, déshydratation ...)",
+          "type": "S",
+          "classe_html": "",
+          "parent": "maladies_parasitaires",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "a01_0_a01_4_fievre_typhoide_paratyphoide",
+          "libelle": "A01.0 / A01.4 — Fièvre typhoïde / Paratyphoïde, sans précision",
+          "type": "S",
+          "classe_html": "",
+          "parent": "maladies_parasitaires",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "maladies_respiratoires",
+          "libelle": "Maladies respiratoires (J06, J11, J12, J15, J18, J20, J41, J42, J22)",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 10,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "j06_j42_infections_respiratoires_aigues",
+          "libelle": "J06–J42 — Infections respiratoires aiguës, grippe, pneumopathies, bronchites",
+          "type": "S",
+          "classe_html": "",
+          "parent": "maladies_respiratoires",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "affections_orl_dermatologiques",
+          "libelle": "Affections ORL & Dermatologiques",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 10,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "h70_l60_mastoidite_angines_otites",
+          "libelle": "H70–L60 — Mastoïdite, angines, otites, abcès cutané, impétigo, eczéma, psoriasis, etc.",
+          "type": "S",
+          "classe_html": "",
+          "parent": "affections_orl_dermatologiques",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "maladies_ophtalmologiques_chirurgicales",
+          "libelle": "Maladies Ophtalmologiques & Chirurgicales",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 10,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "h00_r10_conjonctivite_cataracte_fractures",
+          "libelle": "H00–R10 — Conjonctivite, cataracte, fractures, plaies, appendicite, hernies, etc.",
+          "type": "S",
+          "classe_html": "",
+          "parent": "maladies_ophtalmologiques_chirurgicales",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "maladies_cibles_pev_epidemiques_gynecologiques_autres",
+          "libelle": "Maladies cibles du PEV, Épidémiques, Gynécologiques & Autres",
+          "type": "SECTION",
+          "classe_html": "cat-row",
+          "colspan_libelle": 10,
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "b05_a22_0_rougeole_tetanos_cholera_meningites",
+          "libelle": "B05–A22.0 — Rougeole, tétanos, choléra, méningites, salpingite, septicémie, varicelle, Zika, rage, etc.",
+          "type": "S",
+          "classe_html": "",
+          "parent": "maladies_cibles_pev_epidemiques_gynecologiques_autres",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": [
+        {
+          "ligne": "cas_suspects_paludisme_simple_y_compris_femme_enceinte",
+          "colonne": "total_ch",
+          "formule": "sl",
+          "colonne_debut": "0_4_ch",
+          "colonne_fin": "50_plus_ch"
+        },
+        {
+          "ligne": "cas_suspects_paludisme_simple_femme_enceinte",
+          "colonne": "total_ch",
+          "formule": "sl",
+          "colonne_debut": "0_4_ch",
+          "colonne_fin": "50_plus_ch"
+        },
+        {
+          "ligne": "cas_de_paludisme_simple_y_compris_femme_enceinte",
+          "colonne": "total_ch",
+          "formule": "sl",
+          "colonne_debut": "0_4_ch",
+          "colonne_fin": "50_plus_ch"
+        },
+        {
+          "ligne": "cas_de_paludisme_simple_chez_la_femme_enceinte",
+          "colonne": "total_ch",
+          "formule": "sl",
+          "colonne_debut": "0_4_ch",
+          "colonne_fin": "50_plus_ch"
+        },
+        {
+          "ligne": "cas_suspects_de_paludisme_grave",
+          "colonne": "total_ch",
+          "formule": "sl",
+          "colonne_debut": "0_4_ch",
+          "colonne_fin": "50_plus_ch"
+        },
+        {
+          "ligne": "cas_de_paludisme_grave",
+          "colonne": "total_ch",
+          "formule": "sl",
+          "colonne_debut": "0_4_ch",
+          "colonne_fin": "50_plus_ch"
+        },
+        {
+          "ligne": "a06_amibiase_intestinale",
+          "colonne": "total_ch",
+          "formule": "sl",
+          "colonne_debut": "0_4_ch",
+          "colonne_fin": "50_plus_ch"
+        },
+        {
+          "ligne": "a09_0_diarrhee_aigue",
+          "colonne": "total_ch",
+          "formule": "sl",
+          "colonne_debut": "0_4_ch",
+          "colonne_fin": "50_plus_ch"
+        },
+        {
+          "ligne": "a01_0_a01_4_fievre_typhoide_paratyphoide",
+          "colonne": "total_ch",
+          "formule": "sl",
+          "colonne_debut": "0_4_ch",
+          "colonne_fin": "50_plus_ch"
+        },
+        {
+          "ligne": "j06_j42_infections_respiratoires_aigues",
+          "colonne": "total_ch",
+          "formule": "sl",
+          "colonne_debut": "0_4_ch",
+          "colonne_fin": "50_plus_ch"
+        },
+        {
+          "ligne": "h70_l60_mastoidite_angines_otites",
+          "colonne": "total_ch",
+          "formule": "sl",
+          "colonne_debut": "0_4_ch",
+          "colonne_fin": "50_plus_ch"
+        },
+        {
+          "ligne": "h00_r10_conjonctivite_cataracte_fractures",
+          "colonne": "total_ch",
+          "formule": "sl",
+          "colonne_debut": "0_4_ch",
+          "colonne_fin": "50_plus_ch"
+        },
+        {
+          "ligne": "b05_a22_0_rougeole_tetanos_cholera_meningites",
+          "colonne": "total_ch",
+          "formule": "sl",
+          "colonne_debut": "0_4_ch",
+          "colonne_fin": "50_plus_ch"
+        }
+      ]
+    },
+    {
+      "code_tableau": "32",
+      "titre": "Maladies néonatales et congénitales",
+      "titre_complet": "Tableau 32 : Maladies néonatales et congénitales",
+      "section": "II",
+      "sous_section": "",
+      "unite": "cas",
+      "note": "Noter au cours du mois, pour les nouveau-nés de 0 à 28 jours, le nombre de cas de maladies néonatales et congénitales enregistrés, le nombre de cas hospitalisés et le nombre de cas référés, selon le code CIM et la maladie.",
+      "services_attribues": [
+        "HOSP-PED"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "CIM / Maladie",
+          "position": 1
+        },
+        {
+          "cle": "0_28_jours",
+          "libelle": "0-28 jours",
+          "position": 2
+        },
+        {
+          "cle": "hospitalises",
+          "libelle": "Hospitalisés",
+          "position": 3
+        },
+        {
+          "cle": "referes",
+          "libelle": "Référés",
+          "position": 4
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "CIM / Maladie",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "0-28 jours",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 3,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Hospitalisés",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 4,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Référés",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "p07_anomalies_brevete_gestation",
+          "libelle": "P07 — Anomalies liées à une brièveté de la gestation",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "p22_detresse_respiratoire",
+          "libelle": "P22 — Détresse respiratoire",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "p36_infections_bacteriennes_nouveau_ne",
+          "libelle": "P36 — Infections bactériennes du nouveau-né",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "p55_maladie_hemolytique_nouveau_ne",
+          "libelle": "P55 — Maladie hémolytique du nouveau-né",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "p21_asphyxie_obstetricale",
+          "libelle": "P21 — Asphyxie obstétricale",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "p23_pneumopathie_congenitale",
+          "libelle": "P23 — Pneumopathie congénitale",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "p90_convulsions_neonatales",
+          "libelle": "P90 — Convulsions néonatales",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "q89_malformations_congenitales",
+          "libelle": "Q89 — Malformations congénitales",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": []
     }
   ]
 }
