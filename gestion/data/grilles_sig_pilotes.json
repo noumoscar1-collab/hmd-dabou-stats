@@ -6984,6 +6984,284 @@
         }
       ],
       "cellules_calculees": []
+    },
+    {
+      "code_tableau": "30b",
+      "titre": "Autres indicateurs d'activités en PF",
+      "titre_complet": "Tableau 30b : Autres indicateurs d'activités en PF",
+      "section": "I",
+      "sous_section": "I.6. Activités de planification familiale",
+      "unite": "effectif",
+      "note": "Noter au cours du mois les effectifs des autres activités de planification familiale (PF) : counseling en post-partum, utilisation de contraceptifs en post-partum immédiat et post-abortum, consultations PF, changements de méthode, auto-injection, IST chez les femmes reçues en PF, femmes séropositives au VIH sous contraception moderne, et conseils nutritionnels/vaccination ou alimentation complémentaire/vitamine A chez les femmes ayant un nourrisson.",
+      "services_attribues": [
+        "GYNECO"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Indicateurs",
+          "position": 1
+        },
+        {
+          "cle": "effectif",
+          "libelle": "EFFECTIF",
+          "position": 2
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Indicateurs",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "EFFECTIF",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "counseling_pf_post_partum",
+          "libelle": "Counseling en Planification Familiale dans le post partum",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "produit_contraceptif_post_partum_immediat",
+          "libelle": "Produit contraceptif dans le post partum immédiat",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "produit_contraceptif_post_abortum",
+          "libelle": "Produit contraceptif dans le post abortum",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "nombre_total_consultations_pf",
+          "libelle": "Nombre total de consultations en Planification Familiale",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "nombre_total_femmes_ayant_change_de_methode",
+          "libelle": "Nombre total de femmes ayant changé de méthode",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "femmes_formees_a_l_auto_injection",
+          "libelle": "Femmes formées à l'auto-injection",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "femmes_recues_en_pf_presentant_une_ist",
+          "libelle": "Femmes reçues en PF présentant une IST",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "femmes_seropositives_vih_sous_contraception_moderne",
+          "libelle": "Femmes séropositives au VIH sous contraception moderne",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "femmes_nourrisson_0_6_mois_conseils_nutritionnels_vaccins_a_jour",
+          "libelle": "Femmes (nourrisson 0-6 mois) conseils nutritionnels & vaccins à jour",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "femmes_nourrisson_6_mois_alimentation_complementaire_vitamine_a",
+          "libelle": "Femmes (nourrisson 6 mois) alimentation complémentaire & vitamine A",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": []
+    },
+    {
+      "code_tableau": "30c",
+      "titre": "Gestion de stock de contraceptifs",
+      "titre_complet": "Tableau 30c : Gestion de stock de contraceptifs",
+      "section": "I",
+      "sous_section": "I.6. Activités de planification familiale",
+      "unite": "quantités",
+      "note": "Noter au cours du mois, par type de méthode contraceptive, le stock initial, la quantité reçue, la quantité distribuée, les autres sorties, le stock disponible utilisable (SDU) et le nombre de jours de rupture. Les données permettent de suivre la disponibilité des intrants de planification familiale.",
+      "services_attribues": [
+        "GYNECO"
+      ],
+      "colonnes": [
+        {
+          "cle": "libelle",
+          "libelle": "Type de méthode",
+          "position": 1
+        },
+        {
+          "cle": "stock_initial",
+          "libelle": "Stock Initial",
+          "position": 2
+        },
+        {
+          "cle": "quantite_recue",
+          "libelle": "Quantité Reçue",
+          "position": 3
+        },
+        {
+          "cle": "distribuee",
+          "libelle": "Distribuée",
+          "position": 4
+        },
+        {
+          "cle": "autres_sorties",
+          "libelle": "Autres sorties",
+          "position": 5
+        },
+        {
+          "cle": "sdu",
+          "libelle": "SDU",
+          "position": 6
+        },
+        {
+          "cle": "jours_rupture",
+          "libelle": "Jours rupture",
+          "position": 7
+        }
+      ],
+      "fusions": [
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Type de méthode",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Stock Initial",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 3,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Quantité Reçue",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 4,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Distribuée",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 5,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Autres sorties",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 6,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "SDU",
+          "type": "entete",
+          "cls": ""
+        },
+        {
+          "zone": "entete",
+          "ligne": 1,
+          "colonne": 7,
+          "rowspan": 1,
+          "colspan": 1,
+          "texte": "Jours rupture",
+          "type": "entete",
+          "cls": ""
+        }
+      ],
+      "lignes": [
+        {
+          "cle": "pilule_coc_cop",
+          "libelle": "Pilule (COC / COP)",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "injectables_im_3m_im_2m_sc_3m_auto_inj",
+          "libelle": "Injectables (IM 3m, IM 2m, SC 3m, Auto-inj.)",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "diu_diu_pp",
+          "libelle": "DIU / DIU-PP",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "implants_5_ans_3_ans",
+          "libelle": "Implants (5 ans / 3 ans)",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        },
+        {
+          "cle": "condoms_m_f_spermicide_urgence",
+          "libelle": "Condoms (M / F), Spermicide, Urgence",
+          "type": "S",
+          "classe_html": "",
+          "colonnes_bloquees": []
+        }
+      ],
+      "cellules_calculees": []
     }
   ]
 }
